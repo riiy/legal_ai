@@ -54,11 +54,13 @@ interface Lawyer {
 interface LawyerRecommendationProps {
   caseData: CaseData;
   onPrev: () => void;
+  onNewCase?: () => void;
 }
 
 export function LawyerRecommendation({
   caseData,
   onPrev,
+  onNewCase,
 }: LawyerRecommendationProps) {
   const [selectedLawyer, setSelectedLawyer] = useState<string | null>(null);
 
@@ -321,12 +323,14 @@ export function LawyerRecommendation({
         >
           ← 返回案情分析
         </button>
-        <button
-          onClick={() => window.location.reload()}
-          className="flex-1 px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
-        >
-          开始新咨询
-        </button>
+        {onNewCase && (
+          <button
+            onClick={onNewCase}
+            className="flex-1 px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+          >
+            开始新咨询
+          </button>
+        )}
       </div>
     </div>
   );

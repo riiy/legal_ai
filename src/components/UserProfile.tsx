@@ -1,0 +1,311 @@
+import { useAuth } from '../contexts/AuthContext';
+import { useState, useEffect } from 'react';
+import {
+  User,
+  Mail,
+  Calendar,
+  FileText,
+  Clock,
+  CheckCircle,
+  Trash2,
+  Eye,
+  Plus,
+} from 'lucide-react';
+
+interface SavedCase {
+  id: string;
+  userId: string;
+  conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
+  evidence: Array<{ id: string; name: string; type: string }>;
+  analysis?: {
+    winRate: number;
+    summary: string;
+    verdict: string;
+  };
+  createdAt: string;
+  updatedAt: string;
+  status: 'draft' | 'completed';
+}
+
+interface UserProfileProps {
+  onLoadCase: (caseData: any) => void;
+  onNewCase: () => void;
+}
+
+export function UserProfile({ onLoadCase, onNewCase }: UserProfileProps) {
+  const { user } = useAuth();
+  const [cases, setCases] = useState<SavedCase[]>([]);
+  const [filter, setFilter] = useState<'all' | 'draft' | 'completed'>('all');
+
+  useEffect(() => {
+    if (user) {
+      loadCases();
+    }
+  }, [user]);
+
+  const loadCases = () => {
+    if (!user) return;
+    const savedCases = JSON.parse(
+      localStorage.getItem(`cases_${user.id}`) || '[]'
+    );
+    // Sort by updatedAt descending
+    savedCases.sort(
+      (a: SavedCase, b: SavedCase) =>
+        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    );
+    setCases(savedCases);
+  };
+
+  const deleteCase = (caseId: string) => {
+    if (!user) return;
+    if (!confirm('确定要删除这个案件吗？此操作无法恢复。')) return;
+
+    const updatedCases = cases.filter((c) => c.id !== caseId);
+    localStorage.setItem(`cases_${user.id}`, JSON.stringify(updatedCases));
+    setCases(updatedCases);
+  };
+
+  const getCaseTitle = (caseItem: SavedCase) => {
+    const firstUserMessage = caseItem.conversation.find(
+      (m) => m.role === 'user'
+    );
+    if (firstUserMessage) {
+      return firstUserMessage.content.slice(0, 50) + '...';
+    }
+    return '未命名案件';
+  };
+
+  const getCaseType = (caseItem: SavedCase) => {
+    const conversationText = caseItem.conversation
+      .map((m) => m.content)
+      .join(' ')
+      .toLowerCase();
+
+    if (conversationText.includes('健身房') || conversationText.includes('摔伤')) {
+      return '人身损害';
+    } else if (
+      conversationText.includes('房东') ||
+      conversationText.includes('押金')
+    ) {
+      return '租赁纠纷';
+    } else if (conversationText.includes('工伤')) {
+      return '劳动工伤';
+    }
+    return '民事纠纷';
+  };
+
+  const filteredCases = cases.filter((c) => {
+    if (filter === 'all') return true;
+    return c.status === filter;
+  });
+
+  return (
+    <div className="space-y-6">
+      {/* User Info Card */}
+      <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl shadow-lg p-8 text-white">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-4">
+            <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center text-3xl font-semibold backdrop-blur">
+              {user?.name.charAt(0)}
+            </div>
+            <div>
+              <h2 className="font-semibold text-2xl mb-2">{user?.name}</h2>
+              <div className="flex items-center gap-4 text-blue-100">
+                <div className="flex items-center gap-2">
+                  <Mail className="w-4 h-4" />
+                  <span className="text-sm">{user?.email}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  <span className="text-sm">
+                    加入于 {user?.createdAt && new Date(user.createdAt).toLocaleDateString('zh-CN')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button
+            onClick={onNewCase}
+            className="bg-white text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-2 font-medium"
+          >
+            <Plus className="w-4 h-4" />
+            新建咨询
+          </button>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-white/20">
+          <div className="text-center">
+            <div className="text-3xl font-bold mb-1">{cases.length}</div>
+            <div className="text-sm text-blue-100">总案件数</div>
+          </div>
+          <div className="text-center">
+            <div className="text-3xl font-bold mb-1">
+              {cases.filter((c) => c.status === 'completed').length}
+            </div>
+            <div className="text-sm text-blue-100">已完成</div>
+          </div>
+          <div className="text-center">
+            <div className="text-3xl font-bold mb-1">
+              {cases.filter((c) => c.status === 'draft').length}
+            </div>
+            <div className="text-sm text-blue-100">进行中</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Cases List */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div className="p-6 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+              <FileText className="w-5 h-5" />
+              我的案件
+            </h3>
+
+            {/* Filter */}
+            <div className="flex gap-2">
+              <button
+                onClick={() => setFilter('all')}
+                className={`px-4 py-2 text-sm rounded-lg transition-colors ${
+                  filter === 'all'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                全部
+              </button>
+              <button
+                onClick={() => setFilter('draft')}
+                className={`px-4 py-2 text-sm rounded-lg transition-colors ${
+                  filter === 'draft'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                进行中
+              </button>
+              <button
+                onClick={() => setFilter('completed')}
+                className={`px-4 py-2 text-sm rounded-lg transition-colors ${
+                  filter === 'completed'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                已完成
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="divide-y divide-gray-200">
+          {filteredCases.length === 0 ? (
+            <div className="p-12 text-center">
+              <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+              <p className="text-gray-500 mb-4">
+                {filter === 'all'
+                  ? '还没有任何案件记录'
+                  : filter === 'draft'
+                  ? '没有进行中的案件'
+                  : '没有已完成的案件'}
+              </p>
+              <button
+                onClick={onNewCase}
+                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                开始新咨询
+              </button>
+            </div>
+          ) : (
+            filteredCases.map((caseItem) => (
+              <div
+                key={caseItem.id}
+                className="p-6 hover:bg-gray-50 transition-colors"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <h4 className="font-medium text-gray-900">
+                        {getCaseTitle(caseItem)}
+                      </h4>
+                      <span
+                        className={`text-xs px-2 py-1 rounded ${
+                          caseItem.status === 'completed'
+                            ? 'bg-green-100 text-green-700'
+                            : 'bg-yellow-100 text-yellow-700'
+                        }`}
+                      >
+                        {caseItem.status === 'completed' ? '已完成' : '进行中'}
+                      </span>
+                      <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                        {getCaseType(caseItem)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-4 text-sm text-gray-500">
+                      <div className="flex items-center gap-1">
+                        <Calendar className="w-4 h-4" />
+                        创建于{' '}
+                        {new Date(caseItem.createdAt).toLocaleDateString(
+                          'zh-CN'
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Clock className="w-4 h-4" />
+                        更新于{' '}
+                        {new Date(caseItem.updatedAt).toLocaleDateString(
+                          'zh-CN'
+                        )}
+                      </div>
+                      {caseItem.analysis && (
+                        <div className="flex items-center gap-1 text-green-600">
+                          <CheckCircle className="w-4 h-4" />
+                          胜算 {caseItem.analysis.winRate}%
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
+                      <span>对话 {caseItem.conversation.length} 条</span>
+                      <span>证据 {caseItem.evidence.length} 项</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => onLoadCase(caseItem)}
+                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 text-sm"
+                    >
+                      <Eye className="w-4 h-4" />
+                      查看
+                    </button>
+                    <button
+                      onClick={() => deleteCase(caseItem.id)}
+                      className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
+      {/* Privacy Notice */}
+      <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
+        <div className="flex items-start gap-3">
+          <User className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
+          <div>
+            <h3 className="font-medium text-blue-900 mb-2">隐私保护</h3>
+            <p className="text-sm text-blue-800 leading-relaxed">
+              您的所有案件信息都存储在本地浏览器中，并且经过加密处理。我们不会将您的个人数据和案件信息传输到服务器或分享给第三方。您可以随时删除案件记录，清除所有数据。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

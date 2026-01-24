@@ -1,12 +1,16 @@
 import { useState } from 'react';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { AuthPage } from './components/AuthPage';
 import { StepIndicator } from './components/StepIndicator';
 import { ProblemDescription } from './components/ProblemDescription';
 import { EvidenceSubmission } from './components/EvidenceSubmission';
 import { CaseAnalysis } from './components/CaseAnalysis';
 import { LawyerRecommendation } from './components/LawyerRecommendation';
-import { Scale } from 'lucide-react';
+import { UserProfile } from './components/UserProfile';
+import { Scale, User, LogOut, History } from 'lucide-react';
 
 interface CaseData {
+  id?: string;
   conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
   evidence: Array<{ id: string; name: string; type: string; file?: File }>;
   analysis?: {
@@ -14,10 +18,14 @@ interface CaseData {
     summary: string;
     verdict: string;
   };
+  createdAt?: Date;
+  status?: 'draft' | 'completed';
 }
 
-export default function App() {
+function MainApp() {
+  const { user, logout } = useAuth();
   const [currentStep, setCurrentStep] = useState(1);
+  const [showProfile, setShowProfile] = useState(false);
   const [caseData, setCaseData] = useState<CaseData>({
     conversation: [],
     evidence: [],
@@ -33,6 +41,8 @@ export default function App() {
   const handleNextStep = () => {
     if (currentStep < 4) {
       setCurrentStep(currentStep + 1);
+      // Save progress to localStorage
+      saveCaseData();
     }
   };
 
@@ -46,18 +56,126 @@ export default function App() {
     setCaseData(prev => ({ ...prev, ...data }));
   };
 
+  const saveCaseData = () => {
+    if (!user) return;
+
+    const caseToSave = {
+      ...caseData,
+      id: caseData.id || Math.random().toString(36).substr(2, 9),
+      userId: user.id,
+      createdAt: caseData.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      status: currentStep === 4 ? 'completed' : 'draft',
+    };
+
+    // Get existing cases
+    const existingCases = JSON.parse(
+      localStorage.getItem(`cases_${user.id}`) || '[]'
+    );
+
+    // Update or add new case
+    const caseIndex = existingCases.findIndex((c: any) => c.id === caseToSave.id);
+    if (caseIndex >= 0) {
+      existingCases[caseIndex] = caseToSave;
+    } else {
+      existingCases.push(caseToSave);
+    }
+
+    localStorage.setItem(`cases_${user.id}`, JSON.stringify(existingCases));
+  };
+
+  const handleNewCase = () => {
+    setCaseData({
+      conversation: [],
+      evidence: [],
+    });
+    setCurrentStep(1);
+  };
+
+  const handleLoadCase = (savedCase: CaseData) => {
+    setCaseData(savedCase);
+    // Determine which step to show based on case data
+    if (savedCase.analysis) {
+      setCurrentStep(4);
+    } else if (savedCase.evidence.length > 0) {
+      setCurrentStep(3);
+    } else if (savedCase.conversation.length > 0) {
+      setCurrentStep(2);
+    } else {
+      setCurrentStep(1);
+    }
+    setShowProfile(false);
+  };
+
+  if (showProfile) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        {/* Header */}
+        <header className="bg-white border-b border-gray-200">
+          <div className="max-w-6xl mx-auto px-6 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                  <Scale className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h1 className="font-semibold text-gray-900">AI法律助手</h1>
+                  <p className="text-sm text-gray-500">智能法律咨询服务</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowProfile(false)}
+                className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 transition-colors"
+              >
+                返回咨询
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="max-w-6xl mx-auto px-6 py-8">
+          <UserProfile onLoadCase={handleLoadCase} onNewCase={handleNewCase} />
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-6xl mx-auto px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-              <Scale className="w-6 h-6 text-white" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                <Scale className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="font-semibold text-gray-900">AI法律助手</h1>
+                <p className="text-sm text-gray-500">智能法律咨询服务</p>
+              </div>
             </div>
-            <div>
-              <h1 className="font-semibold text-gray-900">AI法律助手</h1>
-              <p className="text-sm text-gray-500">智能法律咨询服务</p>
+
+            {/* User Menu */}
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowProfile(true)}
+                className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <History className="w-4 h-4" />
+                我的案件
+              </button>
+              <div className="flex items-center gap-2 px-3 py-2 bg-gray-100 rounded-lg">
+                <User className="w-4 h-4 text-gray-600" />
+                <span className="text-sm text-gray-700">{user?.name}</span>
+              </div>
+              <button
+                onClick={logout}
+                className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                title="退出登录"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             </div>
           </div>
         </div>
@@ -102,9 +220,67 @@ export default function App() {
           <LawyerRecommendation
             caseData={caseData}
             onPrev={handlePrevStep}
+            onNewCase={handleNewCase}
           />
         )}
       </main>
     </div>
+  );
+}
+
+function AppWithAuth() {
+  const { user, isLoading, login, register } = useAuth();
+  const [error, setError] = useState('');
+
+  const handleLogin = async (email: string, password: string) => {
+    try {
+      setError('');
+      await login(email, password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '登录失败');
+    }
+  };
+
+  const handleRegister = async (name: string, email: string, password: string) => {
+    try {
+      setError('');
+      await register(name, email, password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '注册失败');
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <Scale className="w-12 h-12 text-blue-600 animate-pulse mx-auto mb-4" />
+          <p className="text-gray-600">加载中...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <>
+        <AuthPage onLogin={handleLogin} onRegister={handleRegister} />
+        {error && (
+          <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg">
+            {error}
+          </div>
+        )}
+      </>
+    );
+  }
+
+  return <MainApp />;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppWithAuth />
+    </AuthProvider>
   );
 }

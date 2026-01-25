@@ -1,5 +1,4 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { projectId, publicAnonKey } from '../utils/supabase/info';
 
 interface User {
   id: string;
@@ -24,7 +23,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const API_BASE = `https://${projectId}.supabase.co/functions/v1/make-server-2bf14967`;
+const API_BASE = 'http://127.0.0.1:8000';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -35,14 +34,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const storedUser = localStorage.getItem('legal_ai_user');
     const storedSession = localStorage.getItem('legal_ai_session');
-    
+
     if (storedUser && storedSession) {
       try {
         const userData = JSON.parse(storedUser);
         const sessionData = JSON.parse(storedSession);
         setUser(userData);
         setSession(sessionData);
-        
+
         // Verify session is still valid
         verifySession(sessionData.access_token);
       } catch (error) {
@@ -86,19 +85,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || '登录失败');
+      throw new Error(data.detail || data.error || '登录失败');
     }
 
     const userData: User = {
       id: data.user.id,
       email: data.user.email,
       name: data.user.name,
-      createdAt: new Date(data.user.createdAt),
+      createdAt: new Date(data.user.created_at || data.user.createdAt),
     };
 
     const sessionData: Session = {
       access_token: data.session.access_token,
-      refresh_token: data.session.refresh_token,
+      refresh_token: data.session.token_type, // Backend returns token_type, fitting into simple session structure
     };
 
     setUser(userData);
@@ -120,7 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const registerData = await registerResponse.json();
 
     if (!registerResponse.ok) {
-      throw new Error(registerData.error || '注册失败');
+      throw new Error(registerData.detail || registerData.error || '注册失败');
     }
 
     // Then automatically log them in

@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { projectId } from '../utils/supabase/info';
 
-const API_BASE = `https://${projectId}.supabase.co/functions/v1/make-server-2bf14967`;
+const API_BASE = 'http://127.0.0.1:8000';
 
 interface CaseData {
   id?: string;
@@ -42,7 +41,13 @@ export function useCases() {
       }
 
       const data = await response.json();
-      setCases(data.cases || []);
+      // Map backend snake_case to frontend camelCase
+      const mappedCases = (data.cases || []).map((c: any) => ({
+        ...c,
+        createdAt: c.created_at,
+        updatedAt: c.updated_at,
+      }));
+      setCases(mappedCases);
     } catch (err) {
       console.error('Failed to fetch cases:', err);
       setError(err instanceof Error ? err.message : '获取案件列表失败');
@@ -71,10 +76,10 @@ export function useCases() {
       }
 
       const data = await response.json();
-      
+
       // Refresh cases list
       await fetchCases();
-      
+
       return data.id;
     } catch (err) {
       console.error('Failed to save case:', err);

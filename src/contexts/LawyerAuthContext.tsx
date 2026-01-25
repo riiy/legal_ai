@@ -1,5 +1,4 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { projectId } from '../utils/supabase/info';
 
 interface Lawyer {
   id: string;
@@ -37,7 +36,7 @@ interface LawyerAuthContextType {
 
 const LawyerAuthContext = createContext<LawyerAuthContextType | undefined>(undefined);
 
-const API_BASE = `https://${projectId}.supabase.co/functions/v1/make-server-2bf14967`;
+const API_BASE = 'http://127.0.0.1:8000';
 
 export function LawyerAuthProvider({ children }: { children: ReactNode }) {
   const [lawyer, setLawyer] = useState<Lawyer | null>(null);
@@ -48,14 +47,14 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const storedLawyer = localStorage.getItem('legal_ai_lawyer');
     const storedSession = localStorage.getItem('legal_ai_lawyer_session');
-    
+
     if (storedLawyer && storedSession) {
       try {
         const lawyerData = JSON.parse(storedLawyer);
         const sessionData = JSON.parse(storedSession);
         setLawyer(lawyerData);
         setSession(sessionData);
-        
+
         // Verify session is still valid
         verifySession(sessionData.access_token);
       } catch (error) {
@@ -99,24 +98,24 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || '登录失败');
+      throw new Error(data.detail || data.error || '登录失败');
     }
 
     const lawyerData: Lawyer = {
       id: data.lawyer.id,
       email: data.lawyer.email,
       name: data.lawyer.name,
-      lawFirm: data.lawyer.lawFirm,
-      licenseNumber: data.lawyer.licenseNumber,
+      lawFirm: data.lawyer.law_firm || data.lawyer.lawFirm,
+      licenseNumber: data.lawyer.license_number || data.lawyer.licenseNumber,
       specialties: data.lawyer.specialties,
       phone: data.lawyer.phone,
       verified: data.lawyer.verified,
-      createdAt: new Date(data.lawyer.createdAt),
+      createdAt: new Date(data.lawyer.created_at || data.lawyer.createdAt),
     };
 
     const sessionData: Session = {
       access_token: data.session.access_token,
-      refresh_token: data.session.refresh_token,
+      refresh_token: data.session.token_type,
     };
 
     setLawyer(lawyerData);
@@ -146,7 +145,7 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
     const registerData = await registerResponse.json();
 
     if (!registerResponse.ok) {
-      throw new Error(registerData.error || '注册失败');
+      throw new Error(registerData.detail || registerData.error || '注册失败');
     }
 
     // Then automatically log them in

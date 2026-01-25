@@ -1,14 +1,91 @@
 
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, Field
+from typing import List, Optional, Any
+from datetime import datetime
 
+# User Schemas
 class UserBase(BaseModel):
-    email: str
+    email: EmailStr
 
 class UserCreate(UserBase):
+    name: str
     password: str
 
-class User(UserBase):
-    id: int
-    
+class UserLogin(UserBase):
+    password: str
+
+class UserResponse(UserBase):
+    id: str
+    name: str
+    created_at: datetime
+
     class Config:
         from_attributes = True
+        populate_by_name = True
+
+# Lawyer Schemas
+class LawyerBase(BaseModel):
+    email: EmailStr
+    name: str
+    law_firm: str = Field(alias="lawFirm")
+    license_number: str = Field(alias="licenseNumber")
+    phone: str
+    specialties: List[str]
+
+class LawyerCreate(LawyerBase):
+    password: str
+
+class LawyerLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class LawyerUpdate(BaseModel):
+    name: Optional[str] = None
+    law_firm: Optional[str] = Field(None, alias="lawFirm")
+    license_number: Optional[str] = Field(None, alias="licenseNumber")
+    phone: Optional[str] = None
+    specialties: Optional[List[str]] = None
+
+class LawyerResponse(LawyerBase):
+    id: str
+    verified: bool
+    rating: float
+    review_count: int
+    case_count: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+        populate_by_name = True
+
+# Case Schemas
+class CaseBase(BaseModel):
+    conversation: List[dict] = []
+    evidence: List[dict] = []
+    analysis: Optional[dict] = None
+    status: str = "draft"
+
+class CaseCreate(CaseBase):
+    id: Optional[str] = None # Allow client to provide ID
+
+class CaseResponse(CaseBase):
+    id: str
+    user_id: str
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class CaseListResponse(BaseModel):
+    cases: List[CaseResponse]
+
+# Auth Response
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+class AuthResponse(BaseModel):
+    user: Optional[UserResponse] = None
+    lawyer: Optional[LawyerResponse] = None
+    session: Token

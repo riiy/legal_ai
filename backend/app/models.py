@@ -1,10 +1,53 @@
 
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, JSON, Float
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
 from app.database import Base
+import uuid
+
+def generate_uuid():
+    return str(uuid.uuid4())
 
 class User(Base):
     __tablename__ = "users"
 
-    id = Column(Integer, primary_key=True, index=True)
-    email = Column(String, unique=True, index=True)
-    hashed_password = Column(String)
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    email = Column(String, unique=True, index=True, nullable=False)
+    name = Column(String, nullable=False)
+    hashed_password = Column(String, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+    cases = relationship("Case", back_populates="user")
+
+class Lawyer(Base):
+    __tablename__ = "lawyers"
+
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    email = Column(String, unique=True, index=True, nullable=False)
+    name = Column(String, nullable=False)
+    hashed_password = Column(String, nullable=False)
+    law_firm = Column(String, nullable=False)
+    license_number = Column(String, nullable=False)
+    specialties = Column(JSON, nullable=False)
+    phone = Column(String, nullable=False)
+    verified = Column(Boolean, default=False)
+    rating = Column(Float, default=0.0)
+    review_count = Column(Integer, default=0)
+    case_count = Column(Integer, default=0)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+class Case(Base):
+    __tablename__ = "cases"
+
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    user_id = Column(String, ForeignKey("users.id"), nullable=False)
+    conversation = Column(JSON, default=list)
+    evidence = Column(JSON, default=list)
+    analysis = Column(JSON, nullable=True)
+    status = Column(String, default="draft")
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+    user = relationship("User", back_populates="cases")

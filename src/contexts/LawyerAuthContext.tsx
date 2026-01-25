@@ -1,0 +1,176 @@
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { projectId } from '../utils/supabase/info';
+
+interface Lawyer {
+  id: string;
+  email: string;
+  name: string;
+  lawFirm: string;
+  licenseNumber: string;
+  specialties: string[];
+  phone: string;
+  verified: boolean;
+  createdAt: Date;
+}
+
+interface Session {
+  access_token: string;
+  refresh_token: string;
+}
+
+interface LawyerAuthContextType {
+  lawyer: Lawyer | null;
+  session: Session | null;
+  isLoading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  register: (data: {
+    name: string;
+    email: string;
+    password: string;
+    lawFirm: string;
+    licenseNumber: string;
+    specialties: string[];
+    phone: string;
+  }) => Promise<void>;
+  logout: () => void;
+}
+
+const LawyerAuthContext = createContext<LawyerAuthContextType | undefined>(undefined);
+
+const API_BASE = `https://${projectId}.supabase.co/functions/v1/make-server-2bf14967`;
+
+export function LawyerAuthProvider({ children }: { children: ReactNode }) {
+  const [lawyer, setLawyer] = useState<Lawyer | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Check for existing session on mount
+  useEffect(() => {
+    const storedLawyer = localStorage.getItem('legal_ai_lawyer');
+    const storedSession = localStorage.getItem('legal_ai_lawyer_session');
+    
+    if (storedLawyer && storedSession) {
+      try {
+        const lawyerData = JSON.parse(storedLawyer);
+        const sessionData = JSON.parse(storedSession);
+        setLawyer(lawyerData);
+        setSession(sessionData);
+        
+        // Verify session is still valid
+        verifySession(sessionData.access_token);
+      } catch (error) {
+        console.error('Failed to parse stored lawyer auth data:', error);
+        localStorage.removeItem('legal_ai_lawyer');
+        localStorage.removeItem('legal_ai_lawyer_session');
+      }
+    }
+    setIsLoading(false);
+  }, []);
+
+  const verifySession = async (accessToken: string) => {
+    try {
+      const response = await fetch(`${API_BASE}/lawyer/auth/me`, {
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+        },
+      });
+
+      if (!response.ok) {
+        // Session expired, clear local data
+        setLawyer(null);
+        setSession(null);
+        localStorage.removeItem('legal_ai_lawyer');
+        localStorage.removeItem('legal_ai_lawyer_session');
+      }
+    } catch (error) {
+      console.error('Failed to verify lawyer session:', error);
+    }
+  };
+
+  const login = async (email: string, password: string) => {
+    const response = await fetch(`${API_BASE}/lawyer/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, password }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || '登录失败');
+    }
+
+    const lawyerData: Lawyer = {
+      id: data.lawyer.id,
+      email: data.lawyer.email,
+      name: data.lawyer.name,
+      lawFirm: data.lawyer.lawFirm,
+      licenseNumber: data.lawyer.licenseNumber,
+      specialties: data.lawyer.specialties,
+      phone: data.lawyer.phone,
+      verified: data.lawyer.verified,
+      createdAt: new Date(data.lawyer.createdAt),
+    };
+
+    const sessionData: Session = {
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token,
+    };
+
+    setLawyer(lawyerData);
+    setSession(sessionData);
+    localStorage.setItem('legal_ai_lawyer', JSON.stringify(lawyerData));
+    localStorage.setItem('legal_ai_lawyer_session', JSON.stringify(sessionData));
+  };
+
+  const register = async (data: {
+    name: string;
+    email: string;
+    password: string;
+    lawFirm: string;
+    licenseNumber: string;
+    specialties: string[];
+    phone: string;
+  }) => {
+    // First, register the lawyer
+    const registerResponse = await fetch(`${API_BASE}/lawyer/auth/register`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+
+    const registerData = await registerResponse.json();
+
+    if (!registerResponse.ok) {
+      throw new Error(registerData.error || '注册失败');
+    }
+
+    // Then automatically log them in
+    await login(data.email, data.password);
+  };
+
+  const logout = () => {
+    setLawyer(null);
+    setSession(null);
+    localStorage.removeItem('legal_ai_lawyer');
+    localStorage.removeItem('legal_ai_lawyer_session');
+  };
+
+  return (
+    <LawyerAuthContext.Provider value={{ lawyer, session, isLoading, login, register, logout }}>
+      {children}
+    </LawyerAuthContext.Provider>
+  );
+}
+
+export function useLawyerAuth() {
+  const context = useContext(LawyerAuthContext);
+  if (context === undefined) {
+    throw new Error('useLawyerAuth must be used within a LawyerAuthProvider');
+  }
+  return context;
+}

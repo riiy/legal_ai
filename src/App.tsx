@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { LawyerAuthProvider, useLawyerAuth } from './contexts/LawyerAuthContext';
 import { AuthPage } from './components/AuthPage';
+import { LawyerAuthPage } from './components/LawyerAuthPage';
+import { LawyerDashboard } from './components/LawyerDashboard';
 import { StepIndicator } from './components/StepIndicator';
 import { ProblemDescription } from './components/ProblemDescription';
 import { EvidenceSubmission } from './components/EvidenceSubmission';
@@ -8,7 +11,7 @@ import { CaseAnalysis } from './components/CaseAnalysis';
 import { LawyerRecommendation } from './components/LawyerRecommendation';
 import { UserProfile } from './components/UserProfile';
 import { useCases } from './hooks/useCases';
-import { Scale, User, LogOut, History, Loader2 } from 'lucide-react';
+import { Scale, User, LogOut, History, Briefcase } from 'lucide-react';
 
 interface CaseData {
   id?: string;
@@ -45,7 +48,6 @@ function MainApp() {
   const handleNextStep = async () => {
     if (currentStep < 4) {
       setCurrentStep(currentStep + 1);
-      // Save progress to cloud
       await saveCaseToCloud();
     }
   };
@@ -77,7 +79,6 @@ function MainApp() {
       setCaseData(prev => ({ ...prev, id: savedId }));
     } catch (error) {
       console.error('Failed to save case:', error);
-      // Show error notification in production
     } finally {
       setIsSaving(false);
     }
@@ -94,7 +95,6 @@ function MainApp() {
 
   const handleLoadCase = (savedCase: CaseData) => {
     setCaseData(savedCase);
-    // Determine which step to show based on case data
     if (savedCase.analysis) {
       setCurrentStep(4);
     } else if (savedCase.evidence.length > 0) {
@@ -118,16 +118,9 @@ function MainApp() {
     }
   };
 
-  useEffect(() => {
-    if (user) {
-      fetchCases(user.id);
-    }
-  }, [user, fetchCases]);
-
   if (showProfile) {
     return (
       <div className="min-h-screen bg-gray-50">
-        {/* Header */}
         <header className="bg-white border-b border-gray-200">
           <div className="max-w-6xl mx-auto px-6 py-4">
             <div className="flex items-center justify-between">
@@ -164,7 +157,6 @@ function MainApp() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-6xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
@@ -178,7 +170,6 @@ function MainApp() {
               </div>
             </div>
 
-            {/* User Menu */}
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setShowProfile(true)}
@@ -203,14 +194,12 @@ function MainApp() {
         </div>
       </header>
 
-      {/* Step Indicator */}
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-6xl mx-auto px-6 py-6">
           <StepIndicator steps={steps} currentStep={currentStep} />
         </div>
       </div>
 
-      {/* Main Content */}
       <main className="max-w-6xl mx-auto px-6 py-8">
         {currentStep === 1 && (
           <ProblemDescription
@@ -253,6 +242,168 @@ function MainApp() {
 function AppWithAuth() {
   const { user, isLoading, login, register } = useAuth();
   const [error, setError] = useState('');
+  const [isLawyerMode, setIsLawyerMode] = useState(false);
+
+  const handleLogin = async (email: string, password: string) => {
+    try {
+      setError('');
+      await login(email, password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '登录失败');
+    }
+  };
+
+  const handleRegister = async (name: string, email: string, password: string) => {
+    try {
+      setError('');
+      await register(name, email, password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '注册失败');
+    }
+  };
+
+  const handleSwitchToLawyer = () => {
+    setIsLawyerMode(true);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <Scale className="w-12 h-12 text-blue-600 animate-pulse mx-auto mb-4" />
+          <p className="text-gray-600">加载中...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <>
+        <AuthPage onLogin={handleLogin} onRegister={handleRegister} />
+        {error && (
+          <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-50">
+            {error}
+          </div>
+        )}
+        {/* Lawyer Entry Button */}
+        <button
+          onClick={handleSwitchToLawyer}
+          className="fixed bottom-8 right-8 bg-indigo-600 text-white px-6 py-3 rounded-full shadow-lg hover:bg-indigo-700 transition-all flex items-center gap-2 hover:scale-105"
+        >
+          <Briefcase className="w-5 h-5" />
+          我是律师
+        </button>
+      </>
+    );
+  }
+
+  return <MainApp />;
+}
+
+function LawyerAppWithAuth() {
+  const { lawyer, isLoading, login, register } = useLawyerAuth();
+  const [error, setError] = useState('');
+
+  const handleLogin = async (email: string, password: string) => {
+    try {
+      setError('');
+      await login(email, password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '登录失败');
+    }
+  };
+
+  const handleRegister = async (data: {
+    name: string;
+    email: string;
+    password: string;
+    lawFirm: string;
+    licenseNumber: string;
+    specialties: string[];
+    phone: string;
+  }) => {
+    try {
+      setError('');
+      await register(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '注册失败');
+    }
+  };
+
+  const handleBackToUser = () => {
+    window.location.reload();
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <Briefcase className="w-12 h-12 text-indigo-600 animate-pulse mx-auto mb-4" />
+          <p className="text-gray-600">加载中...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!lawyer) {
+    return (
+      <>
+        <LawyerAuthPage
+          onLogin={handleLogin}
+          onRegister={handleRegister}
+          onBackToUser={handleBackToUser}
+        />
+        {error && (
+          <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-50">
+            {error}
+          </div>
+        )}
+      </>
+    );
+  }
+
+  return <LawyerDashboard />;
+}
+
+export default function App() {
+  const [mode, setMode] = useState<'user' | 'lawyer'>('user');
+
+  // Check URL hash to determine mode
+  useEffect(() => {
+    if (window.location.hash === '#lawyer') {
+      setMode('lawyer');
+    }
+  }, []);
+
+  const handleSwitchToLawyer = () => {
+    setMode('lawyer');
+    window.location.hash = '#lawyer';
+  };
+
+  const handleSwitchToUser = () => {
+    setMode('user');
+    window.location.hash = '';
+  };
+
+  if (mode === 'lawyer') {
+    return (
+      <LawyerAuthProvider>
+        <LawyerAppWithAuth />
+      </LawyerAuthProvider>
+    );
+  }
+
+  return (
+    <AuthProvider>
+      <AppWrapper onSwitchToLawyer={handleSwitchToLawyer} />
+    </AuthProvider>
+  );
+}
+
+function AppWrapper({ onSwitchToLawyer }: { onSwitchToLawyer: () => void }) {
+  const { user, isLoading, login, register } = useAuth();
+  const [error, setError] = useState('');
 
   const handleLogin = async (email: string, password: string) => {
     try {
@@ -288,21 +439,21 @@ function AppWithAuth() {
       <>
         <AuthPage onLogin={handleLogin} onRegister={handleRegister} />
         {error && (
-          <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg">
+          <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-50">
             {error}
           </div>
         )}
+        {/* Lawyer Entry Button */}
+        <button
+          onClick={onSwitchToLawyer}
+          className="fixed bottom-8 right-8 bg-indigo-600 text-white px-6 py-3 rounded-full shadow-lg hover:bg-indigo-700 transition-all flex items-center gap-2 hover:scale-105"
+        >
+          <Briefcase className="w-5 h-5" />
+          我是律师
+        </button>
       </>
     );
   }
 
   return <MainApp />;
-}
-
-export default function App() {
-  return (
-    <AuthProvider>
-      <AppWithAuth />
-    </AuthProvider>
-  );
 }

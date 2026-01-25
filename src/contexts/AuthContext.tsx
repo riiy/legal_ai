@@ -17,7 +17,7 @@ interface AuthContextType {
   session: Session | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string, invitationCode?: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -106,9 +106,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('legal_ai_session', JSON.stringify(sessionData));
   };
 
-  const register = async (name: string, email: string, password: string) => {
+  const register = async (name: string, email: string, password: string, invitationCode?: string) => {
     // First, register the user
-    const registerResponse = await fetch(`${API_BASE}/auth/register`, {
+    // Build URL with query param if code exists
+    let url = `${API_BASE}/auth/register`;
+    if (invitationCode) {
+      url += `?invitation_code=${encodeURIComponent(invitationCode)}`;
+    }
+
+    const registerResponse = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

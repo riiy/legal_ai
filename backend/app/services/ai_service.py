@@ -14,8 +14,16 @@ class AIService:
         Conducts a guided conversation with the user to understand their legal problem.
         history: List of dicts [{"role": "user", "content": "..."}, {"role": "assistant", "content": "..."}]
         """
+        response_text, _ = await self.chat_with_tokens(history, context)
+        return response_text
+
+    async def chat_with_tokens(self, history: list, context: str = "") -> tuple[str, int]:
+        """
+        Conducts a guided conversation and returns both the response and token usage.
+        Returns: (response_text, total_tokens_used)
+        """
         if not self.client:
-            return "AI Service not configured (OPENAI_API_KEY missing)."
+            return "AI Service not configured (OPENAI_API_KEY missing).", 0
 
         system_prompt = """
         You are an empathetic and professional legal assistant helping a user describe their legal problem.
@@ -38,10 +46,15 @@ class AIService:
                 messages=messages,
                 temperature=0.7,
             )
-            return response.choices[0].message.content
+            response_text = response.choices[0].message.content
+            # 获取token使用量
+            tokens_used = 0
+            if hasattr(response, 'usage') and response.usage:
+                tokens_used = response.usage.total_tokens
+            return response_text, tokens_used
         except Exception as e:
             print(f"OpenAI Error: {e}")
-            return "Sorry, I am having trouble connecting to the legal brain right now. Please try again."
+            return "Sorry, I am having trouble connecting to the legal brain right now. Please try again.", 0
 
     async def analyze_evidence_needs(self, case_description: str) -> list[str]:
         """

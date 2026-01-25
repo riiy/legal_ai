@@ -3,7 +3,7 @@ import { Scale, Mail, Lock, User, Eye, EyeOff, Shield } from 'lucide-react';
 
 interface AuthPageProps {
   onLogin: (email: string, password: string) => void;
-  onRegister: (name: string, email: string, password: string) => void;
+  onRegister: (name: string, email: string, password: string, invitationCode?: string) => void;
 }
 
 export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
@@ -12,6 +12,7 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [invitationCode, setInvitationCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
@@ -61,7 +62,7 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
     if (isLogin) {
       onLogin(email, password);
     } else {
-      onRegister(name, email, password);
+      onRegister(name, email, password, invitationCode);
     }
   };
 
@@ -72,6 +73,7 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
     setEmail('');
     setPassword('');
     setConfirmPassword('');
+    setInvitationCode('');
   };
 
   return (
@@ -92,21 +94,19 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
           <div className="flex border-b border-gray-200">
             <button
               onClick={() => handleSwitchMode()}
-              className={`flex-1 py-4 text-center font-medium transition-colors ${
-                isLogin
-                  ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50'
-                  : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-              }`}
+              className={`flex-1 py-4 text-center font-medium transition-colors ${isLogin
+                ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50'
+                : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                }`}
             >
               登录
             </button>
             <button
               onClick={() => handleSwitchMode()}
-              className={`flex-1 py-4 text-center font-medium transition-colors ${
-                !isLogin
-                  ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50'
-                  : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-              }`}
+              className={`flex-1 py-4 text-center font-medium transition-colors ${!isLogin
+                ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50'
+                : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                }`}
             >
               注册
             </button>
@@ -125,9 +125,8 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      errors.name ? 'border-red-300' : 'border-gray-300'
-                    }`}
+                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.name ? 'border-red-300' : 'border-gray-300'
+                      }`}
                     placeholder="请输入您的姓名"
                   />
                 </div>
@@ -147,9 +146,8 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                    errors.email ? 'border-red-300' : 'border-gray-300'
-                  }`}
+                  className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.email ? 'border-red-300' : 'border-gray-300'
+                    }`}
                   placeholder="your@email.com"
                 />
               </div>
@@ -168,9 +166,8 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className={`w-full pl-11 pr-11 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                    errors.password ? 'border-red-300' : 'border-gray-300'
-                  }`}
+                  className={`w-full pl-11 pr-11 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.password ? 'border-red-300' : 'border-gray-300'
+                    }`}
                   placeholder="至少6位密码"
                 />
                 <button
@@ -201,11 +198,10 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
                     type={showPassword ? 'text' : 'password'}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      errors.confirmPassword
-                        ? 'border-red-300'
-                        : 'border-gray-300'
-                    }`}
+                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.confirmPassword
+                      ? 'border-red-300'
+                      : 'border-gray-300'
+                      }`}
                     placeholder="再次输入密码"
                   />
                 </div>
@@ -214,6 +210,24 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
                     {errors.confirmPassword}
                   </p>
                 )}
+              </div>
+            )}
+
+            {!isLogin && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  邀请码 (选填)
+                </label>
+                <div className="relative">
+                  <Shield className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <input
+                    type="text"
+                    value={invitationCode}
+                    onChange={(e) => setInvitationCode(e.target.value)}
+                    className="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="如有邀请码，请输入"
+                  />
+                </div>
               </div>
             )}
 

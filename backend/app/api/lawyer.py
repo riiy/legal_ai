@@ -7,14 +7,29 @@ from app.database import get_db
 from app.models import Lawyer
 from app.schemas import LawyerCreate, LawyerLogin, LawyerUpdate, LawyerResponse, AuthResponse
 from app.auth_utils import get_password_hash, verify_password, create_access_token, get_current_lawyer
+from app.services.point_service import point_service
 
 router = APIRouter(prefix="/lawyer", tags=["lawyer"])
 
 @router.post("/auth/register", response_model=AuthResponse)
-async def register_lawyer(lawyer: LawyerCreate, db: AsyncSession = Depends(get_db)):
+async def register_lawyer(
+    lawyer: LawyerCreate,
+    db: AsyncSession = Depends(get_db),
+    invitation_code: Optional[str] = Query(None, description="邀请码")
+):
     result = await db.execute(select(Lawyer).where(Lawyer.email == lawyer.email))
     if result.scalars().first():
         raise HTTPException(status_code=400, detail="该邮箱已被注册")
+
+    # 如果有邀请码，验证它
+    if invitation_code:
+        invitation = await point_service.get_invitation_code(invitation_code, db)
+        if not invitation:
+            raise HTTPException(status_code=400, detail="邀请码无效")
+        if invitation.status != "pending":
+            raise HTTPException(status_code=400, detail="邀请码已被使用")
+        if invitation.invitee_type != "lawyer":
+            raise HTTPException(status_code=400, detail="此邀请码不适用于律师注册")
     
     hashed_password = get_password_hash(lawyer.password)
     new_lawyer = Lawyer(
@@ -27,6 +42,22 @@ async def register_lawyer(lawyer: LawyerCreate, db: AsyncSession = Depends(get_d
         phone=lawyer.phone
     )
     db.add(new_lawyer)
+    await db.flush()  # 获取新律师ID
+
+    # 创建积分账户并赠送初始积分
+    await point_service.create_lawyer_account(new_lawyer.id, db, initial_points=0)
+    await point_service.add_points(
+        "lawyer", new_lawyer.id,
+        point_service.LAWYER_REGISTER_POINTS,
+        "register", new_lawyer.id,
+        "新律师注册赠送",
+        db
+    )
+
+    # 如果有邀请码，处理邀请奖励
+    if invitation_code:
+        await point_service.use_invitation_code(invitation_code, new_lawyer.id, "lawyer", db)
+
     await db.commit()
     await db.refresh(new_lawyer)
     

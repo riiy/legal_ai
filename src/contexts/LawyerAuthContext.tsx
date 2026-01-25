@@ -30,7 +30,7 @@ interface LawyerAuthContextType {
     licenseNumber: string;
     specialties: string[];
     phone: string;
-  }) => Promise<void>;
+  }, invitationCode?: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -132,9 +132,14 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
     licenseNumber: string;
     specialties: string[];
     phone: string;
-  }) => {
+  }, invitationCode?: string) => {
     // First, register the lawyer
-    const registerResponse = await fetch(`${API_BASE}/lawyer/auth/register`, {
+    let url = `${API_BASE}/lawyer/auth/register`;
+    if (invitationCode) {
+      url += `?invitation_code=${encodeURIComponent(invitationCode)}`;
+    }
+
+    const registerResponse = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

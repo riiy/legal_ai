@@ -324,10 +324,10 @@ function LawyerAppWithAuth() {
     licenseNumber: string;
     specialties: string[];
     phone: string;
-  }) => {
+  }, invitationCode?: string) => {
     try {
       setError('');
-      await register(data);
+      await register(data, invitationCode);
     } catch (err) {
       setError(err instanceof Error ? err.message : '注册失败');
     }
@@ -417,10 +417,10 @@ function AppWrapper({ onSwitchToLawyer }: { onSwitchToLawyer: () => void }) {
     }
   };
 
-  const handleRegister = async (name: string, email: string, password: string) => {
+  const handleRegister = async (name: string, email: string, password: string, invitationCode?: string) => {
     try {
       setError('');
-      await register(name, email, password);
+      await register(name, email, password, invitationCode);
     } catch (err) {
       setError(err instanceof Error ? err.message : '注册失败');
     }

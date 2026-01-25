@@ -3,7 +3,7 @@ from fastapi import FastAPI, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from app.database import get_db
-from app.api import auth, cases, lawyer, public
+from app.api import auth, cases, lawyer, public, points, lawyer_cases
 import uvicorn
 
 app = FastAPI()
@@ -23,6 +23,8 @@ app.include_router(auth.router)
 app.include_router(cases.router)
 app.include_router(lawyer.router)
 app.include_router(public.router)
+app.include_router(points.router)
+app.include_router(lawyer_cases.router)
 
 @app.get("/")
 async def root():

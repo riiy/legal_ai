@@ -8,6 +8,7 @@ from app.models import Case, User
 from app.schemas import CaseCreate, CaseResponse, CaseListResponse, ChatRequest
 from app.auth_utils import get_current_user
 from app.services.ai_service import ai_service
+from app.services.point_service import point_service
 
 router = APIRouter(prefix="/cases", tags=["cases"])
 
@@ -87,6 +88,13 @@ async def chat_with_case(
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
 
+    # 检查用户积分余额
+    if not await point_service.can_user_create_case(current_user.id, db):
+        raise HTTPException(
+            status_code=402,
+            detail="积分不足，无法继续对话。请通过邀请好友或每日打卡获取积分。"
+        )
+
     # Update local conversation
     new_user_msg = {"role": "user", "content": chat_req.message}
     # Create a copy of the list to ensure SQLAlchemy detects change
@@ -96,7 +104,19 @@ async def chat_with_case(
     # Call AI
     # Construct context from case data if needed, or just pass history
     # We might want to summarize context if long, but for now pass history
-    ai_response_text = await ai_service.chat(current_conversation)
+    ai_response_text, tokens_used = await ai_service.chat_with_tokens(current_conversation)
+    
+    # 扣除积分（基于token消耗，1积分=1000token）
+    if tokens_used > 0:
+        points_cost = point_service.calculate_points_from_tokens(tokens_used)
+        if points_cost > 0:
+            try:
+                await point_service.consume_case_tokens(
+                    current_user.id, case_id, tokens_used, db
+                )
+            except ValueError as e:
+                # 如果积分不足，仍然保存对话但提示用户
+                pass
     
     new_ai_msg = {"role": "assistant", "content": ai_response_text}
     current_conversation.append(new_ai_msg)
@@ -105,7 +125,15 @@ async def chat_with_case(
     db.add(case)
     await db.commit()
     
-    return {"response": ai_response_text, "history": current_conversation}
+    # 获取最新余额
+    new_balance = await point_service.get_user_balance(current_user.id, db)
+    
+    return {
+        "response": ai_response_text,
+        "history": current_conversation,
+        "tokens_used": tokens_used,
+        "points_balance": new_balance
+    }
 
 @router.post("/{case_id}/evidence/analyze", response_model=dict)
 async def analyze_evidence_needs(

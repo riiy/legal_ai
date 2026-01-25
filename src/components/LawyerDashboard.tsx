@@ -15,11 +15,16 @@ import {
   CheckCircle,
   AlertCircle,
   LogOut,
+  Coins,
 } from 'lucide-react';
+import { PointsDisplay } from './PointsDisplay';
+import { LawyerRecharge } from './LawyerRecharge';
+import { InvitePage } from './InvitePage';
+import { DailyCheckin } from './DailyCheckin';
 
 export function LawyerDashboard() {
   const { lawyer, logout } = useLawyerAuth();
-  const [activeTab, setActiveTab] = useState<'overview' | 'profile'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'points' | 'profile'>('overview');
 
   if (!lawyer) return null;
 
@@ -40,6 +45,7 @@ export function LawyerDashboard() {
             </div>
 
             <div className="flex items-center gap-3">
+              <PointsDisplay />
               <div className="text-right">
                 <p className="text-sm font-medium text-gray-900">{lawyer.name}</p>
                 <p className="text-xs text-gray-500">{lawyer.lawFirm}</p>
@@ -62,21 +68,29 @@ export function LawyerDashboard() {
           <div className="flex gap-8">
             <button
               onClick={() => setActiveTab('overview')}
-              className={`py-4 border-b-2 font-medium transition-colors ${
-                activeTab === 'overview'
+              className={`py-4 border-b-2 font-medium transition-colors ${activeTab === 'overview'
                   ? 'border-indigo-600 text-indigo-600'
                   : 'border-transparent text-gray-600 hover:text-gray-900'
-              }`}
+                }`}
             >
               工作概览
             </button>
             <button
-              onClick={() => setActiveTab('profile')}
-              className={`py-4 border-b-2 font-medium transition-colors ${
-                activeTab === 'profile'
+              onClick={() => setActiveTab('points')}
+              className={`py-4 border-b-2 font-medium transition-colors flex items-center gap-2 ${activeTab === 'points'
                   ? 'border-indigo-600 text-indigo-600'
                   : 'border-transparent text-gray-600 hover:text-gray-900'
-              }`}
+                }`}
+            >
+              <Coins className="w-4 h-4" />
+              积分管理
+            </button>
+            <button
+              onClick={() => setActiveTab('profile')}
+              className={`py-4 border-b-2 font-medium transition-colors ${activeTab === 'profile'
+                  ? 'border-indigo-600 text-indigo-600'
+                  : 'border-transparent text-gray-600 hover:text-gray-900'
+                }`}
             >
               个人资料
             </button>
@@ -186,6 +200,28 @@ export function LawyerDashboard() {
                 </p>
               </div>
             </div>
+          </div>
+        )}
+
+        {activeTab === 'points' && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <LawyerRecharge />
+              <div className="space-y-6">
+                <DailyCheckin />
+                <div className="bg-white rounded-lg shadow p-6">
+                  <h3 className="font-semibold text-gray-900 mb-2">积分规则说明</h3>
+                  <ul className="list-disc list-inside text-sm text-gray-600 space-y-2">
+                    <li>查看案件详情：扣除案件积分的50%</li>
+                    <li>获取用户联系方式：扣除定额积分 (例如 500 积分)</li>
+                    <li>充值比例：1元 = 100积分</li>
+                    <li>每日打卡：获得10积分</li>
+                    <li>邀请律师好友：每成功邀请一位获得200积分</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <InvitePage />
           </div>
         )}
 

@@ -1,5 +1,5 @@
 import { useAuth } from '../contexts/AuthContext';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   User,
   Mail,
@@ -10,7 +10,11 @@ import {
   Trash2,
   Eye,
   Plus,
+  Coins,
 } from 'lucide-react';
+import { PointsDisplay } from './PointsDisplay';
+import { DailyCheckin } from './DailyCheckin';
+import { InvitePage } from './InvitePage';
 
 interface SavedCase {
   id: string;
@@ -36,6 +40,7 @@ interface UserProfileProps {
 
 export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases }: UserProfileProps) {
   const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState<'cases' | 'points'>('cases');
   const [filter, setFilter] = useState<'all' | 'draft' | 'completed'>('all');
 
   const getCaseTitle = (caseItem: SavedCase) => {
@@ -106,166 +111,178 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases }: User
           </button>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-white/20">
-          <div className="text-center">
-            <div className="text-3xl font-bold mb-1">{cases.length}</div>
-            <div className="text-sm text-blue-100">总案件数</div>
-          </div>
-          <div className="text-center">
-            <div className="text-3xl font-bold mb-1">
-              {cases.filter((c) => c.status === 'completed').length}
-            </div>
-            <div className="text-sm text-blue-100">已完成</div>
-          </div>
-          <div className="text-center">
-            <div className="text-3xl font-bold mb-1">
-              {cases.filter((c) => c.status === 'draft').length}
-            </div>
-            <div className="text-sm text-blue-100">进行中</div>
-          </div>
+        {/* Navigation Tabs */}
+        <div className="flex gap-6 mt-8 border-b border-blue-500/30">
+          <button
+            onClick={() => setActiveTab('cases')}
+            className={`pb-3 font-medium transition-colors relative ${activeTab === 'cases' ? 'text-white' : 'text-blue-200 hover:text-white'
+              }`}
+          >
+            我的案件
+            {activeTab === 'cases' && (
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white rounded-t-full" />
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab('points')}
+            className={`pb-3 font-medium transition-colors relative flex items-center gap-2 ${activeTab === 'points' ? 'text-white' : 'text-blue-200 hover:text-white'
+              }`}
+          >
+            <Coins className="w-4 h-4" />
+            积分中心
+            {activeTab === 'points' && (
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white rounded-t-full" />
+            )}
+          </button>
         </div>
       </div>
 
-      {/* Cases List */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-6 border-b border-gray-200">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <FileText className="w-5 h-5" />
-              我的案件
-            </h3>
+      {activeTab === 'cases' ? (
+        /* Cases List */
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+          <div className="p-6 border-b border-gray-200">
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+                <FileText className="w-5 h-5" />
+                我的案件
+              </h3>
 
-            {/* Filter */}
-            <div className="flex gap-2">
-              <button
-                onClick={() => setFilter('all')}
-                className={`px-4 py-2 text-sm rounded-lg transition-colors ${
-                  filter === 'all'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
-              >
-                全部
-              </button>
-              <button
-                onClick={() => setFilter('draft')}
-                className={`px-4 py-2 text-sm rounded-lg transition-colors ${
-                  filter === 'draft'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
-              >
-                进行中
-              </button>
-              <button
-                onClick={() => setFilter('completed')}
-                className={`px-4 py-2 text-sm rounded-lg transition-colors ${
-                  filter === 'completed'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
-              >
-                已完成
-              </button>
+              {/* Filter */}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setFilter('all')}
+                  className={`px-4 py-2 text-sm rounded-lg transition-colors ${filter === 'all'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    }`}
+                >
+                  全部
+                </button>
+                <button
+                  onClick={() => setFilter('draft')}
+                  className={`px-4 py-2 text-sm rounded-lg transition-colors ${filter === 'draft'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    }`}
+                >
+                  进行中
+                </button>
+                <button
+                  onClick={() => setFilter('completed')}
+                  className={`px-4 py-2 text-sm rounded-lg transition-colors ${filter === 'completed'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    }`}
+                >
+                  已完成
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="divide-y divide-gray-200">
-          {filteredCases.length === 0 ? (
-            <div className="p-12 text-center">
-              <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-              <p className="text-gray-500 mb-4">
-                {filter === 'all'
-                  ? '还没有任何案件记录'
-                  : filter === 'draft'
-                  ? '没有进行中的案件'
-                  : '没有已完成的案件'}
-              </p>
-              <button
-                onClick={onNewCase}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                开始新咨询
-              </button>
-            </div>
-          ) : (
-            filteredCases.map((caseItem) => (
-              <div
-                key={caseItem.id}
-                className="p-6 hover:bg-gray-50 transition-colors"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <h4 className="font-medium text-gray-900">
-                        {getCaseTitle(caseItem)}
-                      </h4>
-                      <span
-                        className={`text-xs px-2 py-1 rounded ${
-                          caseItem.status === 'completed'
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-yellow-100 text-yellow-700'
-                        }`}
-                      >
-                        {caseItem.status === 'completed' ? '已完成' : '进行中'}
-                      </span>
-                      <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
-                        {getCaseType(caseItem)}
-                      </span>
-                    </div>
+          <div className="divide-y divide-gray-200">
+            {filteredCases.length === 0 ? (
+              <div className="p-12 text-center">
+                <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                <p className="text-gray-500 mb-4">
+                  {filter === 'all'
+                    ? '还没有任何案件记录'
+                    : filter === 'draft'
+                      ? '没有进行中的案件'
+                      : '没有已完成的案件'}
+                </p>
+                <button
+                  onClick={onNewCase}
+                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  开始新咨询
+                </button>
+              </div>
+            ) : (
+              filteredCases.map((caseItem) => (
+                <div
+                  key={caseItem.id}
+                  className="p-6 hover:bg-gray-50 transition-colors"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <h4 className="font-medium text-gray-900">
+                          {getCaseTitle(caseItem)}
+                        </h4>
+                        <span
+                          className={`text-xs px-2 py-1 rounded ${caseItem.status === 'completed'
+                              ? 'bg-green-100 text-green-700'
+                              : 'bg-yellow-100 text-yellow-700'
+                            }`}
+                        >
+                          {caseItem.status === 'completed' ? '已完成' : '进行中'}
+                        </span>
+                        <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                          {getCaseType(caseItem)}
+                        </span>
+                      </div>
 
-                    <div className="flex items-center gap-4 text-sm text-gray-500">
-                      <div className="flex items-center gap-1">
-                        <Calendar className="w-4 h-4" />
-                        创建于{' '}
-                        {new Date(caseItem.createdAt).toLocaleDateString(
-                          'zh-CN'
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Clock className="w-4 h-4" />
-                        更新于{' '}
-                        {new Date(caseItem.updatedAt).toLocaleDateString(
-                          'zh-CN'
-                        )}
-                      </div>
-                      {caseItem.analysis && (
-                        <div className="flex items-center gap-1 text-green-600">
-                          <CheckCircle className="w-4 h-4" />
-                          胜算 {caseItem.analysis.winRate}%
+                      <div className="flex items-center gap-4 text-sm text-gray-500">
+                        <div className="flex items-center gap-1">
+                          <Calendar className="w-4 h-4" />
+                          创建于{' '}
+                          {new Date(caseItem.createdAt).toLocaleDateString(
+                            'zh-CN'
+                          )}
                         </div>
-                      )}
+                        <div className="flex items-center gap-1">
+                          <Clock className="w-4 h-4" />
+                          更新于{' '}
+                          {new Date(caseItem.updatedAt).toLocaleDateString(
+                            'zh-CN'
+                          )}
+                        </div>
+                        {caseItem.analysis && (
+                          <div className="flex items-center gap-1 text-green-600">
+                            <CheckCircle className="w-4 h-4" />
+                            胜算 {caseItem.analysis.winRate}%
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
+                        <span>对话 {caseItem.conversation.length} 条</span>
+                        <span>证据 {caseItem.evidence.length} 项</span>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
-                      <span>对话 {caseItem.conversation.length} 条</span>
-                      <span>证据 {caseItem.evidence.length} 项</span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => onLoadCase(caseItem)}
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 text-sm"
+                      >
+                        <Eye className="w-4 h-4" />
+                        查看
+                      </button>
+                      <button
+                        onClick={() => onDeleteCase(caseItem.id)}
+                        className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => onLoadCase(caseItem)}
-                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 text-sm"
-                    >
-                      <Eye className="w-4 h-4" />
-                      查看
-                    </button>
-                    <button
-                      onClick={() => onDeleteCase(caseItem.id)}
-                      className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
                   </div>
                 </div>
-              </div>
-            ))
-          )}
+              ))
+            )}
+          </div>
         </div>
-      </div>
+      ) : (
+        /* Points Tab */
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <PointsDisplay />
+            <DailyCheckin />
+          </div>
+          <InvitePage />
+        </div>
+      )}
 
       {/* Privacy Notice */}
       <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">

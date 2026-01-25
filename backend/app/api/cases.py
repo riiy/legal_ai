@@ -5,8 +5,9 @@ from sqlalchemy import select, delete
 from typing import List
 from app.database import get_db
 from app.models import Case, User
-from app.schemas import CaseCreate, CaseResponse, CaseListResponse
+from app.schemas import CaseCreate, CaseResponse, CaseListResponse, ChatRequest
 from app.auth_utils import get_current_user
+from app.services.ai_service import ai_service
 
 router = APIRouter(prefix="/cases", tags=["cases"])
 
@@ -30,6 +31,7 @@ async def create_or_update_case(
             
             db.add(existing_case)
             await db.commit()
+            await db.refresh(existing_case)
             return {"id": existing_case.id, "success": True}
             
     # Create new case
@@ -72,3 +74,82 @@ async def delete_case(
     await db.commit()
     
     return {"success": True}
+
+@router.post("/{case_id}/chat", response_model=dict)
+async def chat_with_case(
+    case_id: str,
+    chat_req: ChatRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.user_id == current_user.id))
+    case = result.scalars().first()
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+
+    # Update local conversation
+    new_user_msg = {"role": "user", "content": chat_req.message}
+    # Create a copy of the list to ensure SQLAlchemy detects change
+    current_conversation = list(case.conversation) if case.conversation else []
+    current_conversation.append(new_user_msg)
+    
+    # Call AI
+    # Construct context from case data if needed, or just pass history
+    # We might want to summarize context if long, but for now pass history
+    ai_response_text = await ai_service.chat(current_conversation)
+    
+    new_ai_msg = {"role": "assistant", "content": ai_response_text}
+    current_conversation.append(new_ai_msg)
+    
+    case.conversation = current_conversation
+    db.add(case)
+    await db.commit()
+    
+    return {"response": ai_response_text, "history": current_conversation}
+
+@router.post("/{case_id}/evidence/analyze", response_model=dict)
+async def analyze_evidence_needs(
+    case_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.user_id == current_user.id))
+    case = result.scalars().first()
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+        
+    # Compile case description from conversation
+    description = "\n".join([f"{m['role']}: {m['content']}" for m in case.conversation])
+    
+    suggestions = await ai_service.analyze_evidence_needs(description)
+    
+    # We could store this in the case object if we had a field, or just return it
+    # For now, let's just return it to the frontend
+    return {"suggestions": suggestions}
+
+@router.post("/{case_id}/report", response_model=dict)
+async def generate_case_report(
+    case_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.user_id == current_user.id))
+    case = result.scalars().first()
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+
+    # Prepare data for AI
+    description = "\n".join([f"{m['role']}: {m['content']}" for m in case.conversation])
+    case_data = {
+        "description": description,
+        "evidence": case.evidence
+    }
+    
+    report = await ai_service.generate_report(case_data)
+    
+    case.analysis = report
+    case.status = "analyzed"
+    db.add(case)
+    await db.commit()
+    
+    return report

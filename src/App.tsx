@@ -109,7 +109,7 @@ function MainApp() {
 
   const handleDeleteCase = async (caseId: string) => {
     if (!confirm('确定要删除这个案件吗？此操作无法恢复。')) return;
-    
+
     try {
       await deleteCase(caseId);
     } catch (error) {
@@ -203,10 +203,12 @@ function MainApp() {
       <main className="max-w-6xl mx-auto px-6 py-8">
         {currentStep === 1 && (
           <ProblemDescription
+            caseId={caseData.id}
             conversation={caseData.conversation}
             onUpdateConversation={(conversation) =>
               updateCaseData({ conversation })
             }
+            onCaseCreated={(id) => updateCaseData({ id })}
             onNext={handleNextStep}
           />
         )}
@@ -332,6 +334,7 @@ function LawyerAppWithAuth() {
   };
 
   const handleBackToUser = () => {
+    window.location.hash = '';
     window.location.reload();
   };
 

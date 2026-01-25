@@ -1,5 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { Send, MessageCircle, Sparkles } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+
+const API_BASE = 'http://127.0.0.1:8000';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -7,16 +10,21 @@ interface Message {
 }
 
 interface ProblemDescriptionProps {
+  caseId: string | undefined;
   conversation: Message[];
   onUpdateConversation: (conversation: Message[]) => void;
+  onCaseCreated?: (id: string) => void;
   onNext: () => void;
 }
 
 export function ProblemDescription({
+  caseId,
   conversation,
   onUpdateConversation,
+  onCaseCreated,
   onNext,
 }: ProblemDescriptionProps) {
+  const { session, logout } = useAuth();
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -41,29 +49,46 @@ export function ProblemDescription({
     }
   }, []);
 
-  const getAIResponse = (userMessage: string): string => {
-    const lowerMessage = userMessage.toLowerCase();
-
-    // Simulate AI asking follow-up questions
-    if (conversation.length <= 2) {
-      if (lowerMessage.includes('健身房') || lowerMessage.includes('摔伤')) {
-        return '我理解了，您在健身房受伤了。请问：\n1. 事故发生的具体时间和地点？\n2. 您受伤的原因是什么（设备故障、地面湿滑等）？\n3. 当时是否有工作人员在场？\n4. 您是否及时就医？伤势如何？';
-      } else if (lowerMessage.includes('房东') || lowerMessage.includes('押金')) {
-        return '明白了，您遇到了押金纠纷。请告诉我：\n1. 租赁合同中关于押金退还的约定是什么？\n2. 您退租时房屋状况如何？\n3. 房东给出的不退押金理由是什么？\n4. 您有保留当初入住和退租时的照片证据吗？';
-      } else if (lowerMessage.includes('工伤') || lowerMessage.includes('受伤')) {
-        return '您提到了工作中受伤的情况。我需要了解：\n1. 事故发生的时间、地点和经过？\n2. 您与单位是否签订了劳动合同？\n3. 单位是否为您缴纳了工伤保险？\n4. 受伤后单位的处理态度如何？';
-      } else {
-        return '好的，我记录了您的问题。能否详细说说具体发生了什么？包括时间、地点、涉及的人员以及事情的经过？';
-      }
-    } else if (conversation.length <= 4) {
-      return '感谢您提供的详细信息。还有几个问题：\n1. 您是否保留了相关证据（照片、视频、聊天记录等）？\n2. 对方目前的态度如何？\n3. 您希望通过法律途径达成什么目标（赔偿、道歉、其他）？';
-    } else {
-      return '非常好！我已经基本了解了您的情况。根据您描述的问题，我建议您准备以下证据材料。现在让我们进入下一步，整理您的证据清单。';
-    }
-  };
-
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!input.trim()) return;
+
+    // If no caseId exists, we need to create the case first
+    let activeCaseId = caseId;
+    if (!activeCaseId) {
+      // Create a new case on the first message
+      const newId = crypto.randomUUID();
+      try {
+        const createResponse = await fetch(`${API_BASE}/cases`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session?.access_token}`,
+          },
+          body: JSON.stringify({
+            id: newId,
+            conversation: [],
+            evidence: [],
+            status: 'draft',
+          }),
+        });
+        if (createResponse.status === 401) {
+          logout();
+          return;
+        }
+        if (!createResponse.ok) {
+          throw new Error('Failed to create case');
+        }
+        const data = await createResponse.json();
+        activeCaseId = data.id;
+        // Notify parent about the new case ID
+        if (onCaseCreated) {
+          onCaseCreated(activeCaseId as string);
+        }
+      } catch (error) {
+        console.error('Failed to create case:', error);
+        return;
+      }
+    }
 
     const userMessage: Message = { role: 'user', content: input };
     const newConversation = [...conversation, userMessage];
@@ -71,16 +96,42 @@ export function ProblemDescription({
     setInput('');
     setIsTyping(true);
 
-    // Simulate AI response delay
-    setTimeout(() => {
-      const aiResponse = getAIResponse(input);
+    try {
+      const response = await fetch(`${API_BASE}/cases/${activeCaseId}/chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session?.access_token}`,
+        },
+        body: JSON.stringify({ message: input }),
+      });
+
+      if (response.status === 401) {
+        // Token expired or invalid, redirect to login
+        logout();
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error('Chat request failed');
+      }
+
+      const data = await response.json();
       const assistantMessage: Message = {
         role: 'assistant',
-        content: aiResponse,
+        content: data.response,
       };
       onUpdateConversation([...newConversation, assistantMessage]);
+    } catch (error) {
+      console.error('Chat error:', error);
+      const errorMessage: Message = {
+        role: 'assistant',
+        content: '抱歉，我遇到了一些问题。请稍后再试。',
+      };
+      onUpdateConversation([...newConversation, errorMessage]);
+    } finally {
       setIsTyping(false);
-    }, 1000);
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -110,16 +161,14 @@ export function ProblemDescription({
         {conversation.map((message, index) => (
           <div
             key={index}
-            className={`flex ${
-              message.role === 'user' ? 'justify-end' : 'justify-start'
-            }`}
+            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'
+              }`}
           >
             <div
-              className={`max-w-[80%] rounded-2xl px-4 py-3 ${
-                message.role === 'user'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white border border-gray-200 text-gray-800'
-              }`}
+              className={`max-w-[80%] rounded-2xl px-4 py-3 ${message.role === 'user'
+                ? 'bg-blue-600 text-white'
+                : 'bg-white border border-gray-200 text-gray-800'
+                }`}
             >
               {message.role === 'assistant' && (
                 <div className="flex items-center gap-2 mb-2">
@@ -193,3 +242,4 @@ export function ProblemDescription({
     </div>
   );
 }
+

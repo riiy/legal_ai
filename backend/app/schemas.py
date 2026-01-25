@@ -58,6 +58,11 @@ class LawyerResponse(LawyerBase):
         from_attributes = True
         populate_by_name = True
 
+
+# Chat Schemas
+class ChatRequest(BaseModel):
+    message: str
+
 # Case Schemas
 class CaseBase(BaseModel):
     conversation: List[dict] = []

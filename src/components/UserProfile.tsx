@@ -30,40 +30,13 @@ interface SavedCase {
 interface UserProfileProps {
   onLoadCase: (caseData: any) => void;
   onNewCase: () => void;
+  onDeleteCase: (caseId: string) => void;
+  cases: SavedCase[];
 }
 
-export function UserProfile({ onLoadCase, onNewCase }: UserProfileProps) {
+export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases }: UserProfileProps) {
   const { user } = useAuth();
-  const [cases, setCases] = useState<SavedCase[]>([]);
   const [filter, setFilter] = useState<'all' | 'draft' | 'completed'>('all');
-
-  useEffect(() => {
-    if (user) {
-      loadCases();
-    }
-  }, [user]);
-
-  const loadCases = () => {
-    if (!user) return;
-    const savedCases = JSON.parse(
-      localStorage.getItem(`cases_${user.id}`) || '[]'
-    );
-    // Sort by updatedAt descending
-    savedCases.sort(
-      (a: SavedCase, b: SavedCase) =>
-        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-    );
-    setCases(savedCases);
-  };
-
-  const deleteCase = (caseId: string) => {
-    if (!user) return;
-    if (!confirm('确定要删除这个案件吗？此操作无法恢复。')) return;
-
-    const updatedCases = cases.filter((c) => c.id !== caseId);
-    localStorage.setItem(`cases_${user.id}`, JSON.stringify(updatedCases));
-    setCases(updatedCases);
-  };
 
   const getCaseTitle = (caseItem: SavedCase) => {
     const firstUserMessage = caseItem.conversation.find(
@@ -281,7 +254,7 @@ export function UserProfile({ onLoadCase, onNewCase }: UserProfileProps) {
                       查看
                     </button>
                     <button
-                      onClick={() => deleteCase(caseItem.id)}
+                      onClick={() => onDeleteCase(caseItem.id)}
                       className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />

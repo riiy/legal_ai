@@ -1,0 +1,124 @@
+import { useState, useEffect } from 'react';
+import { useAuth } from '../contexts/AuthContext';
+import { projectId } from '../utils/supabase/info';
+
+const API_BASE = `https://${projectId}.supabase.co/functions/v1/make-server-2bf14967`;
+
+interface CaseData {
+  id?: string;
+  conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
+  evidence: Array<{ id: string; name: string; type: string; file?: File }>;
+  analysis?: {
+    winRate: number;
+    summary: string;
+    verdict: string;
+  };
+  createdAt?: string;
+  updatedAt?: string;
+  status?: 'draft' | 'completed';
+}
+
+export function useCases() {
+  const { session } = useAuth();
+  const [cases, setCases] = useState<CaseData[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchCases = async () => {
+    if (!session) return;
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch(`${API_BASE}/cases`, {
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('获取案件列表失败');
+      }
+
+      const data = await response.json();
+      setCases(data.cases || []);
+    } catch (err) {
+      console.error('Failed to fetch cases:', err);
+      setError(err instanceof Error ? err.message : '获取案件列表失败');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const saveCase = async (caseData: CaseData) => {
+    if (!session) {
+      throw new Error('未登录');
+    }
+
+    try {
+      const response = await fetch(`${API_BASE}/cases`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify(caseData),
+      });
+
+      if (!response.ok) {
+        throw new Error('保存案件失败');
+      }
+
+      const data = await response.json();
+      
+      // Refresh cases list
+      await fetchCases();
+      
+      return data.id;
+    } catch (err) {
+      console.error('Failed to save case:', err);
+      throw err;
+    }
+  };
+
+  const deleteCase = async (caseId: string) => {
+    if (!session) {
+      throw new Error('未登录');
+    }
+
+    try {
+      const response = await fetch(`${API_BASE}/cases/${caseId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('删除案件失败');
+      }
+
+      // Refresh cases list
+      await fetchCases();
+    } catch (err) {
+      console.error('Failed to delete case:', err);
+      throw err;
+    }
+  };
+
+  useEffect(() => {
+    if (session) {
+      fetchCases();
+    }
+  }, [session]);
+
+  return {
+    cases,
+    isLoading,
+    error,
+    fetchCases,
+    saveCase,
+    deleteCase,
+  };
+}

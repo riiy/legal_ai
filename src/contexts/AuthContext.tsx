@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { projectId, publicAnonKey } from '../utils/supabase/info';
 
 interface User {
   id: string;
@@ -7,8 +8,14 @@ interface User {
   createdAt: Date;
 }
 
+interface Session {
+  access_token: string;
+  refresh_token: string;
+}
+
 interface AuthContextType {
   user: User | null;
+  session: Session | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
@@ -17,98 +24,118 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const API_BASE = `https://${projectId}.supabase.co/functions/v1/make-server-2bf14967`;
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Check for existing session on mount
   useEffect(() => {
     const storedUser = localStorage.getItem('legal_ai_user');
-    if (storedUser) {
+    const storedSession = localStorage.getItem('legal_ai_session');
+    
+    if (storedUser && storedSession) {
       try {
         const userData = JSON.parse(storedUser);
+        const sessionData = JSON.parse(storedSession);
         setUser(userData);
+        setSession(sessionData);
+        
+        // Verify session is still valid
+        verifySession(sessionData.access_token);
       } catch (error) {
-        console.error('Failed to parse user data:', error);
+        console.error('Failed to parse stored auth data:', error);
         localStorage.removeItem('legal_ai_user');
+        localStorage.removeItem('legal_ai_session');
       }
     }
     setIsLoading(false);
   }, []);
 
-  const login = async (email: string, password: string) => {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 800));
+  const verifySession = async (accessToken: string) => {
+    try {
+      const response = await fetch(`${API_BASE}/auth/me`, {
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+        },
+      });
 
-    // In a real app, this would validate credentials with a backend
-    // For demo, we'll check if user exists in localStorage or create mock user
-    const existingUsers = JSON.parse(
-      localStorage.getItem('legal_ai_users') || '[]'
-    );
-    const existingUser = existingUsers.find((u: any) => u.email === email);
-
-    if (!existingUser) {
-      throw new Error('用户不存在，请先注册');
+      if (!response.ok) {
+        // Session expired, clear local data
+        setUser(null);
+        setSession(null);
+        localStorage.removeItem('legal_ai_user');
+        localStorage.removeItem('legal_ai_session');
+      }
+    } catch (error) {
+      console.error('Failed to verify session:', error);
     }
+  };
 
-    // In real app, would verify password hash
-    if (existingUser.password !== password) {
-      throw new Error('密码错误');
+  const login = async (email: string, password: string) => {
+    const response = await fetch(`${API_BASE}/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, password }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || '登录失败');
     }
 
     const userData: User = {
-      id: existingUser.id,
-      email: existingUser.email,
-      name: existingUser.name,
-      createdAt: new Date(existingUser.createdAt),
+      id: data.user.id,
+      email: data.user.email,
+      name: data.user.name,
+      createdAt: new Date(data.user.createdAt),
+    };
+
+    const sessionData: Session = {
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token,
     };
 
     setUser(userData);
+    setSession(sessionData);
     localStorage.setItem('legal_ai_user', JSON.stringify(userData));
+    localStorage.setItem('legal_ai_session', JSON.stringify(sessionData));
   };
 
   const register = async (name: string, email: string, password: string) => {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    // First, register the user
+    const registerResponse = await fetch(`${API_BASE}/auth/register`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ name, email, password }),
+    });
 
-    // Check if user already exists
-    const existingUsers = JSON.parse(
-      localStorage.getItem('legal_ai_users') || '[]'
-    );
-    if (existingUsers.find((u: any) => u.email === email)) {
-      throw new Error('该邮箱已被注册');
+    const registerData = await registerResponse.json();
+
+    if (!registerResponse.ok) {
+      throw new Error(registerData.error || '注册失败');
     }
 
-    // Create new user
-    const newUser = {
-      id: Math.random().toString(36).substr(2, 9),
-      email,
-      name,
-      password, // In real app, this would be hashed
-      createdAt: new Date().toISOString(),
-    };
-
-    existingUsers.push(newUser);
-    localStorage.setItem('legal_ai_users', JSON.stringify(existingUsers));
-
-    const userData: User = {
-      id: newUser.id,
-      email: newUser.email,
-      name: newUser.name,
-      createdAt: new Date(newUser.createdAt),
-    };
-
-    setUser(userData);
-    localStorage.setItem('legal_ai_user', JSON.stringify(userData));
+    // Then automatically log them in
+    await login(email, password);
   };
 
   const logout = () => {
     setUser(null);
+    setSession(null);
     localStorage.removeItem('legal_ai_user');
+    localStorage.removeItem('legal_ai_session');
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, session, isLoading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

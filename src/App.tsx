@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AuthPage } from './components/AuthPage';
 import { StepIndicator } from './components/StepIndicator';
@@ -7,7 +7,8 @@ import { EvidenceSubmission } from './components/EvidenceSubmission';
 import { CaseAnalysis } from './components/CaseAnalysis';
 import { LawyerRecommendation } from './components/LawyerRecommendation';
 import { UserProfile } from './components/UserProfile';
-import { Scale, User, LogOut, History } from 'lucide-react';
+import { useCases } from './hooks/useCases';
+import { Scale, User, LogOut, History, Loader2 } from 'lucide-react';
 
 interface CaseData {
   id?: string;
@@ -18,18 +19,21 @@ interface CaseData {
     summary: string;
     verdict: string;
   };
-  createdAt?: Date;
+  createdAt?: string;
+  updatedAt?: string;
   status?: 'draft' | 'completed';
 }
 
 function MainApp() {
   const { user, logout } = useAuth();
+  const { cases, saveCase, deleteCase, fetchCases } = useCases();
   const [currentStep, setCurrentStep] = useState(1);
   const [showProfile, setShowProfile] = useState(false);
   const [caseData, setCaseData] = useState<CaseData>({
     conversation: [],
     evidence: [],
   });
+  const [isSaving, setIsSaving] = useState(false);
 
   const steps = [
     { number: 1, title: '描述问题' },
@@ -38,11 +42,11 @@ function MainApp() {
     { number: 4, title: '推荐律师' },
   ];
 
-  const handleNextStep = () => {
+  const handleNextStep = async () => {
     if (currentStep < 4) {
       setCurrentStep(currentStep + 1);
-      // Save progress to localStorage
-      saveCaseData();
+      // Save progress to cloud
+      await saveCaseToCloud();
     }
   };
 
@@ -56,32 +60,27 @@ function MainApp() {
     setCaseData(prev => ({ ...prev, ...data }));
   };
 
-  const saveCaseData = () => {
+  const saveCaseToCloud = async () => {
     if (!user) return;
 
-    const caseToSave = {
-      ...caseData,
-      id: caseData.id || Math.random().toString(36).substr(2, 9),
-      userId: user.id,
-      createdAt: caseData.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      status: currentStep === 4 ? 'completed' : 'draft',
-    };
+    setIsSaving(true);
+    try {
+      const caseToSave: CaseData = {
+        ...caseData,
+        id: caseData.id || crypto.randomUUID(),
+        createdAt: caseData.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        status: currentStep === 4 ? 'completed' : 'draft',
+      };
 
-    // Get existing cases
-    const existingCases = JSON.parse(
-      localStorage.getItem(`cases_${user.id}`) || '[]'
-    );
-
-    // Update or add new case
-    const caseIndex = existingCases.findIndex((c: any) => c.id === caseToSave.id);
-    if (caseIndex >= 0) {
-      existingCases[caseIndex] = caseToSave;
-    } else {
-      existingCases.push(caseToSave);
+      const savedId = await saveCase(caseToSave);
+      setCaseData(prev => ({ ...prev, id: savedId }));
+    } catch (error) {
+      console.error('Failed to save case:', error);
+      // Show error notification in production
+    } finally {
+      setIsSaving(false);
     }
-
-    localStorage.setItem(`cases_${user.id}`, JSON.stringify(existingCases));
   };
 
   const handleNewCase = () => {
@@ -90,6 +89,7 @@ function MainApp() {
       evidence: [],
     });
     setCurrentStep(1);
+    setShowProfile(false);
   };
 
   const handleLoadCase = (savedCase: CaseData) => {
@@ -106,6 +106,23 @@ function MainApp() {
     }
     setShowProfile(false);
   };
+
+  const handleDeleteCase = async (caseId: string) => {
+    if (!confirm('确定要删除这个案件吗？此操作无法恢复。')) return;
+    
+    try {
+      await deleteCase(caseId);
+    } catch (error) {
+      console.error('Failed to delete case:', error);
+      alert('删除失败，请稍后重试');
+    }
+  };
+
+  useEffect(() => {
+    if (user) {
+      fetchCases(user.id);
+    }
+  }, [user, fetchCases]);
 
   if (showProfile) {
     return (
@@ -134,7 +151,12 @@ function MainApp() {
         </header>
 
         <main className="max-w-6xl mx-auto px-6 py-8">
-          <UserProfile onLoadCase={handleLoadCase} onNewCase={handleNewCase} />
+          <UserProfile
+            onLoadCase={handleLoadCase}
+            onNewCase={handleNewCase}
+            onDeleteCase={handleDeleteCase}
+            cases={cases}
+          />
         </main>
       </div>
     );

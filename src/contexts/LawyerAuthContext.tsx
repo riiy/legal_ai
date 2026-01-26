@@ -173,8 +173,16 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
 
 export function useLawyerAuth() {
   const context = useContext(LawyerAuthContext);
+  // Return safe fallback if used outside LawyerAuthProvider (e.g., in user mode)
   if (context === undefined) {
-    throw new Error('useLawyerAuth must be used within a LawyerAuthProvider');
+    return {
+      lawyer: null,
+      session: null,
+      isLoading: false,
+      login: async () => { throw new Error('LawyerAuthProvider not available'); },
+      register: async () => { throw new Error('LawyerAuthProvider not available'); },
+      logout: () => { },
+    };
   }
   return context;
 }

@@ -29,13 +29,13 @@ export interface InvitationCode {
 }
 
 export function usePoints() {
-    const { user, session: userSession } = useAuth();
+    const { session: userSession } = useAuth();
     const { lawyer, session: lawyerSession } = useLawyerAuth();
     const [balance, setBalance] = useState<number>(0);
     const [transactions, setTransactions] = useState<Transaction[]>([]);
     const [invitations, setInvitations] = useState<InvitationCode[]>([]);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [error] = useState<string | null>(null);
 
     const isLawyer = !!lawyer;
     const session = isLawyer ? lawyerSession : userSession;

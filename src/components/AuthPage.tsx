@@ -223,7 +223,7 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
                   <input
                     type="text"
                     value={invitationCode}
-                    onChange={(e) => setInvitationCode(e.target.value)}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInvitationCode(e.target.value)}
                     className="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="如有邀请码，请输入"
                   />

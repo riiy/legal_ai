@@ -321,7 +321,7 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                       <input
                         type="text"
                         value={formData.invitationCode}
-                        onChange={(e) => setFormData(prev => ({ ...prev, invitationCode: e.target.value }))}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData(prev => ({ ...prev, invitationCode: e.target.value }))}
                         className="w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 border-gray-300"
                         placeholder="如有邀请码，请输入"
                       />

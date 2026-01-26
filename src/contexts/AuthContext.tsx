@@ -148,8 +148,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
+  // Return safe fallback if used outside AuthProvider (e.g., in lawyer mode)
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    return {
+      user: null,
+      session: null,
+      isLoading: false,
+      login: async () => { throw new Error('AuthProvider not available'); },
+      register: async () => { throw new Error('AuthProvider not available'); },
+      logout: () => { },
+    };
   }
   return context;
 }

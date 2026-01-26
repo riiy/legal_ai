@@ -1,17 +1,10 @@
 import { useState, useEffect } from 'react';
-import { usePoints, InvitationCode } from '../hooks/usePoints';
-import { Copy, Plus, Users, Briefcase } from 'lucide-react';
-import { useAuth } from '../contexts/AuthContext';
-import { useLawyerAuth } from '../contexts/LawyerAuthContext';
+import { usePoints } from '../hooks/usePoints';
+import { Copy, Users, Briefcase } from 'lucide-react';
 
 export function InvitePage() {
     const { invitations, createInvitation, loading, refreshData } = usePoints();
-    const { user } = useAuth();
-    const { lawyer } = useLawyerAuth();
     const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
-
-    // Is current user a lawyer?
-    const isLawyer = !!lawyer;
 
     useEffect(() => {
         refreshData();
@@ -32,29 +25,29 @@ export function InvitePage() {
     };
 
     return (
-        <div className="max-w-4xl mx-auto p-6 space-y-8">
+        <div className="space-y-8">
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">邀请好友</h2>
                 <p className="text-gray-600 mb-6">
                     邀请新用户注册可获得 50 积分，邀请新律师注册可获得 200 积分。
                 </p>
 
-                <div className="flex gap-4 mb-8">
+                <div className="flex flex-wrap gap-4 mb-8">
                     <button
                         onClick={() => handleCreate('user')}
                         disabled={loading}
-                        className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+                        className="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-xl font-medium shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        <Users className="h-4 w-4" />
+                        <Users className="h-5 w-5" />
                         <span>生成用户邀请码</span>
                     </button>
 
                     <button
                         onClick={() => handleCreate('lawyer')}
                         disabled={loading}
-                        className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 disabled:opacity-50"
+                        className="flex items-center gap-2 px-5 py-3 bg-indigo-600 text-white rounded-xl font-medium shadow-md hover:bg-indigo-700 hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        <Briefcase className="h-4 w-4" />
+                        <Briefcase className="h-5 w-5" />
                         <span>生成律师邀请码</span>
                     </button>
                 </div>

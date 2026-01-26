@@ -36,21 +36,21 @@ export function DailyCheckin() {
                 <button
                     onClick={handleCheckin}
                     disabled={loading}
-                    className={`w-full py-2 px-4 rounded-md flex items-center justify-center space-x-2 transition-colors ${success
-                            ? 'bg-green-100 text-green-700 cursor-default'
-                            : 'bg-blue-600 text-white hover:bg-blue-700'
-                        }`}
+                    className={`w-full py-4 px-4 rounded-xl flex items-center justify-center gap-2 font-medium transition-all duration-200 ${success
+                        ? 'bg-green-100 text-green-700 border-2 border-green-300 cursor-default'
+                        : 'bg-indigo-600 text-white shadow-md hover:bg-indigo-700 hover:shadow-lg'
+                        } disabled:opacity-50 disabled:cursor-not-allowed`}
                 >
                     {loading ? (
                         <span className="animate-pulse">处理中...</span>
                     ) : success ? (
                         <>
-                            <Check className="h-4 w-4" />
-                            <span>已打卡</span>
+                            <Check className="h-5 w-5" />
+                            <span>今日已打卡</span>
                         </>
                     ) : (
                         <>
-                            <CalendarCheck className="h-4 w-4" />
+                            <CalendarCheck className="h-5 w-5" />
                             <span>立即打卡</span>
                         </>
                     )}

@@ -35,7 +35,7 @@ export function LawyerRecharge() {
     };
 
     return (
-        <div className="max-w-2xl mx-auto space-y-6">
+        <div className="space-y-6">
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                 <div className="flex items-center space-x-3 mb-6">
                     <Wallet className="h-6 w-6 text-purple-600" />
@@ -63,9 +63,9 @@ export function LawyerRecharge() {
                                 <button
                                     key={val}
                                     onClick={() => setAmount(val)}
-                                    className={`py-2 px-4 rounded-md border text-sm font-medium transition-colors ${amount === val
-                                        ? 'border-purple-600 bg-purple-50 text-purple-700'
-                                        : 'border-gray-200 text-gray-600 hover:border-purple-300 hover:bg-purple-50'
+                                    className={`py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-200 ${amount === val
+                                        ? 'bg-indigo-600 text-white shadow-md'
+                                        : 'bg-gray-100 text-gray-700 hover:bg-indigo-100 hover:text-indigo-700'
                                         }`}
                                 >
                                     ¥{val}
@@ -107,14 +107,10 @@ export function LawyerRecharge() {
                         <button
                             onClick={handleRecharge}
                             disabled={loading || amount < 10}
-                            className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full flex justify-center items-center gap-2 py-4 px-4 rounded-xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {loading ? '处理中...' : (
-                                <>
-                                    <CreditCard className="mr-2 h-4 w-4" />
-                                    确认支付 ¥{amount}
-                                </>
-                            )}
+                            <CreditCard className="h-5 w-5" />
+                            <span>{loading ? '处理中...' : `确认支付 ¥${amount}`}</span>
                         </button>
 
                         {result && (

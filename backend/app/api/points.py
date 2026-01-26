@@ -76,8 +76,17 @@ async def create_user_invitation(
     invitation = await point_service.generate_invitation_code(
         "user", current_user.id, data.invitee_type, db
     )
+    # Eagerly access attributes BEFORE commit (commit expires objects)
+    response = {
+        "code": invitation.code,
+        "invitee_type": invitation.invitee_type,
+        "status": invitation.status,
+        "points_awarded": invitation.points_awarded,
+        "created_at": invitation.created_at,
+        "used_at": invitation.used_at
+    }
     await db.commit()
-    return invitation
+    return response
 
 
 @router.get("/user/invitations", response_model=InvitationCodeListResponse)
@@ -87,7 +96,17 @@ async def get_user_invitations(
 ):
     """获取用户的所有邀请码"""
     codes = await point_service.get_user_invitation_codes("user", current_user.id, db)
-    return {"codes": codes}
+    # Convert ORM objects to dicts before session closes
+    return {"codes": [
+        {
+            "code": c.code,
+            "invitee_type": c.invitee_type,
+            "status": c.status,
+            "points_awarded": c.points_awarded,
+            "created_at": c.created_at,
+            "used_at": c.used_at
+        } for c in codes
+    ]}
 
 
 # ==================== 律师积分端点 ====================
@@ -142,8 +161,17 @@ async def create_lawyer_invitation(
     invitation = await point_service.generate_invitation_code(
         "lawyer", current_lawyer.id, data.invitee_type, db
     )
+    # Eagerly access attributes BEFORE commit (commit expires objects)
+    response = {
+        "code": invitation.code,
+        "invitee_type": invitation.invitee_type,
+        "status": invitation.status,
+        "points_awarded": invitation.points_awarded,
+        "created_at": invitation.created_at,
+        "used_at": invitation.used_at
+    }
     await db.commit()
-    return invitation
+    return response
 
 
 @router.get("/lawyer/invitations", response_model=InvitationCodeListResponse)
@@ -153,7 +181,17 @@ async def get_lawyer_invitations(
 ):
     """获取律师的所有邀请码"""
     codes = await point_service.get_user_invitation_codes("lawyer", current_lawyer.id, db)
-    return {"codes": codes}
+    # Convert ORM objects to dicts before session closes
+    return {"codes": [
+        {
+            "code": c.code,
+            "invitee_type": c.invitee_type,
+            "status": c.status,
+            "points_awarded": c.points_awarded,
+            "created_at": c.created_at,
+            "used_at": c.used_at
+        } for c in codes
+    ]}
 
 
 @router.post("/lawyer/recharge", response_model=RechargeResponse)

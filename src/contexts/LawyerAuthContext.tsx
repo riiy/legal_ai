@@ -13,6 +13,8 @@ interface Lawyer {
   rating?: number;
   caseCount?: number;
   reviewCount?: number;
+  location?: string;
+  introduction?: string;
 }
 
 interface Session {
@@ -139,6 +141,8 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
     licenseNumber: string;
     specialties: string[];
     phone: string;
+    location?: string;
+    introduction?: string;
   }, invitationCode?: string) => {
     // First, register the lawyer
     let url = `${API_BASE}/api/lawyer/auth/register`;
@@ -189,6 +193,8 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
       lawFirm: responseData.law_firm || responseData.lawFirm,
       licenseNumber: responseData.license_number || responseData.licenseNumber,
       phone: responseData.phone,
+      location: responseData.location,
+      introduction: responseData.introduction,
       specialties: responseData.specialties,
       // Keep other fields as is or update if returned
     };

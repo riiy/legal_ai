@@ -6,6 +6,7 @@ import {
   Phone,
   Building2,
   CreditCard,
+  MapPin,
   Star,
   Award,
   FileText,
@@ -48,6 +49,8 @@ export function LawyerDashboard() {
     phone: '',
     lawFirm: '',
     licenseNumber: '',
+    location: '',
+    introduction: '',
     specialties: [] as string[],
   });
 
@@ -58,6 +61,7 @@ export function LawyerDashboard() {
         phone: lawyer.phone,
         lawFirm: lawyer.lawFirm,
         licenseNumber: lawyer.licenseNumber,
+        location: lawyer.location || '',
         specialties: lawyer.specialties || [],
       });
     }
@@ -80,6 +84,7 @@ export function LawyerDashboard() {
         phone: lawyer.phone,
         lawFirm: lawyer.lawFirm,
         licenseNumber: lawyer.licenseNumber,
+        location: lawyer.location || '',
         specialties: lawyer.specialties || [],
       });
     }
@@ -441,6 +446,48 @@ export function LawyerDashboard() {
                         )}
                       </div>
                     </div>
+
+                    <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
+                      <MapPin className="w-5 h-5 text-gray-400 mt-2" />
+                      <div className="flex-1">
+                        <div className="text-sm text-gray-600 mb-1">执业地点</div>
+                        {isEditing ? (
+                          <input
+                            type="text"
+                            value={editForm.location}
+                            onChange={(e) => setEditForm(prev => ({ ...prev, location: e.target.value }))}
+                            className="w-full mt-1 px-2 py-1.5 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                            placeholder="请输入执业城市/地区"
+                          />
+                        ) : (
+                          <div className="text-gray-900 py-1.5">
+                            {lawyer.location || '未设置'}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Introduction */}
+                  <div className="mt-4">
+                    <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
+                      <FileText className="w-5 h-5 text-gray-400 mt-2" />
+                      <div className="flex-1">
+                        <div className="text-sm text-gray-600 mb-1">个人简介</div>
+                        {isEditing ? (
+                          <textarea
+                            value={editForm.introduction}
+                            onChange={(e) => setEditForm(prev => ({ ...prev, introduction: e.target.value }))}
+                            className="w-full mt-1 px-2 py-1.5 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white min-h-[100px]"
+                            placeholder="请输入个人简介，介绍您的执业经历、擅长领域等..."
+                          />
+                        ) : (
+                          <div className="text-gray-900 py-1.5 whitespace-pre-wrap leading-relaxed">
+                            {lawyer.introduction || '暂无简介'}
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -454,8 +501,8 @@ export function LawyerDashboard() {
                           key={specialty}
                           onClick={() => toggleSpecialty(specialty)}
                           className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${editForm.specialties.includes(specialty)
-                              ? 'bg-indigo-600 text-white border-indigo-600'
-                              : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                            ? 'bg-indigo-600 text-white border-indigo-600'
+                            : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
                             }`}
                         >
                           {specialty}

@@ -63,6 +63,7 @@ export function LawyerDashboard() {
         licenseNumber: lawyer.licenseNumber,
         location: lawyer.location || '',
         specialties: lawyer.specialties || [],
+        introduction: lawyer.introduction || '',
       });
     }
   }, [lawyer]);
@@ -86,6 +87,7 @@ export function LawyerDashboard() {
         licenseNumber: lawyer.licenseNumber,
         location: lawyer.location || '',
         specialties: lawyer.specialties || [],
+        introduction: lawyer.introduction || '',
       });
     }
     setIsEditing(false);

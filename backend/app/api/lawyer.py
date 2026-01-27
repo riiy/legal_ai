@@ -26,10 +26,6 @@ async def register_lawyer(
         invitation = await point_service.get_invitation_code(invitation_code, db)
         if not invitation:
             raise HTTPException(status_code=400, detail="邀请码无效")
-        if invitation.status != "pending":
-            raise HTTPException(status_code=400, detail="邀请码已被使用")
-        if invitation.invitee_type != "lawyer":
-            raise HTTPException(status_code=400, detail="此邀请码不适用于律师注册")
     
     hashed_password = get_password_hash(lawyer.password)
     new_lawyer = Lawyer(

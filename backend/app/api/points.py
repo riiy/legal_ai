@@ -82,8 +82,7 @@ async def create_user_invitation(
         "invitee_type": invitation.invitee_type,
         "status": invitation.status,
         "points_awarded": invitation.points_awarded,
-        "created_at": invitation.created_at,
-        "used_at": invitation.used_at
+        "created_at": invitation.created_at
     }
     await db.commit()
     return response
@@ -103,8 +102,7 @@ async def get_user_invitations(
             "invitee_type": c.invitee_type,
             "status": c.status,
             "points_awarded": c.points_awarded,
-            "created_at": c.created_at,
-            "used_at": c.used_at
+            "created_at": c.created_at
         } for c in codes
     ]}
 
@@ -167,8 +165,7 @@ async def create_lawyer_invitation(
         "invitee_type": invitation.invitee_type,
         "status": invitation.status,
         "points_awarded": invitation.points_awarded,
-        "created_at": invitation.created_at,
-        "used_at": invitation.used_at
+        "created_at": invitation.created_at
     }
     await db.commit()
     return response
@@ -188,8 +185,7 @@ async def get_lawyer_invitations(
             "invitee_type": c.invitee_type,
             "status": c.status,
             "points_awarded": c.points_awarded,
-            "created_at": c.created_at,
-            "used_at": c.used_at
+            "created_at": c.created_at
         } for c in codes
     ]}
 
@@ -227,8 +223,9 @@ async def check_invitation_code(
     if not invitation:
         raise HTTPException(status_code=404, detail="邀请码不存在")
     
-    if invitation.status != "pending":
-        raise HTTPException(status_code=400, detail="邀请码已被使用")
+    # Removed status check (codes are reusable)
+    # Status check logic removed
+
     
     return {
         "valid": True,

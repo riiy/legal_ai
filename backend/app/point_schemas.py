@@ -59,7 +59,6 @@ class InvitationCodeResponse(BaseModel):
     status: str
     points_awarded: int
     created_at: datetime
-    used_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

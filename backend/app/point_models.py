@@ -74,12 +74,24 @@ class InvitationCode(Base):
     code = Column(String, unique=True, nullable=False, index=True, default=generate_invitation_code)
     inviter_type = Column(String, nullable=False)  # 'user' | 'lawyer'
     inviter_id = Column(String, nullable=False, index=True)
-    invitee_type = Column(String, nullable=False)  # 'user' | 'lawyer' - 邀请的目标类型
-    invitee_id = Column(String, nullable=True)  # 使用邀请码的人
-    status = Column(String, default="pending", nullable=False)  # 'pending' | 'used'
-    points_awarded = Column(Integer, default=0)  # 邀请成功后获得的积分
+    # invitee_type removed or ignored in new logic - we'll keep it for DB compatibility but relax checks
+    # For one code per user, we will reuse this record
+    invitee_type = Column(String, nullable=True)  # Deprecated in logic, keeping for schema
+    status = Column(String, default="active", nullable=False)  # 'active'
+    points_awarded = Column(Integer, default=0)  # Deprecated, depends on usage type
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    used_at = Column(DateTime(timezone=True), nullable=True)
+    # used_at removed
+
+class InvitationUsage(Base):
+    """邀请码使用记录"""
+    __tablename__ = "invitation_usages"
+
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    invitation_code = Column(String, ForeignKey("invitation_codes.code"), nullable=False, index=True)
+    invitee_type = Column(String, nullable=False)  # 'user' | 'lawyer'
+    invitee_id = Column(String, nullable=False)
+    points_awarded = Column(Integer, default=0)
+    used_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
 class DailyCheckin(Base):

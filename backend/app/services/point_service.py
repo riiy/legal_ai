@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func as sql_func
 from app.point_models import (
     UserPointAccount, LawyerPointAccount, PointTransaction,
-    InvitationCode, DailyCheckin, CasePointUsage, LawyerCaseAccess
+    InvitationCode, InvitationUsage, DailyCheckin, CasePointUsage, LawyerCaseAccess
 )
 from app.models import Case, User
 import uuid
@@ -188,15 +188,26 @@ class PointService:
         self,
         inviter_type: Literal["user", "lawyer"],
         inviter_id: str,
-        invitee_type: Literal["user", "lawyer"],
+        invitee_type: Literal["user", "lawyer"], # Kept for API compatibility, but logic ignores strict type binding
         db: AsyncSession
     ) -> InvitationCode:
-        """生成邀请码"""
+        """生成邀请码（每个用户/律师只有一个）"""
+        # Check if code already exists
+        result = await db.execute(
+            select(InvitationCode).where(
+                InvitationCode.inviter_type == inviter_type,
+                InvitationCode.inviter_id == inviter_id
+            )
+        )
+        existing = result.scalars().first()
+        if existing:
+            return existing
+
         invitation = InvitationCode(
             inviter_type=inviter_type,
             inviter_id=inviter_id,
-            invitee_type=invitee_type,
-            points_awarded=self.INVITE_LAWYER_POINTS if invitee_type == "lawyer" else self.INVITE_USER_POINTS
+            invitee_type="any", # Generic code
+            points_awarded=0 # Determine at usage time based on config
         )
         db.add(invitation)
         await db.flush()
@@ -225,21 +236,25 @@ class PointService:
         
         if not invitation:
             return False
-        if invitation.status != "pending":
-            return False
-        if invitation.invitee_type != invitee_type:
-            return False
+        # No status check needed as codes are reusable
+        
+        # Determine points based on invitee type
+        points = self.INVITE_LAWYER_POINTS if invitee_type == "lawyer" else self.INVITE_USER_POINTS
 
-        # 更新邀请码状态
-        invitation.status = "used"
-        invitation.invitee_id = invitee_id
-        invitation.used_at = datetime.utcnow()
+        # Record usage
+        usage = InvitationUsage(
+            invitation_code=code,
+            invitee_type=invitee_type,
+            invitee_id=invitee_id,
+            points_awarded=points
+        )
+        db.add(usage)
 
         # 给邀请人增加积分
         await self.add_points(
             invitation.inviter_type,
             invitation.inviter_id,
-            invitation.points_awarded,
+            points,
             "invite",
             code,
             f"邀请{'律师' if invitee_type == 'lawyer' else '用户'}成功",

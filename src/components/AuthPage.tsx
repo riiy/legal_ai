@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Scale, Mail, Lock, User, Eye, EyeOff, Shield } from 'lucide-react';
 
 interface AuthPageProps {
@@ -15,6 +15,16 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
   const [invitationCode, setInvitationCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+  useEffect(() => {
+    // Check for invitation code in URL
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('invitation_code');
+    if (code) {
+      setInvitationCode(code);
+      setIsLogin(false); // Switch to register mode
+    }
+  }, []);
 
   const validateEmail = (email: string) => {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -213,7 +223,8 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
               </div>
             )}
 
-            {!isLogin && (
+            {/* Invitation Code (Hidden, captured from URL) */}
+            {/* {!isLogin && (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   邀请码 (选填)
@@ -229,7 +240,7 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
                   />
                 </div>
               </div>
-            )}
+            )} */}
 
             <button
               type="submit"

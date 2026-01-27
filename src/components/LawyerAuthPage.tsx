@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Scale, Mail, Lock, User, Eye, EyeOff, Shield, Briefcase, CreditCard, Building2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Mail, Lock, User, Eye, EyeOff, Shield, Briefcase, CreditCard, Building2 } from 'lucide-react';
 
 interface LawyerAuthPageProps {
   onLogin: (email: string, password: string) => void;
@@ -43,6 +43,16 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
   const [selectedSpecialties, setSelectedSpecialties] = useState<string[]>([]);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+  useEffect(() => {
+    // Check for invitation code in URL
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('invitation_code');
+    if (code) {
+      setFormData(prev => ({ ...prev, invitationCode: code }));
+      setIsLogin(false); // Switch to register mode
+    }
+  }, []);
 
   const validateEmail = (email: string) => {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -311,8 +321,8 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                     )}
                   </div>
 
-                  {/* Invitation Code */}
-                  <div>
+                  {/* Invitation Code (Hidden, captured from URL) */}
+                  {/* <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       邀请码 (选填)
                     </label>
@@ -326,7 +336,7 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                         placeholder="如有邀请码，请输入"
                       />
                     </div>
-                  </div>
+                  </div> */}
                 </>
               )}
 

@@ -26,10 +26,6 @@ async def register(
         invitation = await point_service.get_invitation_code(invitation_code, db)
         if not invitation:
             raise HTTPException(status_code=400, detail="邀请码无效")
-        if invitation.status != "pending":
-            raise HTTPException(status_code=400, detail="邀请码已被使用")
-        if invitation.invitee_type != "user":
-            raise HTTPException(status_code=400, detail="此邀请码不适用于用户注册")
 
     hashed_password = get_password_hash(user.password)
     new_user = User(email=user.email, name=user.name, hashed_password=hashed_password)

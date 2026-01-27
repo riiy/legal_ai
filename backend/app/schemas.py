@@ -109,3 +109,31 @@ class AuthResponse(BaseModel):
     user: Optional[UserResponse] = None
     lawyer: Optional[LawyerResponse] = None
     session: Token
+
+# Admin Schemas
+class AdminLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class AdminResponse(BaseModel):
+    id: str
+    email: EmailStr
+    name: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class AdminAuthResponse(BaseModel):
+    admin: AdminResponse
+    session: Token
+
+# Admin Lawyer Management Schemas
+class LawyerListResponse(BaseModel):
+    lawyers: List[LawyerResponse]
+    total: int
+    page: int
+    page_size: int
+
+class LawyerVerifyRequest(BaseModel):
+    verified: bool

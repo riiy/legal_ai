@@ -8,7 +8,7 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.config import settings
-from app.models import User, Lawyer
+from app.models import User, Lawyer, Admin
 from app.database import get_db
 
 # Password hashing configuration
@@ -65,6 +65,12 @@ async def get_current_user_from_token(token: str = Depends(oauth2_scheme), db: A
         if lawyer is None:
             raise credentials_exception
         return lawyer
+    elif role == "admin":
+        result = await db.execute(select(Admin).where(Admin.email == email))
+        admin = result.scalars().first()
+        if admin is None:
+            raise credentials_exception
+        return admin
     else:
         raise credentials_exception
 
@@ -77,3 +83,8 @@ async def get_current_lawyer(current_user = Depends(get_current_user_from_token)
     if isinstance(current_user, Lawyer):
         return current_user
     raise HTTPException(status_code=403, detail="Not authorized as lawyer")
+
+async def get_current_admin(current_user = Depends(get_current_user_from_token)):
+    if isinstance(current_user, Admin):
+        return current_user
+    raise HTTPException(status_code=403, detail="Not authorized as admin")

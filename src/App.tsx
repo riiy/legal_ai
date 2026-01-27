@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { LawyerAuthProvider, useLawyerAuth } from './contexts/LawyerAuthContext';
+import { AdminAuthProvider, useAdminAuth } from './contexts/AdminAuthContext';
 import { AuthPage } from './components/AuthPage';
 import { LawyerAuthPage } from './components/LawyerAuthPage';
+import { AdminAuthPage } from './components/AdminAuthPage';
 import { LawyerDashboard } from './components/LawyerDashboard';
+import { AdminDashboard } from './components/AdminDashboard';
 import { StepIndicator } from './components/StepIndicator';
 import { ProblemDescription } from './components/ProblemDescription';
 import { EvidenceSubmission } from './components/EvidenceSubmission';
@@ -11,7 +14,7 @@ import { CaseAnalysis } from './components/CaseAnalysis';
 import { LawyerRecommendation } from './components/LawyerRecommendation';
 import { UserProfile } from './components/UserProfile';
 import { useCases } from './hooks/useCases';
-import { Scale, User, LogOut, History, Briefcase } from 'lucide-react';
+import { Scale, User, LogOut, History, Briefcase, Shield } from 'lucide-react';
 
 interface CaseData {
   id?: string;
@@ -369,13 +372,60 @@ function LawyerAppWithAuth() {
   return <LawyerDashboard />;
 }
 
+function AdminAppWithAuth() {
+  const { admin, isLoading, login } = useAdminAuth();
+  const [error, setError] = useState('');
+
+  const handleLogin = async (email: string, password: string) => {
+    try {
+      setError('');
+      await login(email, password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '登录失败');
+    }
+  };
+
+  const handleBackToUser = () => {
+    window.location.hash = '';
+    window.location.reload();
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <Shield className="w-12 h-12 text-purple-500 animate-pulse mx-auto mb-4" />
+          <p className="text-gray-400">加载中...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!admin) {
+    return (
+      <>
+        <AdminAuthPage onLogin={handleLogin} onBackToUser={handleBackToUser} />
+        {error && (
+          <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-50">
+            {error}
+          </div>
+        )}
+      </>
+    );
+  }
+
+  return <AdminDashboard />;
+}
+
 export default function App() {
-  const [mode, setMode] = useState<'user' | 'lawyer'>('user');
+  const [mode, setMode] = useState<'user' | 'lawyer' | 'admin'>('user');
 
   // Check URL hash to determine mode
   useEffect(() => {
     if (window.location.hash === '#lawyer') {
       setMode('lawyer');
+    } else if (window.location.hash === '#admin') {
+      setMode('admin');
     }
   }, []);
 
@@ -388,6 +438,14 @@ export default function App() {
     setMode('user');
     window.location.hash = '';
   };
+
+  if (mode === 'admin') {
+    return (
+      <AdminAuthProvider>
+        <AdminAppWithAuth />
+      </AdminAuthProvider>
+    );
+  }
 
   if (mode === 'lawyer') {
     return (

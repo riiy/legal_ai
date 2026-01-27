@@ -11,20 +11,89 @@ import {
   FileText,
   TrendingUp,
   Users,
+  User,
   Shield,
   CheckCircle,
   AlertCircle,
   LogOut,
   Coins,
+  Edit2,
+  Save,
+  X,
 } from 'lucide-react';
 import { PointsDisplay } from './PointsDisplay';
 import { LawyerRecharge } from './LawyerRecharge';
 import { InvitePage } from './InvitePage';
 import { DailyCheckin } from './DailyCheckin';
 
+const SPECIALTIES = [
+  '民事诉讼',
+  '刑事辩护',
+  '劳动纠纷',
+  '婚姻家庭',
+  '合同纠纷',
+  '房产纠纷',
+  '交通事故',
+  '知识产权',
+  '公司法务',
+  '行政诉讼',
+];
+
 export function LawyerDashboard() {
-  const { lawyer, logout } = useLawyerAuth();
+  const { lawyer, logout, updateProfile } = useLawyerAuth();
   const [activeTab, setActiveTab] = useState<'overview' | 'points' | 'profile'>('overview');
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState({
+    name: '',
+    phone: '',
+    lawFirm: '',
+    licenseNumber: '',
+    specialties: [] as string[],
+  });
+
+  useEffect(() => {
+    if (lawyer) {
+      setEditForm({
+        name: lawyer.name,
+        phone: lawyer.phone,
+        lawFirm: lawyer.lawFirm,
+        licenseNumber: lawyer.licenseNumber,
+        specialties: lawyer.specialties || [],
+      });
+    }
+  }, [lawyer]);
+
+  const handleSaveProfile = async () => {
+    try {
+      await updateProfile(editForm);
+      setIsEditing(false);
+      alert('个人资料更新成功');
+    } catch (err) {
+      alert(err instanceof Error ? err.message : '更新失败');
+    }
+  };
+
+  const handleCancelEdit = () => {
+    if (lawyer) {
+      setEditForm({
+        name: lawyer.name,
+        phone: lawyer.phone,
+        lawFirm: lawyer.lawFirm,
+        licenseNumber: lawyer.licenseNumber,
+        specialties: lawyer.specialties || [],
+      });
+    }
+    setIsEditing(false);
+  };
+
+  const toggleSpecialty = (specialty: string) => {
+    setEditForm(prev => ({
+      ...prev,
+      specialties: prev.specialties.includes(specialty)
+        ? prev.specialties.filter(s => s !== specialty)
+        : [...prev.specialties, specialty]
+    }));
+  };
 
   if (!lawyer) return null;
 
@@ -69,8 +138,8 @@ export function LawyerDashboard() {
             <button
               onClick={() => setActiveTab('overview')}
               className={`py-4 border-b-2 font-medium transition-colors ${activeTab === 'overview'
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-gray-600 hover:text-gray-900'
+                ? 'border-indigo-600 text-indigo-600'
+                : 'border-transparent text-gray-600 hover:text-gray-900'
                 }`}
             >
               工作概览
@@ -78,8 +147,8 @@ export function LawyerDashboard() {
             <button
               onClick={() => setActiveTab('points')}
               className={`py-4 border-b-2 font-medium transition-colors flex items-center gap-2 ${activeTab === 'points'
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-gray-600 hover:text-gray-900'
+                ? 'border-indigo-600 text-indigo-600'
+                : 'border-transparent text-gray-600 hover:text-gray-900'
                 }`}
             >
               <Coins className="w-4 h-4" />
@@ -88,8 +157,8 @@ export function LawyerDashboard() {
             <button
               onClick={() => setActiveTab('profile')}
               className={`py-4 border-b-2 font-medium transition-colors ${activeTab === 'profile'
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-gray-600 hover:text-gray-900'
+                ? 'border-indigo-600 text-indigo-600'
+                : 'border-transparent text-gray-600 hover:text-gray-900'
                 }`}
             >
               个人资料
@@ -232,7 +301,7 @@ export function LawyerDashboard() {
               <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 p-8 text-white">
                 <div className="flex items-center gap-4">
                   <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center text-3xl font-semibold backdrop-blur">
-                    {lawyer.name.charAt(0)}
+                    {lawyer.name ? lawyer.name.charAt(0) : '?'}
                   </div>
                   <div>
                     <h2 className="font-semibold text-2xl mb-1">{lawyer.name}</h2>
@@ -255,40 +324,121 @@ export function LawyerDashboard() {
 
               <div className="p-8 space-y-6">
                 {/* Basic Info */}
+                {/* Basic Info */}
                 <div>
-                  <h3 className="font-medium text-gray-900 mb-4 flex items-center gap-2">
-                    <Award className="w-5 h-5" />
-                    基本信息
-                  </h3>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-medium text-gray-900 flex items-center gap-2">
+                      <Award className="w-5 h-5" />
+                      基本信息
+                    </h3>
+                    {!isEditing ? (
+                      <button
+                        onClick={() => setIsEditing(true)}
+                        className="flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-700 font-medium"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                        编辑资料
+                      </button>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={handleCancelEdit}
+                          className="flex items-center gap-1 text-sm text-gray-600 hover:text-gray-700 font-medium px-3 py-1.5 rounded-lg hover:bg-gray-100"
+                        >
+                          <X className="w-4 h-4" />
+                          取消
+                        </button>
+                        <button
+                          onClick={handleSaveProfile}
+                          className="flex items-center gap-1 text-sm text-white bg-indigo-600 hover:bg-indigo-700 font-medium px-3 py-1.5 rounded-lg transition-colors"
+                        >
+                          <Save className="w-4 h-4" />
+                          保存
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
-                      <Mail className="w-5 h-5 text-gray-400 mt-0.5" />
-                      <div>
+                      <Mail className="w-5 h-5 text-gray-400 mt-2" />
+                      <div className="flex-1">
                         <div className="text-sm text-gray-600 mb-1">邮箱</div>
-                        <div className="text-gray-900">{lawyer.email}</div>
+                        <div className="text-gray-900 py-1.5">{lawyer.email}</div>
                       </div>
                     </div>
+
                     <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
-                      <Phone className="w-5 h-5 text-gray-400 mt-0.5" />
-                      <div>
+                      <User className="w-5 h-5 text-gray-400 mt-2" />
+                      <div className="flex-1">
+                        <div className="text-sm text-gray-600 mb-1">姓名</div>
+                        {isEditing ? (
+                          <input
+                            type="text"
+                            value={editForm.name}
+                            onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
+                            className="w-full mt-1 px-2 py-1.5 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                            placeholder="请输入姓名"
+                          />
+                        ) : (
+                          <div className="text-gray-900 py-1.5">{lawyer.name}</div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
+                      <Phone className="w-5 h-5 text-gray-400 mt-2" />
+                      <div className="flex-1">
                         <div className="text-sm text-gray-600 mb-1">联系电话</div>
-                        <div className="text-gray-900">{lawyer.phone}</div>
+                        {isEditing ? (
+                          <input
+                            type="tel"
+                            value={editForm.phone}
+                            onChange={(e) => setEditForm(prev => ({ ...prev, phone: e.target.value }))}
+                            className="w-full mt-1 px-2 py-1.5 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                            placeholder="请输入联系电话"
+                          />
+                        ) : (
+                          <div className="text-gray-900 py-1.5">{lawyer.phone || '未设置'}</div>
+                        )}
                       </div>
                     </div>
+
                     <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
-                      <Building2 className="w-5 h-5 text-gray-400 mt-0.5" />
-                      <div>
+                      <Building2 className="w-5 h-5 text-gray-400 mt-2" />
+                      <div className="flex-1">
                         <div className="text-sm text-gray-600 mb-1">所在律所</div>
-                        <div className="text-gray-900">{lawyer.lawFirm}</div>
+                        {isEditing ? (
+                          <input
+                            type="text"
+                            value={editForm.lawFirm}
+                            onChange={(e) => setEditForm(prev => ({ ...prev, lawFirm: e.target.value }))}
+                            className="w-full mt-1 px-2 py-1.5 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                            placeholder="请输入律所名称"
+                          />
+                        ) : (
+                          <div className="text-gray-900 py-1.5">{lawyer.lawFirm || '未设置'}</div>
+                        )}
                       </div>
                     </div>
+
                     <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
-                      <CreditCard className="w-5 h-5 text-gray-400 mt-0.5" />
-                      <div>
+                      <CreditCard className="w-5 h-5 text-gray-400 mt-2" />
+                      <div className="flex-1">
                         <div className="text-sm text-gray-600 mb-1">律师证号</div>
-                        <div className="text-gray-900 font-mono">
-                          {lawyer.licenseNumber}
-                        </div>
+                        {isEditing ? (
+                          <input
+                            type="text"
+                            value={editForm.licenseNumber}
+                            onChange={(e) => setEditForm(prev => ({ ...prev, licenseNumber: e.target.value }))}
+                            className="w-full mt-1 px-2 py-1.5 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                            placeholder="请输入律师证号"
+                          />
+                        ) : (
+                          <div className="text-gray-900 font-mono py-1.5">
+                            {lawyer.licenseNumber || '未设置'}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -298,14 +448,29 @@ export function LawyerDashboard() {
                 <div>
                   <h3 className="font-medium text-gray-900 mb-4">专业领域</h3>
                   <div className="flex flex-wrap gap-2">
-                    {lawyer.specialties.map((specialty) => (
-                      <span
-                        key={specialty}
-                        className="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg text-sm font-medium"
-                      >
-                        {specialty}
-                      </span>
-                    ))}
+                    {isEditing ? (
+                      SPECIALTIES.map((specialty) => (
+                        <button
+                          key={specialty}
+                          onClick={() => toggleSpecialty(specialty)}
+                          className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${editForm.specialties.includes(specialty)
+                              ? 'bg-indigo-600 text-white border-indigo-600'
+                              : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                            }`}
+                        >
+                          {specialty}
+                        </button>
+                      ))
+                    ) : (
+                      lawyer.specialties.map((specialty) => (
+                        <span
+                          key={specialty}
+                          className="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg text-sm font-medium"
+                        >
+                          {specialty}
+                        </span>
+                      ))
+                    )}
                   </div>
                 </div>
 

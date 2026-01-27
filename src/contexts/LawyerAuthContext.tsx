@@ -10,6 +10,9 @@ interface Lawyer {
   phone: string;
   verified: boolean;
   createdAt: Date;
+  rating?: number;
+  caseCount?: number;
+  reviewCount?: number;
 }
 
 interface Session {
@@ -31,6 +34,7 @@ interface LawyerAuthContextType {
     specialties: string[];
     phone: string;
   }, invitationCode?: string) => Promise<void>;
+  updateProfile: (data: Partial<Lawyer>) => Promise<void>;
   logout: () => void;
 }
 
@@ -111,6 +115,9 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
       phone: data.lawyer.phone,
       verified: data.lawyer.verified,
       createdAt: new Date(data.lawyer.created_at || data.lawyer.createdAt),
+      rating: data.lawyer.rating,
+      caseCount: data.lawyer.case_count || data.lawyer.caseCount,
+      reviewCount: data.lawyer.review_count || data.lawyer.reviewCount,
     };
 
     const sessionData: Session = {
@@ -157,6 +164,39 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
     await login(data.email, data.password);
   };
 
+  const updateProfile = async (data: Partial<Lawyer>) => {
+    if (!session?.access_token) throw new Error('未登录');
+
+    const response = await fetch(`${API_BASE}/api/lawyer/profile`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify(data),
+    });
+
+    const responseData = await response.json();
+
+    if (!response.ok) {
+      throw new Error(responseData.detail || '更新失败');
+    }
+
+    // Update local state
+    const updatedLawyer: Lawyer = {
+      ...lawyer!,
+      name: responseData.name,
+      lawFirm: responseData.law_firm || responseData.lawFirm,
+      licenseNumber: responseData.license_number || responseData.licenseNumber,
+      phone: responseData.phone,
+      specialties: responseData.specialties,
+      // Keep other fields as is or update if returned
+    };
+
+    setLawyer(updatedLawyer);
+    localStorage.setItem('legal_ai_lawyer', JSON.stringify(updatedLawyer));
+  };
+
   const logout = () => {
     setLawyer(null);
     setSession(null);
@@ -165,7 +205,7 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <LawyerAuthContext.Provider value={{ lawyer, session, isLoading, login, register, logout }}>
+    <LawyerAuthContext.Provider value={{ lawyer, session, isLoading, login, register, updateProfile, logout }}>
       {children}
     </LawyerAuthContext.Provider>
   );
@@ -181,6 +221,7 @@ export function useLawyerAuth() {
       isLoading: false,
       login: async () => { throw new Error('LawyerAuthProvider not available'); },
       register: async () => { throw new Error('LawyerAuthProvider not available'); },
+      updateProfile: async () => { throw new Error('LawyerAuthProvider not available'); },
       logout: () => { },
     };
   }

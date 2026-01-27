@@ -43,7 +43,7 @@ export function AdminAuthPage({ onLogin, onBackToUser }: AdminAuthPageProps) {
                     {/* Header */}
                     <div className="text-center mb-8">
                         <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                            <Shield className="w-8 h-8 text-white" />
+                            <Shield className="w-8 h-8 text-gray-900" />
                         </div>
                         <h1 className="text-2xl font-bold text-gray-900 mb-2">管理员登录</h1>
                         <p className="text-gray-500">管理员专用入口</p>

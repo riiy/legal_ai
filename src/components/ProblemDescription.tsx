@@ -58,7 +58,7 @@ export function ProblemDescription({
       // Create a new case on the first message
       const newId = crypto.randomUUID();
       try {
-        const createResponse = await fetch(`${API_BASE}/cases`, {
+        const createResponse = await fetch(`${API_BASE}/api/cases`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -97,7 +97,7 @@ export function ProblemDescription({
     setIsTyping(true);
 
     try {
-      const response = await fetch(`${API_BASE}/cases/${activeCaseId}/chat`, {
+      const response = await fetch(`${API_BASE}/api/cases/${activeCaseId}/chat`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -44,7 +44,7 @@ export function usePoints() {
     const fetchBalance = useCallback(async () => {
         if (!session) return;
         try {
-            const response = await fetch(`${API_BASE}/points/${role}/balance`, {
+            const response = await fetch(`${API_BASE}/api/points/${role}/balance`, {
                 headers: {
                     'Authorization': `Bearer ${session.access_token}`,
                 },
@@ -61,7 +61,7 @@ export function usePoints() {
     const fetchTransactions = useCallback(async () => {
         if (!session) return;
         try {
-            const response = await fetch(`${API_BASE}/points/${role}/transactions?limit=20`, {
+            const response = await fetch(`${API_BASE}/api/points/${role}/transactions?limit=20`, {
                 headers: {
                     'Authorization': `Bearer ${session.access_token}`,
                 },
@@ -78,7 +78,7 @@ export function usePoints() {
     const fetchInvitations = useCallback(async () => {
         if (!session) return;
         try {
-            const response = await fetch(`${API_BASE}/points/${role}/invitations`, {
+            const response = await fetch(`${API_BASE}/api/points/${role}/invitations`, {
                 headers: {
                     'Authorization': `Bearer ${session.access_token}`,
                 },
@@ -108,7 +108,7 @@ export function usePoints() {
     const dailyCheckin = async () => {
         if (!session) return;
         try {
-            const response = await fetch(`${API_BASE}/points/${role}/checkin`, {
+            const response = await fetch(`${API_BASE}/api/points/${role}/checkin`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${session.access_token}`,
@@ -127,7 +127,7 @@ export function usePoints() {
     const createInvitation = async (inviteeType: 'user' | 'lawyer') => {
         if (!session) return;
         try {
-            const response = await fetch(`${API_BASE}/points/${role}/invite`, {
+            const response = await fetch(`${API_BASE}/api/points/${role}/invite`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${session.access_token}`,
@@ -148,7 +148,7 @@ export function usePoints() {
     const recharge = async (amount: number) => {
         if (!isLawyer || !session) return;
         try {
-            const response = await fetch(`${API_BASE}/points/lawyer/recharge`, {
+            const response = await fetch(`${API_BASE}/api/points/lawyer/recharge`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${session.access_token}`,

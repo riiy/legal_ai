@@ -19,12 +19,12 @@ app.add_middleware(
 )
 
 # Register Routers
-app.include_router(auth.router)
-app.include_router(cases.router)
-app.include_router(lawyer.router)
-app.include_router(public.router)
-app.include_router(points.router)
-app.include_router(lawyer_cases.router)
+app.include_router(auth.router, prefix="/api")
+app.include_router(cases.router, prefix="/api")
+app.include_router(lawyer.router, prefix="/api")
+app.include_router(public.router, prefix="/api")
+app.include_router(points.router, prefix="/api")
+app.include_router(lawyer_cases.router, prefix="/api")
 
 @app.get("/")
 async def root():

@@ -30,7 +30,7 @@ export function useCases() {
     setError(null);
 
     try {
-      const response = await fetch(`${API_BASE}/cases`, {
+      const response = await fetch(`${API_BASE}/api/cases`, {
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
         },
@@ -62,7 +62,7 @@ export function useCases() {
     }
 
     try {
-      const response = await fetch(`${API_BASE}/cases`, {
+      const response = await fetch(`${API_BASE}/api/cases`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -93,7 +93,7 @@ export function useCases() {
     }
 
     try {
-      const response = await fetch(`${API_BASE}/cases/${caseId}`, {
+      const response = await fetch(`${API_BASE}/api/cases/${caseId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,

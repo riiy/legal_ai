@@ -55,7 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const verifySession = async (accessToken: string) => {
     try {
-      const response = await fetch(`${API_BASE}/auth/me`, {
+      const response = await fetch(`${API_BASE}/api/auth/me`, {
         headers: {
           'Authorization': `Bearer ${accessToken}`,
         },
@@ -74,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const login = async (email: string, password: string) => {
-    const response = await fetch(`${API_BASE}/auth/login`, {
+    const response = await fetch(`${API_BASE}/api/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -109,7 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = async (name: string, email: string, password: string, invitationCode?: string) => {
     // First, register the user
     // Build URL with query param if code exists
-    let url = `${API_BASE}/auth/register`;
+    let url = `${API_BASE}/api/auth/register`;
     if (invitationCode) {
       url += `?invitation_code=${encodeURIComponent(invitationCode)}`;
     }

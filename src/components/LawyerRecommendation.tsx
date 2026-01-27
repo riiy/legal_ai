@@ -38,7 +38,7 @@ interface Lawyer {
   id: string;
   name: string;
   firm: string;
-  specialty: string[];
+  specialty: string[] | null;
   experience: number;
   rating: number;
   cases: number;
@@ -47,7 +47,7 @@ interface Lawyer {
   phone: string;
   email: string;
   introduction: string;
-  tags: string[];
+  tags: string[] | null;
 }
 
 interface LawyerRecommendationProps {
@@ -162,7 +162,7 @@ export function LawyerRecommendation({
                       </div>
                       <p className="text-sm text-gray-600 mb-2">{lawyer.firm}</p>
                       <div className="flex flex-wrap gap-2">
-                        {lawyer.tags.map((tag, index) => (
+                        {lawyer.tags?.map((tag, index) => (
                           <span
                             key={index}
                             className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded"
@@ -228,7 +228,7 @@ export function LawyerRecommendation({
                     擅长领域
                   </h4>
                   <div className="flex flex-wrap gap-2">
-                    {lawyer.specialty.map((item, index) => (
+                    {lawyer.specialty?.map((item, index) => (
                       <span
                         key={index}
                         className="text-sm bg-gray-100 text-gray-700 px-3 py-1 rounded-full"

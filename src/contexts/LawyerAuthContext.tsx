@@ -68,7 +68,7 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
 
   const verifySession = async (accessToken: string) => {
     try {
-      const response = await fetch(`${API_BASE}/lawyer/auth/me`, {
+      const response = await fetch(`${API_BASE}/api/lawyer/auth/me`, {
         headers: {
           'Authorization': `Bearer ${accessToken}`,
         },
@@ -87,7 +87,7 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
   };
 
   const login = async (email: string, password: string) => {
-    const response = await fetch(`${API_BASE}/lawyer/auth/login`, {
+    const response = await fetch(`${API_BASE}/api/lawyer/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -134,7 +134,7 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
     phone: string;
   }, invitationCode?: string) => {
     // First, register the lawyer
-    let url = `${API_BASE}/lawyer/auth/register`;
+    let url = `${API_BASE}/api/lawyer/auth/register`;
     if (invitationCode) {
       url += `?invitation_code=${encodeURIComponent(invitationCode)}`;
     }

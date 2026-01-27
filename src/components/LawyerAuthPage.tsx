@@ -30,6 +30,7 @@ const SPECIALTIES = [
 
 export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuthPageProps) {
   const [isLogin, setIsLogin] = useState(true);
+  const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -70,34 +71,8 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
     return re.test(license);
   };
 
-  const validateForm = () => {
+  const validateStep1 = () => {
     const newErrors: { [key: string]: string } = {};
-
-    if (!isLogin) {
-      if (!formData.name.trim()) {
-        newErrors.name = '请输入姓名';
-      }
-
-      if (!formData.lawFirm.trim()) {
-        newErrors.lawFirm = '请输入律所名称';
-      }
-
-      if (!formData.licenseNumber.trim()) {
-        newErrors.licenseNumber = '请输入律师证号';
-      } else if (!validateLicenseNumber(formData.licenseNumber)) {
-        newErrors.licenseNumber = '律师证号格式不正确（应为14位数字）';
-      }
-
-      if (!formData.phone.trim()) {
-        newErrors.phone = '请输入手机号';
-      } else if (!validatePhone(formData.phone)) {
-        newErrors.phone = '请输入有效的手机号';
-      }
-
-      if (selectedSpecialties.length === 0) {
-        newErrors.specialties = '请至少选择一个专业领域';
-      }
-    }
 
     if (!formData.email.trim()) {
       newErrors.email = '请输入邮箱';
@@ -123,30 +98,54 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
     return Object.keys(newErrors).length === 0;
   };
 
+  const validateStep2 = () => {
+    const newErrors: { [key: string]: string } = {};
+
+    if (formData.licenseNumber.trim() && !validateLicenseNumber(formData.licenseNumber)) {
+      newErrors.licenseNumber = '律师证号格式不正确（应为14位数字）';
+    }
+
+    if (formData.phone.trim() && !validatePhone(formData.phone)) {
+      newErrors.phone = '请输入有效的手机号';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) {
+    if (isLogin) {
+      if (validateStep1()) {
+        onLogin(formData.email, formData.password);
+      }
       return;
     }
 
-    if (isLogin) {
-      onLogin(formData.email, formData.password);
+    // Register Box
+    if (step === 1) {
+      if (validateStep1()) {
+        setStep(2);
+      }
     } else {
-      onRegister({
-        name: formData.name,
-        email: formData.email,
-        password: formData.password,
-        lawFirm: formData.lawFirm,
-        licenseNumber: formData.licenseNumber,
-        specialties: selectedSpecialties,
-        phone: formData.phone,
-      }, formData.invitationCode);
+      if (validateStep2()) {
+        onRegister({
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+          lawFirm: formData.lawFirm,
+          licenseNumber: formData.licenseNumber,
+          specialties: selectedSpecialties,
+          phone: formData.phone,
+        }, formData.invitationCode);
+      }
     }
   };
 
   const handleSwitchMode = () => {
     setIsLogin(!isLogin);
+    setStep(1); // Reset step when switching mode
     setErrors({});
     setFormData({
       name: '',
@@ -208,12 +207,18 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
           {/* Form */}
           <form onSubmit={handleSubmit} className="p-8">
             <div className="space-y-5 max-h-[60vh] overflow-y-auto pr-2">
-              {!isLogin && (
+              {/* Step 2: Lawyer Info */}
+              {!isLogin && step === 2 && (
                 <>
+                  <div className="mb-4 p-3 bg-blue-50 text-blue-700 rounded-lg text-sm flex items-start gap-2">
+                    <Shield className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                    <p>以下信息选填，完善信息有助于通过认证并获得更多案源。</p>
+                  </div>
+
                   {/* Name */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      律师姓名 <span className="text-red-500">*</span>
+                      律师姓名 <span className="text-gray-400 text-xs font-normal">(选填)</span>
                     </label>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -226,15 +231,12 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                         placeholder="请输入真实姓名"
                       />
                     </div>
-                    {errors.name && (
-                      <p className="mt-1 text-sm text-red-600">{errors.name}</p>
-                    )}
                   </div>
 
                   {/* Law Firm */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      所在律所 <span className="text-red-500">*</span>
+                      所在律所 <span className="text-gray-400 text-xs font-normal">(选填)</span>
                     </label>
                     <div className="relative">
                       <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -247,15 +249,12 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                         placeholder="例如：北京市某某律师事务所"
                       />
                     </div>
-                    {errors.lawFirm && (
-                      <p className="mt-1 text-sm text-red-600">{errors.lawFirm}</p>
-                    )}
                   </div>
 
                   {/* License Number */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      律师证号 <span className="text-red-500">*</span>
+                      律师证号 <span className="text-gray-400 text-xs font-normal">(选填)</span>
                     </label>
                     <div className="relative">
                       <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -277,7 +276,7 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                   {/* Phone */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      联系电话 <span className="text-red-500">*</span>
+                      联系电话 <span className="text-gray-400 text-xs font-normal">(选填)</span>
                     </label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -299,7 +298,7 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                   {/* Specialties */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      专业领域 <span className="text-red-500">*</span>
+                      专业领域 <span className="text-gray-400 text-xs font-normal">(选填)</span>
                     </label>
                     <div className="grid grid-cols-3 gap-2">
                       {SPECIALTIES.map((specialty) => (
@@ -316,117 +315,113 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                         </button>
                       ))}
                     </div>
-                    {errors.specialties && (
-                      <p className="mt-1 text-sm text-red-600">{errors.specialties}</p>
-                    )}
                   </div>
-
-                  {/* Invitation Code (Hidden, captured from URL) */}
-                  {/* <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      邀请码 (选填)
-                    </label>
-                    <div className="relative">
-                      <Shield className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                      <input
-                        type="text"
-                        value={formData.invitationCode}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData(prev => ({ ...prev, invitationCode: e.target.value }))}
-                        className="w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 border-gray-300"
-                        placeholder="如有邀请码，请输入"
-                      />
-                    </div>
-                  </div> */}
                 </>
               )}
 
-              {/* Email */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  邮箱 <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                  <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.email ? 'border-red-300' : 'border-gray-300'
-                      }`}
-                    placeholder="your@email.com"
-                  />
-                </div>
-                {errors.email && (
-                  <p className="mt-1 text-sm text-red-600">{errors.email}</p>
-                )}
-              </div>
-
-              {/* Password */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  密码 <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={formData.password}
-                    onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
-                    className={`w-full pl-11 pr-11 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.password ? 'border-red-300' : 'border-gray-300'
-                      }`}
-                    placeholder="至少6位密码"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-5 h-5" />
-                    ) : (
-                      <Eye className="w-5 h-5" />
+              {/* Step 1 or Login: Email/Password */}
+              {(isLogin || step === 1) && (
+                <>
+                  {/* Email */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      邮箱 <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <input
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                        className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.email ? 'border-red-300' : 'border-gray-300'
+                          }`}
+                        placeholder="your@email.com"
+                      />
+                    </div>
+                    {errors.email && (
+                      <p className="mt-1 text-sm text-red-600">{errors.email}</p>
                     )}
-                  </button>
-                </div>
-                {errors.password && (
-                  <p className="mt-1 text-sm text-red-600">{errors.password}</p>
-                )}
-              </div>
-
-              {!isLogin && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    确认密码 <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      value={formData.confirmPassword}
-                      onChange={(e) => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
-                      className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.confirmPassword
-                        ? 'border-red-300'
-                        : 'border-gray-300'
-                        }`}
-                      placeholder="再次输入密码"
-                    />
                   </div>
-                  {errors.confirmPassword && (
-                    <p className="mt-1 text-sm text-red-600">
-                      {errors.confirmPassword}
-                    </p>
+
+                  {/* Password */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      密码 <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        value={formData.password}
+                        onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
+                        className={`w-full pl-11 pr-11 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.password ? 'border-red-300' : 'border-gray-300'
+                          }`}
+                        placeholder="至少6位密码"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-5 h-5" />
+                        ) : (
+                          <Eye className="w-5 h-5" />
+                        )}
+                      </button>
+                    </div>
+                    {errors.password && (
+                      <p className="mt-1 text-sm text-red-600">{errors.password}</p>
+                    )}
+                  </div>
+
+                  {!isLogin && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        确认密码 <span className="text-red-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          value={formData.confirmPassword}
+                          onChange={(e) => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                          className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.confirmPassword
+                            ? 'border-red-300'
+                            : 'border-gray-300'
+                            }`}
+                          placeholder="再次输入密码"
+                        />
+                      </div>
+                      {errors.confirmPassword && (
+                        <p className="mt-1 text-sm text-red-600">
+                          {errors.confirmPassword}
+                        </p>
+                      )}
+                    </div>
                   )}
-                </div>
+                </>
               )}
             </div>
 
             {/* Submit Button */}
-            <button
-              type="submit"
-              className="w-full mt-6 bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-600/30"
-            >
-              {isLogin ? '登录' : '注册'}
-            </button>
+            <div className="flex gap-4 mt-6">
+              {!isLogin && step === 2 && (
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="w-1/3 bg-gray-100 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+                >
+                  上一步
+                </button>
+              )}
+              <button
+                type="submit"
+                className={`flex-1 bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-600/30 w-full`}
+              >
+                {isLogin ? '登录' : (step === 1 ? '下一步' : '注册')}
+              </button>
+            </div>
           </form>
 
           {/* Professional Notice */}

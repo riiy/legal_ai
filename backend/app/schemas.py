@@ -39,6 +39,11 @@ class LawyerBase(BaseModel):
 
 class LawyerCreate(LawyerBase):
     password: str
+    name: Optional[str] = None
+    law_firm: Optional[str] = Field(None, alias="lawFirm")
+    license_number: Optional[str] = Field(None, alias="licenseNumber")
+    phone: Optional[str] = None
+    specialties: Optional[List[str]] = None
 
 class LawyerLogin(BaseModel):
     email: EmailStr

@@ -30,12 +30,12 @@ async def register_lawyer(
     hashed_password = get_password_hash(lawyer.password)
     new_lawyer = Lawyer(
         email=lawyer.email,
-        name=lawyer.name,
+        name=lawyer.name or "",
         hashed_password=hashed_password,
-        law_firm=lawyer.law_firm,
-        license_number=lawyer.license_number,
-        specialties=lawyer.specialties,
-        phone=lawyer.phone
+        law_firm=lawyer.law_firm or "",
+        license_number=lawyer.license_number or "",
+        specialties=lawyer.specialties or [],
+        phone=lawyer.phone or ""
     )
     db.add(new_lawyer)
     await db.flush()  # 获取新律师ID

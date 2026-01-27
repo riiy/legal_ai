@@ -34,25 +34,22 @@ export function InvitePage() {
                     您的邀请码永久有效，可重复使用。
                 </p>
 
-                <div className="flex flex-wrap gap-4 mb-8">
-                    <button
-                        onClick={() => handleCreate('user')}
-                        disabled={loading}
-                        className="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-xl font-medium shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        <Users className="h-5 w-5" />
-                        <span>获取/生成邀请码</span>
-                    </button>
-                    {/* Lawyer button is redundant if the code is the same, but kept for context if user wants to think about it differently, 
-                        though the code is likely the same. We can simplify interface or keep both. 
-                        Let's keep both as they might trigger the "creation" if not exists. */}
-                </div>
+
 
                 <div className="space-y-4">
-                    <h3 className="font-semibold text-gray-700">我的邀请码</h3>
 
                     {invitations.length === 0 ? (
-                        <p className="text-gray-500 py-4">暂无邀请码，点击上方按钮获取。</p>
+                        <div className="flex flex-wrap gap-4 mb-8">
+                            <button
+                                onClick={() => handleCreate('user')}
+                                disabled={loading}
+                                className="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-xl font-medium shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                <Users className="h-5 w-5" />
+                                <span>获取/生成邀请码</span>
+                            </button>
+                        </div>
+
                     ) : (
                         <div className="grid gap-4 md:grid-cols-1">
                             {/* Display the first invitation code as the primary one since they are reusable */}

@@ -31,6 +31,11 @@ class LawyerBase(BaseModel):
     license_number: str = Field(alias="licenseNumber")
     phone: str
     specialties: List[str]
+    experience: Optional[int] = 0
+    win_rate: Optional[float] = 0.0
+    location: Optional[str] = None
+    introduction: Optional[str] = None
+    tags: Optional[List[str]] = []
 
 class LawyerCreate(LawyerBase):
     password: str
@@ -45,6 +50,11 @@ class LawyerUpdate(BaseModel):
     license_number: Optional[str] = Field(None, alias="licenseNumber")
     phone: Optional[str] = None
     specialties: Optional[List[str]] = None
+    experience: Optional[int] = None
+    win_rate: Optional[float] = None
+    location: Optional[str] = None
+    introduction: Optional[str] = None
+    tags: Optional[List[str]] = None
 
 class LawyerResponse(LawyerBase):
     id: str

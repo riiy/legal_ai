@@ -35,6 +35,11 @@ class Lawyer(Base):
     rating = Column(Float, default=0.0)
     review_count = Column(Integer, default=0)
     case_count = Column(Integer, default=0)
+    experience = Column(Integer, default=0)
+    win_rate = Column(Float, default=0.0)
+    location = Column(String, nullable=True)
+    introduction = Column(String, nullable=True)
+    tags = Column(JSON, default=list)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 

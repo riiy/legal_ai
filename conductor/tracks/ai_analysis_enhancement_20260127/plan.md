@@ -1,6 +1,6 @@
 # Implementation Plan: AI Case Analysis Enhancement
 
-## Phase 1: Backend Schema and Service Logic
+## Phase 1: Backend Schema and Service Logic [checkpoint: bf8a509]
 
 - [x] **Task: Update Pydantic schemas for enhanced case analysis** 55a440f
     - [x] Write tests for schema validation in `backend/tests/test_schemas.py`
@@ -8,7 +8,7 @@
 - [x] **Task: Enhance AI Service prompt and parsing logic** b4c4168
     - [x] Write unit tests for `ai_service.py` with mock OpenAI responses
     - [x] Update `app/services/ai_service.py` to include specialized field detection and justification in the system prompt
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Backend Schema and Service Logic' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Backend Schema and Service Logic' (Protocol in workflow.md) bf8a509
 
 ## Phase 2: Frontend Integration and UI Updates
 

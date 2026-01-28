@@ -12,6 +12,6 @@ An AI-powered legal consultation platform that simplifies access to legal advice
 - **Incentivization**: Drive platform engagement and fairness through a robust points-based economic model for both users and lawyers.
 
 # Key Features
-- **AI Case Analysis**: Sophisticated AI engine that generates success rate predictions, case summaries, and actionable legal advice based on user-provided descriptions and evidence.
+- **AI Case Analysis**: Sophisticated AI engine that automatically identifies legal fields, generates success rate predictions with detailed justifications, provides case summaries, and offers actionable legal advice based on user-provided descriptions and evidence.
 - **Lawyer Recommendation & Matching**: Intelligent system that identifies and recommends specialized lawyers based on the specific nuances of a user's analyzed case.
 - **Points/Incentive System**: A comprehensive economy where users earn points through registration and engagement (like daily check-ins), and lawyers use points to access high-quality case leads and contact information.

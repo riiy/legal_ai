@@ -2,9 +2,11 @@ import { useState, useRef, useEffect } from 'react';
 import { Send, MessageCircle, Sparkles, Mic, MicOff, Square, X, RotateCcw, Check } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useVoiceInput } from '../hooks/useVoiceInput';
+import { VoiceInputModal } from './VoiceInputModal';
 
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+// ... (omitting unchanged code for now, but will provide full replacement)
 
 interface Message {
   role: 'user' | 'assistant';
@@ -257,35 +259,15 @@ export function ProblemDescription({
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Recording indicator */}
-      {isRecording && (
-        <div className="border-t border-gray-200 px-4 py-3 bg-red-50">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-              </span>
-              <span className="text-sm font-medium text-red-600">正在录音...</span>
-            </div>
-            <button
-              onClick={handleStopRecording}
-              className="ml-auto px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2 text-sm"
-            >
-              <Square className="w-4 h-4" />
-              停止
-            </button>
-          </div>
-          {currentRecordingText && (
-            <div className="mt-2 p-2 bg-white rounded-lg border border-red-200">
-              <p className="text-sm text-gray-600">
-                {transcript}
-                <span className="text-gray-400">{interimTranscript}</span>
-              </p>
-            </div>
-          )}
-        </div>
-      )}
+      {/* Voice Input Modal */}
+      <VoiceInputModal
+        isOpen={isRecording}
+        onClose={handleStopRecording}
+        transcript={transcript}
+        interimTranscript={interimTranscript}
+        isRecording={isRecording}
+        onStopRecording={handleStopRecording}
+      />
 
       {/* Voice error message */}
       {voiceError && !isRecording && (

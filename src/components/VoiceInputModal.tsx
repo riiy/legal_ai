@@ -28,6 +28,14 @@ export function VoiceInputModal({
   isRecording,
   onStopRecording,
 }: VoiceInputModalProps) {
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [transcript, interimTranscript]);
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogPortal>
@@ -52,17 +60,36 @@ export function VoiceInputModal({
                 className="flex flex-col items-center justify-center w-full max-w-2xl px-6"
               >
                 {/* Text Display */}
-                <div className="w-full h-64 overflow-y-auto mb-12 flex flex-col items-center justify-end text-center">
+                <div 
+                  ref={scrollRef}
+                  className="w-full h-64 overflow-y-auto mb-12 flex flex-col items-center justify-end text-center scroll-smooth no-scrollbar"
+                >
                   {!transcript && !interimTranscript ? (
-                    <p className="text-white/60 text-xl font-medium animate-pulse">
+                    <motion.p 
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: [0.4, 1, 0.4] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                      className="text-white text-xl font-medium"
+                    >
                       正在聆听...
-                    </p>
+                    </motion.p>
                   ) : (
-                    <div className="space-y-2">
-                      <p className="text-white text-2xl font-medium leading-relaxed">
+                    <div className="space-y-4 py-4">
+                      <motion.p 
+                        layout
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="text-white text-2xl font-medium leading-relaxed"
+                      >
                         {transcript}
-                        <span className="text-white/50">{interimTranscript}</span>
-                      </p>
+                        <motion.span 
+                          animate={{ opacity: [0.3, 0.7, 0.3] }}
+                          transition={{ duration: 1.5, repeat: Infinity }}
+                          className="text-white/50"
+                        >
+                          {interimTranscript}
+                        </motion.span>
+                      </motion.p>
                     </div>
                   )}
                 </div>

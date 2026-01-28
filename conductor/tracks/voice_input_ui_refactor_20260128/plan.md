@@ -1,10 +1,10 @@
 # Implementation Plan: Voice Input UI/UX Refactor
 
-## Phase 1: Component Infrastructure & Basic Modal
+## Phase 1: Component Infrastructure & Basic Modal [checkpoint: 701d10b]
 - [x] Task: Create `VoiceInputModal` component structure with basic Radix UI Dialog. 691df4c
 - [x] Task: Define basic styling and layout for the full-screen overlay. 691df4c
-- [x] Task: Implement the central 'Stop' button UI. 3ef246b
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Infrastructure' (Protocol in workflow.md)
+- [x] Task: Implement the central "Stop" button UI. 3ef246b
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Infrastructure' (Protocol in workflow.md) 701d10b
 
 ## Phase 2: Visual Effects & Animations
 - [ ] Task: Implement Glassmorphism background effect for the modal overlay.

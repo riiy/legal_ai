@@ -114,6 +114,8 @@ class AIService:
         - "win_rate": An estimated percentage likelihood of success (e.g., "70%").
         - "verdict_prediction": A simulated short judgment or outcome prediction.
         - "next_steps": A list of recommended next steps.
+        - "legal_field": The specific legal field (e.g., "Labor Law", "Criminal Law", "Civil Law").
+        - "success_justification": A list of short strings justifying the predicted success rate.
         """
         
         try:

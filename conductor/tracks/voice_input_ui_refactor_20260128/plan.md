@@ -6,11 +6,11 @@
 - [x] Task: Implement the central "Stop" button UI. 3ef246b
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Infrastructure' (Protocol in workflow.md) 701d10b
 
-## Phase 2: Visual Effects & Animations
+## Phase 2: Visual Effects & Animations [checkpoint: 437ac36]
 - [x] Task: Implement Glassmorphism background effect for the modal overlay. de8c0a0
 - [x] Task: Add "Scale & Fade" entry and exit animations using Framer Motion or CSS Transitions. de8c0a0
 - [x] Task: Implement the Ripple/Pulse animation for the voice activity feedback. de8c0a0
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Visuals' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Visuals' (Protocol in workflow.md) 437ac36
 
 ## Phase 3: Text Display & Logic Integration
 - [ ] Task: Integrate `useVoiceInput` hook with the new modal component.

@@ -60,15 +60,18 @@ export function VoiceInputModal({
             </div>
 
             {/* Stop Button Area */}
-            <div className="relative">
-              {/* Ripple animation will go here in Phase 2 */}
-              <button
-                onClick={onStopRecording}
-                className="relative z-10 flex items-center justify-center w-24 h-24 bg-red-600 hover:bg-red-700 text-white rounded-full transition-all active:scale-95 shadow-lg shadow-red-900/20"
-                aria-label="停止"
-              >
-                <Square className="w-8 h-8 fill-current" />
-              </button>
+            <div className="flex flex-col items-center gap-4">
+              <div className="relative">
+                {/* Ripple animation will go here in Phase 2 */}
+                <button
+                  onClick={onStopRecording}
+                  className="relative z-10 flex items-center justify-center w-24 h-24 bg-red-600 hover:bg-red-700 text-white rounded-full transition-all active:scale-95 shadow-lg shadow-red-900/20"
+                  aria-label="停止"
+                >
+                  <Square className="w-8 h-8 fill-current" />
+                </button>
+              </div>
+              <span className="text-white/80 text-sm font-medium tracking-wider">点击停止</span>
             </div>
           </div>
         </DialogContent>

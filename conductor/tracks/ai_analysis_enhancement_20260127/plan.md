@@ -1,0 +1,20 @@
+# Implementation Plan: AI Case Analysis Enhancement
+
+## Phase 1: Backend Schema and Service Logic
+
+- [ ] **Task: Update Pydantic schemas for enhanced case analysis**
+    - [ ] Write tests for schema validation in `backend/tests/test_schemas.py`
+    - [ ] Update `app/schemas.py` or `app/point_schemas.py` to include `legal_field` and `success_justification`
+- [ ] **Task: Enhance AI Service prompt and parsing logic**
+    - [ ] Write unit tests for `ai_service.py` with mock OpenAI responses
+    - [ ] Update `app/services/ai_service.py` to include specialized field detection and justification in the system prompt
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Backend Schema and Service Logic' (Protocol in workflow.md)
+
+## Phase 2: Frontend Integration and UI Updates
+
+- [ ] **Task: Update frontend types and hooks**
+    - [ ] Update case analysis types in `src/hooks/useCases.tsx` or equivalent
+- [ ] **Task: Update CaseAnalysis component to display new insights**
+    - [ ] Write unit tests for `CaseAnalysis.tsx` ensuring it renders `legal_field` and `success_justification`
+    - [ ] Modify `src/components/CaseAnalysis.tsx` to include the new UI elements
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Frontend Integration and UI Updates' (Protocol in workflow.md)

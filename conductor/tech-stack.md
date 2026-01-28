@@ -5,6 +5,7 @@
 - **UI Components**: Radix UI + Shadcn/UI
 - **Data Visualization**: Recharts
 - **Icons**: Lucide React
+- **Testing**: Vitest + React Testing Library + JSDom
 
 # Backend Stack
 - **Framework**: Python FastAPI

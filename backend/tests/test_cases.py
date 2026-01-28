@@ -6,11 +6,11 @@ from httpx import AsyncClient
 async def test_create_case(client: AsyncClient):
     # Register and login
     await client.post(
-        "/auth/register",
+        "/api/auth/register",
         json={"email": "case_user@example.com", "password": "password123", "name": "Case User"},
     )
     login_res = await client.post(
-        "/auth/login",
+        "/api/auth/login",
         json={"email": "case_user@example.com", "password": "password123"},
     )
     token = login_res.json()["session"]["access_token"]
@@ -22,7 +22,7 @@ async def test_create_case(client: AsyncClient):
         "status": "draft"
     }
     response = await client.post(
-        "/cases",
+        "/api/cases",
         headers={"Authorization": f"Bearer {token}"},
         json=case_data,
     )
@@ -34,25 +34,25 @@ async def test_create_case(client: AsyncClient):
 async def test_get_cases(client: AsyncClient):
     # Register, login, create case
     await client.post(
-        "/auth/register",
+        "/api/auth/register",
         json={"email": "list_cases@example.com", "password": "password123", "name": "List Cases User"},
     )
     login_res = await client.post(
-        "/auth/login",
+        "/api/auth/login",
         json={"email": "list_cases@example.com", "password": "password123"},
     )
     token = login_res.json()["session"]["access_token"]
     
     # Create a case
     await client.post(
-        "/cases",
+        "/api/cases",
         headers={"Authorization": f"Bearer {token}"},
         json={"conversation": [], "evidence": [], "status": "draft"},
     )
     
     # Get cases
     response = await client.get(
-        "/cases",
+        "/api/cases",
         headers={"Authorization": f"Bearer {token}"},
     )
     assert response.status_code == 200
@@ -64,17 +64,17 @@ async def test_get_cases(client: AsyncClient):
 async def test_delete_case(client: AsyncClient):
     # Register, login, create case
     await client.post(
-        "/auth/register",
+        "/api/auth/register",
         json={"email": "delete_case@example.com", "password": "password123", "name": "Delete Case User"},
     )
     login_res = await client.post(
-        "/auth/login",
+        "/api/auth/login",
         json={"email": "delete_case@example.com", "password": "password123"},
     )
     token = login_res.json()["session"]["access_token"]
     
     create_res = await client.post(
-        "/cases",
+        "/api/cases",
         headers={"Authorization": f"Bearer {token}"},
         json={"conversation": [], "evidence": [], "status": "draft"},
     )
@@ -82,7 +82,7 @@ async def test_delete_case(client: AsyncClient):
     
     # Delete case
     response = await client.delete(
-        f"/cases/{case_id}",
+        f"/api/cases/{case_id}",
         headers={"Authorization": f"Bearer {token}"},
     )
     assert response.status_code == 200
@@ -90,7 +90,7 @@ async def test_delete_case(client: AsyncClient):
     
     # Verify deletion
     list_res = await client.get(
-        "/cases",
+        "/api/cases",
         headers={"Authorization": f"Bearer {token}"},
     )
     assert len(list_res.json()["cases"]) == 0

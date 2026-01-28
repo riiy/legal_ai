@@ -5,7 +5,7 @@ from httpx import AsyncClient
 @pytest.mark.asyncio
 async def test_register_lawyer(client: AsyncClient):
     response = await client.post(
-        "/lawyer/auth/register",
+        "/api/lawyer/auth/register",
         json={
             "email": "lawyer@example.com",
             "password": "password123",
@@ -26,7 +26,7 @@ async def test_register_lawyer(client: AsyncClient):
 async def test_login_lawyer(client: AsyncClient):
     # Register first
     await client.post(
-        "/lawyer/auth/register",
+        "/api/lawyer/auth/register",
         json={
             "email": "lawyer_login@example.com",
             "password": "password123",
@@ -40,7 +40,7 @@ async def test_login_lawyer(client: AsyncClient):
     
     # Login
     response = await client.post(
-        "/lawyer/auth/login",
+        "/api/lawyer/auth/login",
         json={"email": "lawyer_login@example.com", "password": "password123"},
     )
     assert response.status_code == 200
@@ -52,7 +52,7 @@ async def test_login_lawyer(client: AsyncClient):
 async def test_update_lawyer_profile(client: AsyncClient):
     # Register and get token
     register_res = await client.post(
-        "/lawyer/auth/register",
+        "/api/lawyer/auth/register",
         json={
             "email": "update@example.com",
             "password": "password123",
@@ -67,7 +67,7 @@ async def test_update_lawyer_profile(client: AsyncClient):
     
     # Update profile
     response = await client.put(
-        "/lawyer/profile",
+        "/api/lawyer/profile",
         headers={"Authorization": f"Bearer {token}"},
         json={"lawFirm": "New Firm", "specialties": ["New Specialty"]},
     )
@@ -85,7 +85,7 @@ async def test_public_lawyers_list(client: AsyncClient):
     # So we expect 0 lawyers initially unless we can verify them.
     # For unit test simplicity, we can just check the endpoint returns a list (empty or not).
     
-    response = await client.get("/lawyers")
+    response = await client.get("/api/lawyers")
     assert response.status_code == 200
     data = response.json()
     assert "lawyers" in data

@@ -13,10 +13,10 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Visuals' (Protocol in workflow.md) 437ac36
 
 ## Phase 3: Text Display & Logic Integration
-- [ ] Task: Integrate `useVoiceInput` hook with the new modal component.
-- [ ] Task: Implement the real-time text display container with auto-scroll logic.
-- [ ] Task: Add smooth text appearance effect (typewriter/fade) and dynamic hints ("Listening...").
-- [ ] Task: Ensure the stop button correctly terminates the session and returns text to the main input.
+- [x] Task: Integrate `useVoiceInput` hook with the new modal component. 4d8c032
+- [x] Task: Implement the real-time text display container with auto-scroll logic. 4d8c032
+- [x] Task: Add smooth text appearance effect (typewriter/fade) and dynamic hints ("Listening..."). 4d8c032
+- [x] Task: Ensure the stop button correctly terminates the session and returns text to the main input. 4d8c032
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Logic' (Protocol in workflow.md)
 
 ## Phase 4: Refinement & Testing

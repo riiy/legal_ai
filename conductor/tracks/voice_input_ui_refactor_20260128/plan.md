@@ -2,8 +2,8 @@
 
 ## Phase 1: Component Infrastructure & Basic Modal
 - [x] Task: Create `VoiceInputModal` component structure with basic Radix UI Dialog. 691df4c
-- [ ] Task: Define basic styling and layout for the full-screen overlay.
-- [ ] Task: Implement the central "Stop" button UI.
+- [x] Task: Define basic styling and layout for the full-screen overlay. 691df4c
+- [x] Task: Implement the central 'Stop' button UI. 3ef246b
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Infrastructure' (Protocol in workflow.md)
 
 ## Phase 2: Visual Effects & Animations

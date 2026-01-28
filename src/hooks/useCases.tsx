@@ -11,6 +11,8 @@ interface CaseData {
     winRate: number;
     summary: string;
     verdict: string;
+    legalField?: string;
+    successJustification?: string[];
   };
   createdAt?: string;
   updatedAt?: string;
@@ -46,6 +48,15 @@ export function useCases() {
         ...c,
         createdAt: c.created_at,
         updatedAt: c.updated_at,
+        analysis: c.analysis ? {
+          ...c.analysis,
+          winRate: typeof c.analysis.win_rate === 'string' 
+            ? parseInt(c.analysis.win_rate) 
+            : c.analysis.win_rate,
+          verdict: c.analysis.verdict_prediction || c.analysis.verdict,
+          legalField: c.analysis.legal_field,
+          successJustification: c.analysis.success_justification
+        } : undefined
       }));
       setCases(mappedCases);
     } catch (err) {

@@ -25,6 +25,8 @@ interface Analysis {
   winRate: number;
   summary: string;
   verdict: string;
+  legalField?: string;
+  successJustification?: string[];
 }
 
 interface CaseData {

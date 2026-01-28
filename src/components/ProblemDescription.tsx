@@ -6,7 +6,6 @@ import { VoiceInputModal } from './VoiceInputModal';
 
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
-// ... (omitting unchanged code for now, but will provide full replacement)
 
 interface Message {
   role: 'user' | 'assistant';
@@ -46,6 +45,7 @@ export function ProblemDescription({
   } = useVoiceInput();
 
   const wasRecordingRef = useRef(false);
+  const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -76,6 +76,7 @@ export function ProblemDescription({
         setInput(prev => prev ? prev + ' ' + fullText : fullText);
         resetTranscript();
       }
+      setIsVoiceModalOpen(false);
     }
     wasRecordingRef.current = isRecording;
   }, [isRecording, transcript, interimTranscript]);
@@ -179,6 +180,7 @@ export function ProblemDescription({
       setInput(prev => prev ? prev + ' ' + capturedText : capturedText);
       resetTranscript();
     }
+    setIsVoiceModalOpen(false);
   };
 
   const handleVoiceButtonClick = () => {
@@ -187,6 +189,7 @@ export function ProblemDescription({
     } else {
       resetTranscript();
       startRecording();
+      setIsVoiceModalOpen(true);
     }
   };
 
@@ -261,7 +264,7 @@ export function ProblemDescription({
 
       {/* Voice Input Modal */}
       <VoiceInputModal
-        isOpen={isRecording}
+        isOpen={isVoiceModalOpen}
         onClose={handleStopRecording}
         transcript={transcript}
         interimTranscript={interimTranscript}
@@ -332,4 +335,3 @@ export function ProblemDescription({
     </div>
   );
 }
-

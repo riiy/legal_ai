@@ -2,9 +2,9 @@
 
 ## Phase 1: Backend Schema and Service Logic
 
-- [ ] **Task: Update Pydantic schemas for enhanced case analysis**
-    - [ ] Write tests for schema validation in `backend/tests/test_schemas.py`
-    - [ ] Update `app/schemas.py` or `app/point_schemas.py` to include `legal_field` and `success_justification`
+- [x] **Task: Update Pydantic schemas for enhanced case analysis** 55a440f
+    - [x] Write tests for schema validation in `backend/tests/test_schemas.py`
+    - [x] Update `app/schemas.py` or `app/point_schemas.py` to include `legal_field` and `success_justification`
 - [ ] **Task: Enhance AI Service prompt and parsing logic**
     - [ ] Write unit tests for `ai_service.py` with mock OpenAI responses
     - [ ] Update `app/services/ai_service.py` to include specialized field detection and justification in the system prompt

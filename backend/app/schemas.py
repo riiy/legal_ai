@@ -79,6 +79,15 @@ class ChatRequest(BaseModel):
     message: str
 
 # Case Schemas
+class CaseAnalysis(BaseModel):
+    summary: str
+    analysis: str
+    win_rate: str
+    verdict_prediction: str
+    next_steps: List[str]
+    legal_field: str
+    success_justification: List[str]
+
 class CaseBase(BaseModel):
     conversation: List[dict] = []
     evidence: List[dict] = []

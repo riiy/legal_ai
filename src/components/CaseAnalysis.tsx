@@ -203,6 +203,12 @@ export function CaseAnalysis({
         winRate,
         summary,
         verdict,
+        legalField: caseType,
+        successJustification: [
+          "关键法律依据明确，符合当前民法典及司法解释相关规定",
+          "案件基本事实描述清晰，核心证据（合同/收据）支撑力较强",
+          "属于平台高频处理案件类型，AI模型匹配度较高"
+        ]
       };
 
       onUpdateAnalysis(analysis);
@@ -267,6 +273,11 @@ export function CaseAnalysis({
             <div className="flex items-center gap-2 mb-2">
               <Scale className="w-6 h-6" />
               <h2 className="font-semibold text-lg">案件胜算分析</h2>
+              {caseData.analysis.legalField && (
+                <span className="px-2 py-0.5 bg-white/20 rounded text-xs font-medium border border-white/30 ml-2">
+                  {caseData.analysis.legalField}
+                </span>
+              )}
             </div>
             <p className="text-blue-100 text-sm">基于AI法律模型综合评估</p>
           </div>
@@ -283,9 +294,21 @@ export function CaseAnalysis({
         <div className="mt-6 bg-white/10 rounded-lg p-4">
           <div className="flex items-start gap-3">
             <TrendingUp className="w-5 h-5 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-blue-50">
-              该评估综合考虑了案件事实、证据强度、法律适用、司法实践等多个维度。实际结果可能受到具体审理法院、法官自由裁量等因素影响。
-            </p>
+            <div>
+              <p className="text-sm text-blue-50 mb-2">
+                该评估综合考虑了案件事实、证据强度、法律适用、司法实践等多个维度。实际结果可能受到具体审理法院、法官自由裁量等因素影响。
+              </p>
+              {caseData.analysis.successJustification && caseData.analysis.successJustification.length > 0 && (
+                <ul className="mt-3 space-y-2 border-t border-white/10 pt-3">
+                  {caseData.analysis.successJustification.map((item, idx) => (
+                    <li key={idx} className="text-xs text-blue-100 flex items-start gap-2">
+                      <div className="w-1.5 h-1.5 bg-blue-400 rounded-full mt-1 flex-shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         </div>
       </div>

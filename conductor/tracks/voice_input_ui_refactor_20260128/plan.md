@@ -7,9 +7,9 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Infrastructure' (Protocol in workflow.md) 701d10b
 
 ## Phase 2: Visual Effects & Animations
-- [ ] Task: Implement Glassmorphism background effect for the modal overlay.
-- [ ] Task: Add "Scale & Fade" entry and exit animations using Framer Motion or CSS Transitions.
-- [ ] Task: Implement the Ripple/Pulse animation for the voice activity feedback.
+- [x] Task: Implement Glassmorphism background effect for the modal overlay. de8c0a0
+- [x] Task: Add "Scale & Fade" entry and exit animations using Framer Motion or CSS Transitions. de8c0a0
+- [x] Task: Implement the Ripple/Pulse animation for the voice activity feedback. de8c0a0
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Visuals' (Protocol in workflow.md)
 
 ## Phase 3: Text Display & Logic Integration

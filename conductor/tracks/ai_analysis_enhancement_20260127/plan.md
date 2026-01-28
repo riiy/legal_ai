@@ -14,7 +14,7 @@
 
 - [x] **Task: Update frontend types and hooks** cc74a15
     - [x] Update case analysis types in `src/hooks/useCases.tsx` or equivalent
-- [ ] **Task: Update CaseAnalysis component to display new insights**
-    - [ ] Write unit tests for `CaseAnalysis.tsx` ensuring it renders `legal_field` and `success_justification`
-    - [ ] Modify `src/components/CaseAnalysis.tsx` to include the new UI elements
+- [x] **Task: Update CaseAnalysis component to display new insights** fc73ecd
+    - [x] Write unit tests for `CaseAnalysis.tsx` ensuring it renders `legal_field` and `success_justification`
+    - [x] Modify `src/components/CaseAnalysis.tsx` to include the new UI elements
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Frontend Integration and UI Updates' (Protocol in workflow.md)

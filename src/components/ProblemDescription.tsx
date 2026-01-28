@@ -43,8 +43,6 @@ export function ProblemDescription({
     resetTranscript,
   } = useVoiceInput();
 
-  const [showVoicePreview, setShowVoicePreview] = useState(false);
-  const [previewText, setPreviewText] = useState('');
   const wasRecordingRef = useRef(false);
 
   const scrollToBottom = () => {
@@ -70,18 +68,15 @@ export function ProblemDescription({
 
   useEffect(() => {
     // Handle auto-stop case (e.g. browser stops recording automatically or silence)
-    // Only trigger if we weren't already showing the preview (which handles manual stop)
-    if (wasRecordingRef.current && !isRecording && !showVoicePreview) {
-      if (transcript || interimTranscript) {
-        const fullText = (transcript + interimTranscript).trim();
-        if (fullText) {
-          setPreviewText(fullText);
-          setShowVoicePreview(true);
-        }
+    if (wasRecordingRef.current && !isRecording) {
+      const fullText = (transcript + interimTranscript).trim();
+      if (fullText) {
+        setInput(prev => prev ? prev + ' ' + fullText : fullText);
+        resetTranscript();
       }
     }
     wasRecordingRef.current = isRecording;
-  }, [isRecording, transcript, interimTranscript, showVoicePreview]);
+  }, [isRecording, transcript, interimTranscript]);
 
   const handleSend = async () => {
     if (!input.trim()) return;
@@ -176,43 +171,21 @@ export function ProblemDescription({
   };
 
   // Voice input handlers
-  const handleStopAndShowPreview = () => {
-    // stopRecording now returns the captured text (using refs for synchronous access)
+  const handleStopRecording = () => {
     const capturedText = stopRecording();
-
     if (capturedText) {
-      setPreviewText(capturedText);
-      setShowVoicePreview(true);
+      setInput(prev => prev ? prev + ' ' + capturedText : capturedText);
+      resetTranscript();
     }
   };
 
   const handleVoiceButtonClick = () => {
     if (isRecording) {
-      handleStopAndShowPreview();
+      handleStopRecording();
     } else {
       resetTranscript();
       startRecording();
     }
-  };
-
-  const handleVoiceConfirm = () => {
-    setInput(prev => prev ? prev + ' ' + previewText : previewText);
-    setShowVoicePreview(false);
-    setPreviewText('');
-    resetTranscript();
-  };
-
-  const handleVoiceCancel = () => {
-    setShowVoicePreview(false);
-    setPreviewText('');
-    resetTranscript();
-  };
-
-  const handleVoiceRetry = () => {
-    setShowVoicePreview(false);
-    setPreviewText('');
-    resetTranscript();
-    startRecording();
   };
 
   // Get display text for current recording
@@ -296,7 +269,7 @@ export function ProblemDescription({
               <span className="text-sm font-medium text-red-600">正在录音...</span>
             </div>
             <button
-              onClick={handleStopAndShowPreview}
+              onClick={handleStopRecording}
               className="ml-auto px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2 text-sm"
             >
               <Square className="w-4 h-4" />
@@ -374,63 +347,6 @@ export function ProblemDescription({
           </div>
         )}
       </div>
-
-      {/* Voice Preview Modal */}
-      {showVoicePreview && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl max-w-lg w-full">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-              <h3 className="font-semibold text-lg">语音输入结果</h3>
-              <button
-                onClick={handleVoiceCancel}
-                className="text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div className="p-6">
-              <p className="text-sm text-gray-500 mb-2">您可以编辑以下内容：</p>
-              <textarea
-                value={previewText}
-                onChange={(e) => setPreviewText(e.target.value)}
-                className="w-full resize-none border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                rows={5}
-                placeholder="语音转换的内容将显示在这里..."
-              />
-            </div>
-
-            {/* Modal Footer */}
-            <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-xl">
-              <div className="flex gap-2">
-                <button
-                  onClick={handleVoiceRetry}
-                  className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  重新录制
-                </button>
-                <button
-                  onClick={handleVoiceCancel}
-                  className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  取消
-                </button>
-              </div>
-              <button
-                onClick={handleVoiceConfirm}
-                disabled={!previewText.trim()}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
-              >
-                <Check className="w-4 h-4" />
-                确认使用
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

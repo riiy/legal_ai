@@ -1,5 +1,5 @@
 {
-      "name": "AI法律咨询软件",
+      "name": "AI Legal APP",
       "version": "0.1.0",
       "private": true,
       "dependencies": {
@@ -50,15 +50,20 @@
             "vaul": "^1.1.2"
       },
       "devDependencies": {
+            "@testing-library/dom": "^10.4.1",
+            "@testing-library/react": "^16.3.2",
             "@types/node": "^20.10.0",
             "@types/react": "^19.2.9",
             "@types/react-dom": "^19.2.3",
             "@vitejs/plugin-react-swc": "^3.10.2",
+            "jsdom": "^27.4.0",
             "typescript": "^5.9.3",
-            "vite": "6.3.5"
+            "vite": "6.3.5",
+            "vitest": "^4.0.18"
       },
       "scripts": {
             "dev": "vite",
-            "build": "vite build"
+            "build": "vite build",
+            "test": "vitest"
       }
 }

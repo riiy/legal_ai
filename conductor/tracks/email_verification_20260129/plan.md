@@ -22,8 +22,8 @@
 - [x] Task: Update Authentication Logic 560b299
     - [x] Modify `login` endpoint to check `is_email_verified` and return a specific error/status if False.
     - [x] Modify `register` endpoint to initialize verification state but not grant full access until verified.
-- [~] Task: Implement Human Verification (CAPTCHA) Backend
-    - [ ] Add a service to validate CAPTCHA tokens (e.g., Google reCAPTCHA or simple image-based).
+- [x] Task: Implement Human Verification (CAPTCHA) Backend fa5aaa3
+    - [x] Add a service to validate CAPTCHA tokens (e.g., Google reCAPTCHA or simple image-based).
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Backend Logic & API Implementation' (Protocol in workflow.md)
 
 ## Phase 3: Frontend Implementation

@@ -1,4 +1,3 @@
-
 import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,10 +9,14 @@ from datetime import datetime, timedelta
 async def test_request_verification_code_success(client: AsyncClient, session: AsyncSession):
     # Register a user first
     user_data = {"email": "test_verify@example.com", "password": "password123", "name": "Test User"}
-    await client.post("/auth/register", json=user_data)
+    await client.post("/api/auth/register", json=user_data)
     
     # Request verification
-    response = await client.post("/auth/request-verification", json={"email": "test_verify@example.com", "role": "user"})
+    response = await client.post("/api/auth/request-verification", json={
+        "email": "test_verify@example.com", 
+        "role": "user",
+        "captchaToken": "test-token"
+    })
     assert response.status_code == 200
     assert response.json()["message"] == "验证码已发送"
     
@@ -27,7 +30,7 @@ async def test_request_verification_code_success(client: AsyncClient, session: A
 async def test_verify_code_success(client: AsyncClient, session: AsyncSession):
     # Register and get code
     user_data = {"email": "verify_success@example.com", "password": "password123", "name": "Test User"}
-    await client.post("/auth/register", json=user_data)
+    await client.post("/api/auth/register", json=user_data)
     
     # Manually set code in DB for testing
     code = "123456"
@@ -36,7 +39,7 @@ async def test_verify_code_success(client: AsyncClient, session: AsyncSession):
     await session.commit()
     
     # Verify
-    response = await client.post("/auth/verify-code", json={
+    response = await client.post("/api/auth/verify-code", json={
         "email": "verify_success@example.com", 
         "role": "user",
         "code": "123456"
@@ -46,13 +49,13 @@ async def test_verify_code_success(client: AsyncClient, session: AsyncSession):
     
     # Check is_email_verified
     result = await session.execute(text("SELECT is_email_verified FROM users WHERE email='verify_success@example.com'"))
-    assert result.scalar() is True
+    assert bool(result.scalar()) is True
 
 @pytest.mark.asyncio
 async def test_verify_code_expired(client: AsyncClient, session: AsyncSession):
     # Register and get code
     user_data = {"email": "verify_expired@example.com", "password": "password123", "name": "Test User"}
-    await client.post("/auth/register", json=user_data)
+    await client.post("/api/auth/register", json=user_data)
     
     # Manually set expired code in DB
     code = "123456"
@@ -61,7 +64,7 @@ async def test_verify_code_expired(client: AsyncClient, session: AsyncSession):
     await session.commit()
     
     # Verify
-    response = await client.post("/auth/verify-code", json={
+    response = await client.post("/api/auth/verify-code", json={
         "email": "verify_expired@example.com", 
         "role": "user",
         "code": "123456"
@@ -72,22 +75,43 @@ async def test_verify_code_expired(client: AsyncClient, session: AsyncSession):
 @pytest.mark.asyncio
 async def test_resend_rate_limit(client: AsyncClient, session: AsyncSession):
     user_data = {"email": "resend_limit@example.com", "password": "password123", "name": "Test User"}
-    await client.post("/auth/register", json=user_data)
+    await client.post("/api/auth/register", json=user_data)
     
     # First request
-    await client.post("/auth/request-verification", json={"email": "resend_limit@example.com", "role": "user"})
+    await client.post("/api/auth/request-verification", json={
+        "email": "resend_limit@example.com", 
+        "role": "user",
+        "captchaToken": "test-token"
+    })
     
     # Immediate second request should fail
-    response = await client.post("/auth/request-verification", json={"email": "resend_limit@example.com", "role": "user"})
+    response = await client.post("/api/auth/request-verification", json={
+        "email": "resend_limit@example.com", 
+        "role": "user",
+        "captchaToken": "test-token"
+    })
     assert response.status_code == 429
     assert "请在60秒后再试" in response.json()["detail"]
 
 @pytest.mark.asyncio
 async def test_login_requires_verification(client: AsyncClient, session: AsyncSession):
     user_data = {"email": "login_verify@example.com", "password": "password123", "name": "Test User"}
-    await client.post("/auth/register", json=user_data)
+    await client.post("/api/auth/register", json=user_data)
     
     # Try login without verification
-    response = await client.post("/auth/login", json={"email": "login_verify@example.com", "password": "password123"})
+    response = await client.post("/api/auth/login", json={"email": "login_verify@example.com", "password": "password123"})
     assert response.status_code == 403
     assert response.json()["detail"] == "请先验证邮箱"
+
+@pytest.mark.asyncio
+async def test_request_verification_invalid_captcha(client: AsyncClient, session: AsyncSession):
+    user_data = {"email": "invalid_captcha@example.com", "password": "password123", "name": "Test User"}
+    await client.post("/api/auth/register", json=user_data)
+    
+    response = await client.post("/api/auth/request-verification", json={
+        "email": "invalid_captcha@example.com", 
+        "role": "user",
+        "captchaToken": "wrong-token"
+    })
+    assert response.status_code == 400
+    assert response.json()["detail"] == "人机验证失败"

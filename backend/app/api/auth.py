@@ -12,6 +12,7 @@ from app.auth_utils import get_password_hash, verify_password, create_access_tok
 from app.services.point_service import point_service
 from app.services.rate_limit_service import check_rate_limit
 from app.services.email_service import send_verification_email
+from app.services.captcha_service import validate_captcha
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -27,9 +28,9 @@ async def request_verification(
     if not await check_rate_limit(ip_address, db):
         raise HTTPException(status_code=429, detail="今日请求次数已达上限")
     
-    # Simple CAPTCHA validation (placeholder)
-    # if not await validate_captcha(request_data.captcha_token):
-    #     raise HTTPException(status_code=400, detail="人机验证失败")
+    # CAPTCHA validation
+    if not await validate_captcha(request_data.captcha_token):
+        raise HTTPException(status_code=400, detail="人机验证失败")
 
     # Determine model based on role
     if request_data.role == "user":

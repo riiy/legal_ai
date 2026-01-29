@@ -6,8 +6,9 @@ describe('LandingPage', () => {
   it('renders the landing page with the main headline', () => {
     render(<LandingPage />);
     expect(screen.getByTestId('landing-page')).toBeDefined();
-    // This should fail initially because the shell has a different headline
-    expect(screen.getByText(/Smart Legal Help, Powered by AI/i)).toBeDefined();
+    expect(screen.getByText((content, element) => {
+      return element?.textContent === 'Smart Legal Help, Powered by AI';
+    })).toBeDefined();
   });
 
   it('contains links to features and how it works', () => {

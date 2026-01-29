@@ -1,6 +1,6 @@
 # Implementation Plan: Email Verification System
 
-## Phase 1: Backend Data Model & Infrastructure
+## Phase 1: Backend Data Model & Infrastructure [checkpoint: 950c33c]
 - [x] Task: Database Migration - Add verification fields to User and Lawyer models 5f78bcd
     - [x] Add `is_email_verified`, `email_verification_code`, `email_verification_expires_at`, `last_verification_sent_at` to `User` and `Lawyer` models in `backend/app/models.py`.
     - [x] Create and run Alembic migration: `alembic revision --autogenerate -m "add_email_verification_fields"`.

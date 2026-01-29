@@ -1,0 +1,47 @@
+# Implementation Plan: Email Verification System
+
+## Phase 1: Backend Data Model & Infrastructure
+- [x] Task: Database Migration - Add verification fields to User and Lawyer models 5f78bcd
+    - [x] Add `is_email_verified`, `email_verification_code`, `email_verification_expires_at`, `last_verification_sent_at` to `User` and `Lawyer` models in `backend/app/models.py`.
+    - [x] Create and run Alembic migration: `alembic revision --autogenerate -m "add_email_verification_fields"`.
+- [ ] Task: Rate Limiting Infrastructure
+    - [ ] Create a new model/table `IPRateLimit` to track daily requests (IP, request_count, last_request_date).
+    - [ ] Implement a utility/service to check and increment IP-based request counts.
+- [ ] Task: Email Service Integration
+    - [ ] Create a skeleton `email_service.py` in `backend/app/services/`.
+    - [ ] Implement a `send_verification_email` function (use logging/mock for development if SMTP is not configured).
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Backend Data Model & Infrastructure' (Protocol in workflow.md)
+
+## Phase 2: Backend Logic & API Implementation
+- [ ] Task: Write Tests for Verification Logic
+    - [ ] Create `backend/tests/test_email_verification.py`.
+    - [ ] Write failing tests for code generation, expiration (10 min), resend limit (60s), and IP rate limit (10/day).
+- [ ] Task: Implement Verification API Endpoints
+    - [ ] Create `POST /auth/request-verification` (triggers email send, includes CAPTCHA validation).
+    - [ ] Create `POST /auth/verify-code` (validates 6-digit code).
+- [ ] Task: Update Authentication Logic
+    - [ ] Modify `login` endpoint to check `is_email_verified` and return a specific error/status if False.
+    - [ ] Modify `register` endpoint to initialize verification state but not grant full access until verified.
+- [ ] Task: Implement Human Verification (CAPTCHA) Backend
+    - [ ] Add a service to validate CAPTCHA tokens (e.g., Google reCAPTCHA or simple image-based).
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Backend Logic & API Implementation' (Protocol in workflow.md)
+
+## Phase 3: Frontend Implementation
+- [ ] Task: Create Verification Modal Component
+    - [ ] Build `src/components/EmailVerificationModal.tsx` using Shadcn/UI (Dialog, InputOTP).
+    - [ ] Add state management for code input, timer, and error messages.
+- [ ] Task: Integrate CAPTCHA on Frontend
+    - [ ] Add CAPTCHA component to the verification modal.
+- [ ] Task: Update Auth Flow in UI
+    - [ ] Update `AuthPage.tsx` and `LawyerAuthPage.tsx` to handle the "verification required" response from the backend and trigger the modal.
+    - [ ] Ensure existing users see the modal upon their next login if not verified.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Frontend Implementation' (Protocol in workflow.md)
+
+## Phase 4: Final Integration & Cleanup
+- [ ] Task: Full System Testing
+    - [ ] Verify end-to-end flow: Register -> Verification Modal -> CAPTCHA -> Receive Email -> Verify Code -> Dashboard.
+    - [ ] Verify IP rate limiting by attempting 11 requests from the same environment.
+- [ ] Task: Documentation & Style Check
+    - [ ] Ensure all new code follows the project's style guides.
+    - [ ] Update API documentation if applicable.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Final Integration & Cleanup' (Protocol in workflow.md)

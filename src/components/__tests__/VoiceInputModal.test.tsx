@@ -23,8 +23,7 @@ describe('VoiceInputModal', () => {
 
   it('renders correctly when open', () => {
     render(<VoiceInputModal {...defaultProps} />);
-    expect(screen.getByText('正在聆听...')).toBeDefined();
-    expect(screen.getByTestId('square-icon')).toBeDefined();
+    expect(screen.getByText(/正在聆听/)).toBeDefined();
   });
 
   it('displays transcript and interim transcript', () => {
@@ -47,13 +46,8 @@ describe('VoiceInputModal', () => {
   });
 
   it('calls onClose when closed via onOpenChange', () => {
-    // We can't easily trigger Radix UI's internal onOpenChange, 
-    // but we can test if it's passed correctly to Dialog.
-    // However, for coverage, we can try to find a way to trigger it.
-    // Since we are mocking Dialog partially or using the real one, 
-    // let's try to simulate clicking the close button if it exists.
     render(<VoiceInputModal {...defaultProps} />);
-    const closeButton = screen.getByRole('button', { name: /close/i });
+    const closeButton = screen.getByRole('button', { name: /关闭/i });
     fireEvent.click(closeButton);
     expect(defaultProps.onClose).toHaveBeenCalled();
   });

@@ -16,13 +16,13 @@
 - [x] Task: Write Tests for Verification Logic 5d03f69
     - [x] Create `backend/tests/test_email_verification.py`.
     - [x] Write failing tests for code generation, expiration (10 min), resend limit (60s), and IP rate limit (10/day).
-- [~] Task: Implement Verification API Endpoints
-    - [ ] Create `POST /auth/request-verification` (triggers email send, includes CAPTCHA validation).
-    - [ ] Create `POST /auth/verify-code` (validates 6-digit code).
-- [ ] Task: Update Authentication Logic
-    - [ ] Modify `login` endpoint to check `is_email_verified` and return a specific error/status if False.
-    - [ ] Modify `register` endpoint to initialize verification state but not grant full access until verified.
-- [ ] Task: Implement Human Verification (CAPTCHA) Backend
+- [x] Task: Implement Verification API Endpoints 560b299
+    - [x] Create `POST /auth/request-verification` (triggers email send, includes CAPTCHA validation).
+    - [x] Create `POST /auth/verify-code` (validates 6-digit code).
+- [x] Task: Update Authentication Logic 560b299
+    - [x] Modify `login` endpoint to check `is_email_verified` and return a specific error/status if False.
+    - [x] Modify `register` endpoint to initialize verification state but not grant full access until verified.
+- [~] Task: Implement Human Verification (CAPTCHA) Backend
     - [ ] Add a service to validate CAPTCHA tokens (e.g., Google reCAPTCHA or simple image-based).
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Backend Logic & API Implementation' (Protocol in workflow.md)
 

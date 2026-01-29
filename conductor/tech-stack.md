@@ -14,6 +14,7 @@
 - **Migrations**: Alembic
 - **AI Integration**: OpenAI SDK
 - **Package Management**: UV
+- **Mail Service**: aiosmtplib (Asynchronous SMTP)
 
 # Infrastructure & Tools
 - **Deployment**: Monorepo-style structure

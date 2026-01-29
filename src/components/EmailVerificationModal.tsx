@@ -78,11 +78,42 @@ export function EmailVerificationModal({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden relative animate-in fade-in zoom-in duration-200">
+    <div style={{
+      position: 'fixed',
+      inset: 0,
+      zIndex: 10000,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: 'rgba(0, 0, 0, 0.65)',
+      backdropFilter: 'blur(4px)',
+      padding: '1rem'
+    }}>
+      <div style={{
+        backgroundColor: 'white',
+        width: '100%',
+        maxWidth: '460px',
+        borderRadius: '1.5rem',
+        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+        overflow: 'hidden',
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column'
+      }}>
         <button 
           onClick={onClose}
-          className="absolute right-4 top-4 p-1 rounded-full hover:bg-gray-100 transition-colors text-gray-400"
+          style={{
+            position: 'absolute',
+            right: '1rem',
+            top: '1rem',
+            padding: '0.25rem',
+            borderRadius: '9999px',
+            border: 'none',
+            background: 'none',
+            cursor: 'pointer',
+            color: '#9ca3af',
+            zIndex: 10
+          }}
         >
           <X className="h-5 w-5" />
         </button>
@@ -117,20 +148,32 @@ export function EmailVerificationModal({
               </div>
             )}
 
-            <div className={`transition-all duration-300 ${countdown > 0 || captchaToken ? 'opacity-100 transform scale-100' : 'opacity-20 transform scale-95 pointer-events-none'}`}>
+            <div 
+              style={{ width: '100%', display: 'flex', justifyContent: 'center' }}
+              className={`transition-all duration-300 ${countdown > 0 || captchaToken ? 'opacity-100 transform scale-100' : 'opacity-20 transform scale-95 pointer-events-none'}`}
+            >
               <InputOTP
                 maxLength={6}
                 value={code}
                 onChange={(value) => setCode(value)}
                 disabled={isVerifying}
               >
-                <InputOTPGroup className="gap-2">
-                  <InputOTPSlot index={0} className="w-12 h-14 text-xl border-gray-300 rounded-lg" />
-                  <InputOTPSlot index={1} className="w-12 h-14 text-xl border-gray-300 rounded-lg" />
-                  <InputOTPSlot index={2} className="w-12 h-14 text-xl border-gray-300 rounded-lg" />
-                  <InputOTPSlot index={3} className="w-12 h-14 text-xl border-gray-300 rounded-lg" />
-                  <InputOTPSlot index={4} className="w-12 h-14 text-xl border-gray-300 rounded-lg" />
-                  <InputOTPSlot index={5} className="w-12 h-14 text-xl border-gray-300 rounded-lg" />
+                <InputOTPGroup style={{ gap: '10px' }}>
+                  {[0, 1, 2, 3, 4, 5].map((index) => (
+                    <InputOTPSlot 
+                      key={index}
+                      index={index} 
+                      style={{ 
+                        width: '54px', 
+                        height: '64px', 
+                        fontSize: '24px', 
+                        fontWeight: '600',
+                        borderRadius: '12px',
+                        border: '2px solid #e5e7eb',
+                        backgroundColor: '#f9fafb'
+                      }} 
+                    />
+                  ))}
                 </InputOTPGroup>
               </InputOTP>
             </div>
@@ -141,14 +184,15 @@ export function EmailVerificationModal({
                   收不到验证码？可在 <span className="text-blue-600">{countdown}s</span> 后重发
                 </p>
               ) : (
-                              <button
-                                type="button"
-                                onClick={handleSendCode}
-                                disabled={isSending}
-                                className={`font-semibold inline-flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${
-                                  isSending ? 'text-gray-300 cursor-not-allowed' : 'text-blue-600 hover:bg-blue-50'
-                                }`}
-                              >                  {isSending ? (
+                <button
+                  type="button"
+                  onClick={handleSendCode}
+                  disabled={isSending}
+                  className={`font-semibold inline-flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${
+                    isSending ? 'text-gray-300 cursor-not-allowed' : 'text-blue-600 hover:bg-blue-50'
+                  }`}
+                >
+                  {isSending ? (
                     <RefreshCcw className="h-4 w-4 animate-spin" />
                   ) : (
                     <RefreshCcw className="h-4 w-4" />

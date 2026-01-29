@@ -269,7 +269,6 @@ function UserAppWithAuth({ onSwitchToLawyer }: { onSwitchToLawyer: () => void })
     try {
       setError('');
       await register(name, email, password, invitationCode);
-      // After registration, show verification modal
       setVerificationNeeded({ email, role: 'user' });
       toast.success("注册成功，请验证邮箱");
     } catch (err) {
@@ -306,7 +305,7 @@ function UserAppWithAuth({ onSwitchToLawyer }: { onSwitchToLawyer: () => void })
   return (
     <>
       {!user ? (
-        <div className="relative">
+        <div className="relative min-h-screen">
           <AuthPage onLogin={handleLogin} onRegister={handleRegister} />
           {error && (
             <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-[60]">
@@ -411,7 +410,7 @@ function LawyerAppWithAuth() {
   return (
     <>
       {!lawyer ? (
-        <div className="relative">
+        <div className="relative min-h-screen">
           <LawyerAuthPage
             onLogin={handleLogin}
             onRegister={handleRegister}

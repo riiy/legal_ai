@@ -19,6 +19,8 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string, invitationCode?: string) => Promise<void>;
   logout: () => void;
+  requestCode: (email: string, role: string, captchaToken: string) => Promise<void>;
+  verifyCode: (email: string, role: string, code: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -130,7 +132,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // After registration, the user is NOT verified yet.
     // They will be redirected to login and then prompted for verification.
-    // So we don't auto-login here anymore or handle it in the App level.
+  };
+
+  const requestCode = async (email: string, role: string, captchaToken: string) => {
+    const response = await fetch(`${API_BASE}/api/auth/request-verification`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, role, captchaToken }),
+    });
+
+    if (!response.ok) {
+      const data = await response.json();
+      throw new Error(data.detail || '请求验证码失败');
+    }
+  };
+
+  const verifyCode = async (email: string, role: string, code: string) => {
+    const response = await fetch(`${API_BASE}/api/auth/verify-code`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, role, code }),
+    });
+
+    if (!response.ok) {
+      const data = await response.json();
+      throw new Error(data.detail || '验证失败');
+    }
   };
 
   const logout = () => {
@@ -141,7 +172,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, isLoading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, session, isLoading, login, register, logout, requestCode, verifyCode }}>
       {children}
     </AuthContext.Provider>
   );
@@ -158,6 +189,8 @@ export function useAuth() {
       login: async () => { throw new Error('AuthProvider not available'); },
       register: async () => { throw new Error('AuthProvider not available'); },
       logout: () => { },
+      requestCode: async () => { throw new Error('AuthProvider not available'); },
+      verifyCode: async () => { throw new Error('AuthProvider not available'); },
     };
   }
   return context;

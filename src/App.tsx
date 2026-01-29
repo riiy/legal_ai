@@ -17,6 +17,7 @@ import { EmailVerificationModal } from './components/EmailVerificationModal';
 import { useCases } from './hooks/useCases';
 import { Scale, User, LogOut, History, Briefcase, Shield } from 'lucide-react';
 import { toast } from 'sonner';
+import { Toaster } from './components/ui/sonner';
 
 interface CaseData {
   id?: string;
@@ -246,10 +247,9 @@ function MainApp() {
   );
 }
 
-function AppWithAuth() {
+function UserAppWithAuth({ onSwitchToLawyer }: { onSwitchToLawyer: () => void }) {
   const { user, isLoading, login, register, requestCode, verifyCode } = useAuth();
   const [error, setError] = useState('');
-  const [isLawyerMode, setIsLawyerMode] = useState(false);
   const [verificationNeeded, setVerificationNeeded] = useState<{email: string, role: 'user' | 'lawyer'} | null>(null);
 
   const handleLogin = async (email: string, password: string) => {
@@ -279,18 +279,17 @@ function AppWithAuth() {
 
   const handleVerify = async (code: string) => {
     if (!verificationNeeded) return;
-    await verifyCode(verificationNeeded.email, verificationNeeded.role, code);
-    setVerificationNeeded(null);
-    // After verification, user needs to login
-    toast.info("验证成功，请登录");
+    try {
+      await verifyCode(verificationNeeded.email, verificationNeeded.role, code);
+      setVerificationNeeded(null);
+      toast.info("验证成功，请登录");
+    } catch (err: any) {
+      toast.error(err.message || "验证失败");
+    }
   };
 
   const handleRequestCode = async (email: string, role: string, captchaToken: string) => {
     await requestCode(email, role, captchaToken);
-  };
-
-  const handleSwitchToLawyer = () => {
-    setIsLawyerMode(true);
   };
 
   if (isLoading) {
@@ -304,38 +303,41 @@ function AppWithAuth() {
     );
   }
 
-  if (!user) {
-    return (
-      <>
-        <AuthPage onLogin={handleLogin} onRegister={handleRegister} />
-        {error && (
-          <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-50">
-            {error}
-          </div>
-        )}
-        {verificationNeeded && (
-          <EmailVerificationModal
-            isOpen={!!verificationNeeded}
-            onClose={() => setVerificationNeeded(null)}
-            email={verificationNeeded.email}
-            role={verificationNeeded.role}
-            onVerify={handleVerify}
-            onRequestCode={handleRequestCode}
-          />
-        )}
-        {/* Lawyer Entry Button */}
-        <button
-          onClick={handleSwitchToLawyer}
-          className="fixed bottom-8 right-8 bg-indigo-600 text-white px-6 py-3 rounded-full shadow-lg hover:bg-indigo-700 transition-all flex items-center gap-2 hover:scale-105"
-        >
-          <Briefcase className="w-5 h-5" />
-          我是律师
-        </button>
-      </>
-    );
-  }
+  return (
+    <>
+      {!user ? (
+        <div className="relative">
+          <AuthPage onLogin={handleLogin} onRegister={handleRegister} />
+          {error && (
+            <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-[60]">
+              {error}
+            </div>
+          )}
+          {/* Lawyer Entry Button */}
+          <button
+            onClick={onSwitchToLawyer}
+            className="fixed bottom-8 right-8 bg-indigo-600 text-white px-6 py-3 rounded-full shadow-lg hover:bg-indigo-700 transition-all flex items-center gap-2 hover:scale-105 z-40"
+          >
+            <Briefcase className="w-5 h-5" />
+            我是律师
+          </button>
+        </div>
+      ) : (
+        <MainApp />
+      )}
 
-  return <MainApp />;
+      {verificationNeeded && (
+        <EmailVerificationModal
+          isOpen={true}
+          onClose={() => setVerificationNeeded(null)}
+          email={verificationNeeded.email}
+          role={verificationNeeded.role}
+          onVerify={handleVerify}
+          onRequestCode={handleRequestCode}
+        />
+      )}
+    </>
+  );
 }
 
 function LawyerAppWithAuth() {
@@ -377,9 +379,13 @@ function LawyerAppWithAuth() {
 
   const handleVerify = async (code: string) => {
     if (!verificationNeeded) return;
-    await verifyCode(verificationNeeded.email, verificationNeeded.role, code);
-    setVerificationNeeded(null);
-    toast.info("验证成功，请登录");
+    try {
+      await verifyCode(verificationNeeded.email, verificationNeeded.role, code);
+      setVerificationNeeded(null);
+      toast.info("验证成功，请登录");
+    } catch (err: any) {
+      toast.error(err.message || "验证失败");
+    }
   };
 
   const handleRequestCode = async (email: string, role: string, captchaToken: string) => {
@@ -402,34 +408,37 @@ function LawyerAppWithAuth() {
     );
   }
 
-  if (!lawyer) {
-    return (
-      <>
-        <LawyerAuthPage
-          onLogin={handleLogin}
-          onRegister={handleRegister}
-          onBackToUser={handleBackToUser}
-        />
-        {error && (
-          <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-50">
-            {error}
-          </div>
-        )}
-        {verificationNeeded && (
-          <EmailVerificationModal
-            isOpen={!!verificationNeeded}
-            onClose={() => setVerificationNeeded(null)}
-            email={verificationNeeded.email}
-            role={verificationNeeded.role}
-            onVerify={handleVerify}
-            onRequestCode={handleRequestCode}
+  return (
+    <>
+      {!lawyer ? (
+        <div className="relative">
+          <LawyerAuthPage
+            onLogin={handleLogin}
+            onRegister={handleRegister}
+            onBackToUser={handleBackToUser}
           />
-        )}
-      </>
-    );
-  }
+          {error && (
+            <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-[60]">
+              {error}
+            </div>
+          )}
+        </div>
+      ) : (
+        <LawyerDashboard />
+      )}
 
-  return <LawyerDashboard />;
+      {verificationNeeded && (
+        <EmailVerificationModal
+          isOpen={true}
+          onClose={() => setVerificationNeeded(null)}
+          email={verificationNeeded.email}
+          role={verificationNeeded.role}
+          onVerify={handleVerify}
+          onRequestCode={handleRequestCode}
+        />
+      )}
+    </>
+  );
 }
 
 function AdminAppWithAuth() {
@@ -480,29 +489,32 @@ function AdminAppWithAuth() {
 export default function App() {
   const [mode, setMode] = useState<'user' | 'lawyer' | 'admin'>('user');
 
-  // Check URL hash to determine mode
   useEffect(() => {
-    if (window.location.hash === '#lawyer') {
-      setMode('lawyer');
-    } else if (window.location.hash === '#admin') {
-      setMode('admin');
-    }
+    const handleHashChange = () => {
+      if (window.location.hash === '#lawyer') {
+        setMode('lawyer');
+      } else if (window.location.hash === '#admin') {
+        setMode('admin');
+      } else {
+        setMode('user');
+      }
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    handleHashChange(); // Initial check
+
+    return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
   const handleSwitchToLawyer = () => {
-    setMode('lawyer');
     window.location.hash = '#lawyer';
-  };
-
-  const handleSwitchToUser = () => {
-    setMode('user');
-    window.location.hash = '';
   };
 
   if (mode === 'admin') {
     return (
       <AdminAuthProvider>
         <AdminAppWithAuth />
+        <Toaster />
       </AdminAuthProvider>
     );
   }
@@ -511,99 +523,15 @@ export default function App() {
     return (
       <LawyerAuthProvider>
         <LawyerAppWithAuth />
+        <Toaster />
       </LawyerAuthProvider>
     );
   }
 
   return (
     <AuthProvider>
-      <AppWrapper onSwitchToLawyer={handleSwitchToLawyer} />
+      <UserAppWithAuth onSwitchToLawyer={handleSwitchToLawyer} />
+      <Toaster />
     </AuthProvider>
   );
 }
-
-function AppWrapper({ onSwitchToLawyer }: { onSwitchToLawyer: () => void }) {
-  const { user, isLoading, login, register, requestCode, verifyCode } = useAuth();
-  const [error, setError] = useState('');
-  const [verificationNeeded, setVerificationNeeded] = useState<{email: string, role: 'user' | 'lawyer'} | null>(null);
-
-  const handleLogin = async (email: string, password: string) => {
-    try {
-      setError('');
-      await login(email, password);
-    } catch (err: any) {
-      if (err.message === '请先验证邮箱') {
-        setVerificationNeeded({ email, role: 'user' });
-      } else {
-        setError(err instanceof Error ? err.message : '登录失败');
-      }
-    }
-  };
-
-  const handleRegister = async (name: string, email: string, password: string, invitationCode?: string) => {
-    try {
-      setError('');
-      await register(name, email, password, invitationCode);
-      setVerificationNeeded({ email, role: 'user' });
-      toast.success("注册成功，请验证邮箱");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '注册失败');
-    }
-  };
-
-  const handleVerify = async (code: string) => {
-    if (!verificationNeeded) return;
-    await verifyCode(verificationNeeded.email, verificationNeeded.role, code);
-    setVerificationNeeded(null);
-    toast.info("验证成功，请登录");
-  };
-
-  const handleRequestCode = async (email: string, role: string, captchaToken: string) => {
-    await requestCode(email, role, captchaToken);
-  };
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <Scale className="w-12 h-12 text-blue-600 animate-pulse mx-auto mb-4" />
-          <p className="text-gray-600">加载中...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <>
-        <AuthPage onLogin={handleLogin} onRegister={handleRegister} />
-        {error && (
-          <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-50">
-            {error}
-          </div>
-        )}
-        {verificationNeeded && (
-          <EmailVerificationModal
-            isOpen={!!verificationNeeded}
-            onClose={() => setVerificationNeeded(null)}
-            email={verificationNeeded.email}
-            role={verificationNeeded.role}
-            onVerify={handleVerify}
-            onRequestCode={handleRequestCode}
-          />
-        )}
-        {/* Lawyer Entry Button */}
-        <button
-          onClick={onSwitchToLawyer}
-          className="fixed bottom-8 right-8 bg-indigo-600 text-white px-6 py-3 rounded-full shadow-lg hover:bg-indigo-700 transition-all flex items-center gap-2 hover:scale-105"
-        >
-          <Briefcase className="w-5 h-5" />
-          我是律师
-        </button>
-      </>
-    );
-  }
-
-  return <MainApp />;
-}
-

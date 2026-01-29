@@ -17,14 +17,14 @@ This phase focuses on setting up the layout and the primary navigation structure
 ## Phase 2: Hero & AI Preview
 This phase implements the high-impact visual sections that explain the core value proposition.
 
-- [ ] Task: Implement Hero Section
-    - [ ] Create a client-focused Hero section with a strong headline and subheadline.
-    - [ ] Implement primary ("Get Free AI Analysis") and secondary ("Learn More") CTA buttons.
-    - [ ] Apply "Balanced SaaS" styling with responsive padding and typography.
-- [ ] Task: Create AI Interactive Mockup
-    - [ ] Design a visually polished mockup of the AI interface using Shadcn/UI cards.
-    - [ ] Include placeholder data for "Success Probability", "Case Summary", and "Legal Category".
-    - [ ] Ensure the mockup is responsive and adds visual "tech-forward" flair.
+- [x] Task: Implement Hero Section (6149479)
+    - [x] Create a client-focused Hero section with a strong headline and subheadline.
+    - [x] Implement primary ("Get Free AI Analysis") and secondary ("Learn More") CTA buttons.
+    - [x] Apply "Balanced SaaS" styling with responsive padding and typography.
+- [x] Task: Create AI Interactive Mockup (3035b97)
+    - [x] Design a visually polished mockup of the AI interface using Shadcn/UI cards.
+    - [x] Include placeholder data for "Success Probability", "Case Summary", and "Legal Category".
+    - [x] Ensure the mockup is responsive and adds visual "tech-forward" flair.
 - [ ] Task: Conductor - User Manual Verification 'Hero & AI Preview' (Protocol in workflow.md)
 
 ## Phase 3: Features, How It Works & Stats

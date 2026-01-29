@@ -13,10 +13,10 @@
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Backend Data Model & Infrastructure' (Protocol in workflow.md)
 
 ## Phase 2: Backend Logic & API Implementation
-- [ ] Task: Write Tests for Verification Logic
-    - [ ] Create `backend/tests/test_email_verification.py`.
-    - [ ] Write failing tests for code generation, expiration (10 min), resend limit (60s), and IP rate limit (10/day).
-- [ ] Task: Implement Verification API Endpoints
+- [x] Task: Write Tests for Verification Logic 5d03f69
+    - [x] Create `backend/tests/test_email_verification.py`.
+    - [x] Write failing tests for code generation, expiration (10 min), resend limit (60s), and IP rate limit (10/day).
+- [~] Task: Implement Verification API Endpoints
     - [ ] Create `POST /auth/request-verification` (triggers email send, includes CAPTCHA validation).
     - [ ] Create `POST /auth/verify-code` (validates 6-digit code).
 - [ ] Task: Update Authentication Logic

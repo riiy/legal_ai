@@ -72,6 +72,9 @@ async def login_lawyer(credentials: LawyerLogin, db: AsyncSession = Depends(get_
     if not lawyer or not verify_password(credentials.password, lawyer.hashed_password):
         raise HTTPException(status_code=401, detail="邮箱或密码错误")
     
+    if not lawyer.is_email_verified:
+        raise HTTPException(status_code=403, detail="请先验证邮箱")
+    
     access_token = create_access_token(data={"sub": lawyer.email, "role": "lawyer"})
     
     return {

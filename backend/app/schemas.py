@@ -17,11 +17,23 @@ class UserLogin(UserBase):
 class UserResponse(UserBase):
     id: str
     name: str
+    is_email_verified: bool = Field(alias="isEmailVerified")
     created_at: datetime
 
     class Config:
         from_attributes = True
         populate_by_name = True
+
+# Verification Schemas
+class VerificationRequest(BaseModel):
+    email: EmailStr
+    role: str # "user" or "lawyer"
+    captcha_token: Optional[str] = Field(None, alias="captchaToken")
+
+class VerificationVerify(BaseModel):
+    email: EmailStr
+    role: str # "user" or "lawyer"
+    code: str
 
 # Lawyer Schemas
 class LawyerBase(BaseModel):
@@ -64,6 +76,7 @@ class LawyerUpdate(BaseModel):
 class LawyerResponse(LawyerBase):
     id: str
     verified: bool
+    is_email_verified: bool = Field(alias="isEmailVerified")
     rating: float
     review_count: int
     case_count: int

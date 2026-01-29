@@ -1,6 +1,7 @@
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
 
 @pytest.mark.asyncio
 async def test_register_user(client: AsyncClient):
@@ -29,13 +30,21 @@ async def test_register_duplicate_email(client: AsyncClient):
     assert response.json()["detail"] == "该邮箱已被注册"
 
 @pytest.mark.asyncio
-async def test_login_user(client: AsyncClient):
+async def test_login_user(client: AsyncClient, session: AsyncSession):
     # Register first
     await client.post(
         "/api/auth/register",
         json={"email": "login@example.com", "password": "password123", "name": "Login User"},
     )
     
+    # Manually verify email in DB
+    from app.models import User
+    from sqlalchemy import select
+    result = await session.execute(select(User).where(User.email == "login@example.com"))
+    user = result.scalar_one()
+    user.is_email_verified = True
+    await session.commit()
+
     # Login
     response = await client.post(
         "/api/auth/login",

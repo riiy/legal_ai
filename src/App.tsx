@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { LawyerAuthProvider, useLawyerAuth } from './contexts/LawyerAuthContext';
 import { AdminAuthProvider, useAdminAuth } from './contexts/AdminAuthContext';
+import { LandingPage } from './components/LandingPage';
 import { AuthPage } from './components/AuthPage';
 import { LawyerAuthPage } from './components/LawyerAuthPage';
 import { AdminAuthPage } from './components/AdminAuthPage';
@@ -251,6 +252,7 @@ function UserAppWithAuth({ onSwitchToLawyer }: { onSwitchToLawyer: () => void })
   const { user, isLoading, login, register, requestCode, verifyCode } = useAuth();
   const [error, setError] = useState('');
   const [verificationNeeded, setVerificationNeeded] = useState<{email: string, role: 'user' | 'lawyer'} | null>(null);
+  const [showAuth, setShowAuth] = useState(false);
 
   const handleLogin = async (email: string, password: string) => {
     try {
@@ -282,6 +284,7 @@ function UserAppWithAuth({ onSwitchToLawyer }: { onSwitchToLawyer: () => void })
       await verifyCode(verificationNeeded.email, verificationNeeded.role, code);
       setVerificationNeeded(null);
       toast.info("验证成功，请登录");
+      setShowAuth(true); // Switch to login after verification
     } catch (err: any) {
       toast.error(err.message || "验证失败");
     }
@@ -306,20 +309,26 @@ function UserAppWithAuth({ onSwitchToLawyer }: { onSwitchToLawyer: () => void })
     <>
       {!user ? (
         <div className="relative min-h-screen">
-          <AuthPage onLogin={handleLogin} onRegister={handleRegister} />
+          {showAuth ? (
+            <AuthPage onLogin={handleLogin} onRegister={handleRegister} />
+          ) : (
+            <LandingPage onGetStarted={() => setShowAuth(true)} />
+          )}
           {error && (
             <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-[60]">
               {error}
             </div>
           )}
           {/* Lawyer Entry Button */}
-          <button
-            onClick={onSwitchToLawyer}
-            className="fixed bottom-8 right-8 bg-indigo-600 text-white px-6 py-3 rounded-full shadow-lg hover:bg-indigo-700 transition-all flex items-center gap-2 hover:scale-105 z-40"
-          >
-            <Briefcase className="w-5 h-5" />
-            我是律师
-          </button>
+          {!showAuth && (
+            <button
+              onClick={onSwitchToLawyer}
+              className="fixed bottom-8 right-8 bg-indigo-600 text-white px-6 py-3 rounded-full shadow-lg hover:bg-indigo-700 transition-all flex items-center gap-2 hover:scale-105 z-40"
+            >
+              <Briefcase className="w-5 h-5" />
+              我是律师
+            </button>
+          )}
         </div>
       ) : (
         <MainApp />

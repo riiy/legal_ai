@@ -9,12 +9,12 @@ Implement an asynchronous SMTP mail service using `aiosmtplib` with retry logic 
 - [x] Task: Install `aiosmtplib` dependency using `uv add aiosmtplib` 5fa82c2
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Setup' (Protocol in workflow.md) 5fa82c2
 
-## Phase 2: Core Service and Persistence Logic
-- [ ] Task: Write unit tests for the new email service in `backend/tests/test_email_service_v2.py` (Mocking SMTP)
-- [ ] Task: Implement `EmailLog` creation and status update logic in `backend/app/services/email_service.py`
-- [ ] Task: Implement `send_email` helper with `aiosmtplib` and 3-attempt retry logic
-- [ ] Task: Update `send_verification_email` to use the new persistent service
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Implementation' (Protocol in workflow.md)
+## Phase 2: Core Service and Persistence Logic [checkpoint: f3f117c]
+- [x] Task: Write unit tests for the new email service in `backend/tests/test_email_service_v2.py` (Mocking SMTP) f3f117c
+- [x] Task: Implement `EmailLog` creation and status update logic in `backend/app/services/email_service.py` f3f117c
+- [x] Task: Implement `send_email` helper with `aiosmtplib` and 3-attempt retry logic f3f117c
+- [x] Task: Update `send_verification_email` to use the new persistent service f3f117c
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Implementation' (Protocol in workflow.md) f3f117c
 
 ## Phase 3: Final Integration and Cleanup
 - [ ] Task: Verify existing authentication flows (user/lawyer verification) with the new service

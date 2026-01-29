@@ -26,7 +26,7 @@
     - [x] Add a service to validate CAPTCHA tokens (e.g., Google reCAPTCHA or simple image-based).
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Backend Logic & API Implementation' (Protocol in workflow.md)
 
-## Phase 3: Frontend Implementation
+## Phase 3: Frontend Implementation [checkpoint: 9529dfc]
 - [x] Task: Create Verification Modal Component 766d012
     - [x] Build `src/components/EmailVerificationModal.tsx` using Shadcn/UI (Dialog, InputOTP).
     - [x] Add state management for code input, timer, and error messages.

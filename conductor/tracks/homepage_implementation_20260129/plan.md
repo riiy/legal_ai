@@ -14,7 +14,7 @@ This phase focuses on setting up the layout and the primary navigation structure
     - [x] Add "Login" and "Get Started" buttons linking to existing auth pages.
 - [x] Task: Conductor - User Manual Verification 'Foundation & Navigation' (Protocol in workflow.md) (f93b870)
 
-## Phase 2: Hero & AI Preview
+## Phase 2: Hero & AI Preview [checkpoint: 86b75a5]
 This phase implements the high-impact visual sections that explain the core value proposition.
 
 - [x] Task: Implement Hero Section (6149479)
@@ -25,7 +25,7 @@ This phase implements the high-impact visual sections that explain the core valu
     - [x] Design a visually polished mockup of the AI interface using Shadcn/UI cards.
     - [x] Include placeholder data for "Success Probability", "Case Summary", and "Legal Category".
     - [x] Ensure the mockup is responsive and adds visual "tech-forward" flair.
-- [ ] Task: Conductor - User Manual Verification 'Hero & AI Preview' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Hero & AI Preview' (Protocol in workflow.md) (86b75a5)
 
 ## Phase 3: Features, How It Works & Stats
 This phase adds the informational sections that build trust and explain the platform's mechanics.

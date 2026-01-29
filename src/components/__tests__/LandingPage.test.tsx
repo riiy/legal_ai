@@ -4,16 +4,16 @@ import { LandingPage } from '../LandingPage';
 
 describe('LandingPage', () => {
   it('renders the landing page with the main headline', () => {
-    render(<LandingPage />);
+    const onGetStarted = vi.fn();
+    render(<LandingPage onGetStarted={onGetStarted} />);
     expect(screen.getByTestId('landing-page')).toBeDefined();
-    expect(screen.getByText((content, element) => {
-      return element?.textContent === 'Smart Legal Help, Powered by AI';
-    })).toBeDefined();
+    expect(screen.getAllByText(/智能法律服务/i).length).toBeGreaterThan(0);
   });
 
   it('contains links to features and how it works', () => {
-    render(<LandingPage />);
-    expect(screen.getByText(/Features/i)).toBeDefined();
-    expect(screen.getByText(/How it Works/i)).toBeDefined();
+    const onGetStarted = vi.fn();
+    render(<LandingPage onGetStarted={onGetStarted} />);
+    expect(screen.getAllByText(/核心功能/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/如何运作/i).length).toBeGreaterThan(0);
   });
 });

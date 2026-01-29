@@ -95,12 +95,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center">
             <h1 className="text-4xl md:text-6xl font-extrabold text-gray-900 tracking-tight mb-6">
-              Smart Legal Help,{" "}
-              <span className="text-blue-600 bg-clip-text">Powered by AI</span>
+              智能法律服务，{" "}
+              <span className="text-blue-600 bg-clip-text">AI 深度赋能</span>
             </h1>
             <p className="text-lg md:text-xl text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed">
-              Get instant, professional legal analysis and connect with specialized lawyers. 
-              Our AI-driven platform simplifies your legal journey with precision and speed.
+              获取即时、专业的法律分析，精准匹配资深律师。
+              我们的 AI 驱动平台让您的法律维权之路更精准、更高效。
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <Button 
@@ -108,7 +108,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
                 onClick={onGetStarted}
                 className="text-lg px-8 py-6 rounded-xl shadow-lg shadow-blue-600/20 hover:scale-105 transition-all"
               >
-                Get Free AI Analysis
+                免费获取 AI 分析
               </Button>
               <Button 
                 variant="outline" 
@@ -116,7 +116,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
                 className="text-lg px-8 py-6 rounded-xl hover:bg-gray-50 transition-all"
                 onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
               >
-                Learn More
+                了解更多
               </Button>
             </div>
           </div>

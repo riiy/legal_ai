@@ -12,7 +12,7 @@
     - [x] Implement a `send_verification_email` function (use logging/mock for development if SMTP is not configured).
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Backend Data Model & Infrastructure' (Protocol in workflow.md)
 
-## Phase 2: Backend Logic & API Implementation
+## Phase 2: Backend Logic & API Implementation [checkpoint: d0fc227]
 - [x] Task: Write Tests for Verification Logic 5d03f69
     - [x] Create `backend/tests/test_email_verification.py`.
     - [x] Write failing tests for code generation, expiration (10 min), resend limit (60s), and IP rate limit (10/day).

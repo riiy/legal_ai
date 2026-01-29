@@ -69,7 +69,7 @@ async def request_verification(
     await db.commit()
 
     # Send Email
-    await send_verification_email(email, code)
+    await send_verification_email(email, code, db=db)
 
     return {"message": "验证码已发送"}
 

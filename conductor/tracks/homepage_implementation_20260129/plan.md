@@ -27,7 +27,7 @@ This phase implements the high-impact visual sections that explain the core valu
     - [x] Ensure the mockup is responsive and adds visual "tech-forward" flair.
 - [x] Task: Conductor - User Manual Verification 'Hero & AI Preview' (Protocol in workflow.md) (86b75a5)
 
-## Phase 3: Features, How It Works & Stats
+## Phase 3: Features, How It Works & Stats [checkpoint: 3f9a006]
 This phase adds the informational sections that build trust and explain the platform's mechanics.
 
 - [x] Task: Implement Features & Benefits Section (ef42ac1)
@@ -38,7 +38,7 @@ This phase adds the informational sections that build trust and explain the plat
     - [x] Add a section or toggle explaining the flow for lawyers.
 - [x] Task: Implement Stats & Trust Section (ef42ac1)
     - [x] Create a section to display platform impact statistics with clean typography and icons.
-- [ ] Task: Conductor - User Manual Verification 'Features, How It Works & Stats' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Features, How It Works & Stats' (Protocol in workflow.md) (3f9a006)
 
 ## Phase 4: Footer & Final Polish
 This phase completes the page and ensures cross-device responsiveness.

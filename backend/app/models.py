@@ -78,7 +78,7 @@ class Case(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 
-    user = relationship("User", back_populates="cases")
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 
 class Admin(Base):
     __tablename__ = "admins"
@@ -87,5 +87,18 @@ class Admin(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     name = Column(String, nullable=False)
     hashed_password = Column(String, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+class EmailLog(Base):
+    __tablename__ = "email_logs"
+
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    recipient = Column(String, nullable=False, index=True)
+    subject = Column(String, nullable=False)
+    body_type = Column(String, nullable=False)  # html or text
+    status = Column(String, nullable=False)  # SENT, FAILED, RETRYING
+    attempts = Column(Integer, default=0)
+    error_message = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())

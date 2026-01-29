@@ -128,8 +128,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error(registerData.detail || registerData.error || '注册失败');
     }
 
-    // Then automatically log them in
-    await login(email, password);
+    // After registration, the user is NOT verified yet.
+    // They will be redirected to login and then prompted for verification.
+    // So we don't auto-login here anymore or handle it in the App level.
   };
 
   const logout = () => {

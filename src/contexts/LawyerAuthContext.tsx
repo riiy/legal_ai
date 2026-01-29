@@ -38,6 +38,8 @@ interface LawyerAuthContextType {
   }, invitationCode?: string) => Promise<void>;
   updateProfile: (data: Partial<Lawyer>) => Promise<void>;
   logout: () => void;
+  requestCode: (email: string, role: string, captchaToken: string) => Promise<void>;
+  verifyCode: (email: string, role: string, code: string) => Promise<void>;
 }
 
 const LawyerAuthContext = createContext<LawyerAuthContextType | undefined>(undefined);
@@ -164,8 +166,38 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
       throw new Error(registerData.detail || registerData.error || '注册失败');
     }
 
-    // Then automatically log them in
-    await login(data.email, data.password);
+    // After registration, the lawyer is NOT verified yet.
+    // They will be redirected to login and then prompted for verification.
+  };
+
+  const requestCode = async (email: string, role: string, captchaToken: string) => {
+    const response = await fetch(`${API_BASE}/api/auth/request-verification`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, role, captchaToken }),
+    });
+
+    if (!response.ok) {
+      const data = await response.json();
+      throw new Error(data.detail || '请求验证码失败');
+    }
+  };
+
+  const verifyCode = async (email: string, role: string, code: string) => {
+    const response = await fetch(`${API_BASE}/api/auth/verify-code`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, role, code }),
+    });
+
+    if (!response.ok) {
+      const data = await response.json();
+      throw new Error(data.detail || '验证失败');
+    }
   };
 
   const updateProfile = async (data: Partial<Lawyer>) => {
@@ -211,7 +243,7 @@ export function LawyerAuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <LawyerAuthContext.Provider value={{ lawyer, session, isLoading, login, register, updateProfile, logout }}>
+    <LawyerAuthContext.Provider value={{ lawyer, session, isLoading, login, register, updateProfile, logout, requestCode, verifyCode }}>
       {children}
     </LawyerAuthContext.Provider>
   );
@@ -229,6 +261,8 @@ export function useLawyerAuth() {
       register: async () => { throw new Error('LawyerAuthProvider not available'); },
       updateProfile: async () => { throw new Error('LawyerAuthProvider not available'); },
       logout: () => { },
+      requestCode: async () => { throw new Error('LawyerAuthProvider not available'); },
+      verifyCode: async () => { throw new Error('LawyerAuthProvider not available'); },
     };
   }
   return context;

@@ -13,8 +13,10 @@ import { EvidenceSubmission } from './components/EvidenceSubmission';
 import { CaseAnalysis } from './components/CaseAnalysis';
 import { LawyerRecommendation } from './components/LawyerRecommendation';
 import { UserProfile } from './components/UserProfile';
+import { EmailVerificationModal } from './components/EmailVerificationModal';
 import { useCases } from './hooks/useCases';
 import { Scale, User, LogOut, History, Briefcase, Shield } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface CaseData {
   id?: string;
@@ -245,26 +247,46 @@ function MainApp() {
 }
 
 function AppWithAuth() {
-  const { user, isLoading, login, register } = useAuth();
+  const { user, isLoading, login, register, requestCode, verifyCode } = useAuth();
   const [error, setError] = useState('');
   const [isLawyerMode, setIsLawyerMode] = useState(false);
+  const [verificationNeeded, setVerificationNeeded] = useState<{email: string, role: 'user' | 'lawyer'} | null>(null);
 
   const handleLogin = async (email: string, password: string) => {
     try {
       setError('');
       await login(email, password);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '登录失败');
+    } catch (err: any) {
+      if (err.message === '请先验证邮箱') {
+        setVerificationNeeded({ email, role: 'user' });
+      } else {
+        setError(err instanceof Error ? err.message : '登录失败');
+      }
     }
   };
 
-  const handleRegister = async (name: string, email: string, password: string) => {
+  const handleRegister = async (name: string, email: string, password: string, invitationCode?: string) => {
     try {
       setError('');
-      await register(name, email, password);
+      await register(name, email, password, invitationCode);
+      // After registration, show verification modal
+      setVerificationNeeded({ email, role: 'user' });
+      toast.success("注册成功，请验证邮箱");
     } catch (err) {
       setError(err instanceof Error ? err.message : '注册失败');
     }
+  };
+
+  const handleVerify = async (code: string) => {
+    if (!verificationNeeded) return;
+    await verifyCode(verificationNeeded.email, verificationNeeded.role, code);
+    setVerificationNeeded(null);
+    // After verification, user needs to login
+    toast.info("验证成功，请登录");
+  };
+
+  const handleRequestCode = async (email: string, role: string, captchaToken: string) => {
+    await requestCode(email, role, captchaToken);
   };
 
   const handleSwitchToLawyer = () => {
@@ -291,6 +313,16 @@ function AppWithAuth() {
             {error}
           </div>
         )}
+        {verificationNeeded && (
+          <EmailVerificationModal
+            isOpen={!!verificationNeeded}
+            onClose={() => setVerificationNeeded(null)}
+            email={verificationNeeded.email}
+            role={verificationNeeded.role}
+            onVerify={handleVerify}
+            onRequestCode={handleRequestCode}
+          />
+        )}
         {/* Lawyer Entry Button */}
         <button
           onClick={handleSwitchToLawyer}
@@ -307,15 +339,20 @@ function AppWithAuth() {
 }
 
 function LawyerAppWithAuth() {
-  const { lawyer, isLoading, login, register } = useLawyerAuth();
+  const { lawyer, isLoading, login, register, requestCode, verifyCode } = useLawyerAuth();
   const [error, setError] = useState('');
+  const [verificationNeeded, setVerificationNeeded] = useState<{email: string, role: 'user' | 'lawyer'} | null>(null);
 
   const handleLogin = async (email: string, password: string) => {
     try {
       setError('');
       await login(email, password);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '登录失败');
+    } catch (err: any) {
+      if (err.message === '请先验证邮箱') {
+        setVerificationNeeded({ email, role: 'lawyer' });
+      } else {
+        setError(err instanceof Error ? err.message : '登录失败');
+      }
     }
   };
 
@@ -331,9 +368,22 @@ function LawyerAppWithAuth() {
     try {
       setError('');
       await register(data, invitationCode);
+      setVerificationNeeded({ email: data.email, role: 'lawyer' });
+      toast.success("注册成功，请验证邮箱");
     } catch (err) {
       setError(err instanceof Error ? err.message : '注册失败');
     }
+  };
+
+  const handleVerify = async (code: string) => {
+    if (!verificationNeeded) return;
+    await verifyCode(verificationNeeded.email, verificationNeeded.role, code);
+    setVerificationNeeded(null);
+    toast.info("验证成功，请登录");
+  };
+
+  const handleRequestCode = async (email: string, role: string, captchaToken: string) => {
+    await requestCode(email, role, captchaToken);
   };
 
   const handleBackToUser = () => {
@@ -364,6 +414,16 @@ function LawyerAppWithAuth() {
           <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-50">
             {error}
           </div>
+        )}
+        {verificationNeeded && (
+          <EmailVerificationModal
+            isOpen={!!verificationNeeded}
+            onClose={() => setVerificationNeeded(null)}
+            email={verificationNeeded.email}
+            role={verificationNeeded.role}
+            onVerify={handleVerify}
+            onRequestCode={handleRequestCode}
+          />
         )}
       </>
     );
@@ -463,15 +523,20 @@ export default function App() {
 }
 
 function AppWrapper({ onSwitchToLawyer }: { onSwitchToLawyer: () => void }) {
-  const { user, isLoading, login, register } = useAuth();
+  const { user, isLoading, login, register, requestCode, verifyCode } = useAuth();
   const [error, setError] = useState('');
+  const [verificationNeeded, setVerificationNeeded] = useState<{email: string, role: 'user' | 'lawyer'} | null>(null);
 
   const handleLogin = async (email: string, password: string) => {
     try {
       setError('');
       await login(email, password);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '登录失败');
+    } catch (err: any) {
+      if (err.message === '请先验证邮箱') {
+        setVerificationNeeded({ email, role: 'user' });
+      } else {
+        setError(err instanceof Error ? err.message : '登录失败');
+      }
     }
   };
 
@@ -479,9 +544,22 @@ function AppWrapper({ onSwitchToLawyer }: { onSwitchToLawyer: () => void }) {
     try {
       setError('');
       await register(name, email, password, invitationCode);
+      setVerificationNeeded({ email, role: 'user' });
+      toast.success("注册成功，请验证邮箱");
     } catch (err) {
       setError(err instanceof Error ? err.message : '注册失败');
     }
+  };
+
+  const handleVerify = async (code: string) => {
+    if (!verificationNeeded) return;
+    await verifyCode(verificationNeeded.email, verificationNeeded.role, code);
+    setVerificationNeeded(null);
+    toast.info("验证成功，请登录");
+  };
+
+  const handleRequestCode = async (email: string, role: string, captchaToken: string) => {
+    await requestCode(email, role, captchaToken);
   };
 
   if (isLoading) {
@@ -504,6 +582,16 @@ function AppWrapper({ onSwitchToLawyer }: { onSwitchToLawyer: () => void }) {
             {error}
           </div>
         )}
+        {verificationNeeded && (
+          <EmailVerificationModal
+            isOpen={!!verificationNeeded}
+            onClose={() => setVerificationNeeded(null)}
+            email={verificationNeeded.email}
+            role={verificationNeeded.role}
+            onVerify={handleVerify}
+            onRequestCode={handleRequestCode}
+          />
+        )}
         {/* Lawyer Entry Button */}
         <button
           onClick={onSwitchToLawyer}
@@ -518,3 +606,4 @@ function AppWrapper({ onSwitchToLawyer }: { onSwitchToLawyer: () => void }) {
 
   return <MainApp />;
 }
+

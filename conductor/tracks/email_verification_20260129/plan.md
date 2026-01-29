@@ -32,9 +32,9 @@
     - [x] Add state management for code input, timer, and error messages.
 - [x] Task: Integrate CAPTCHA on Frontend 03c7d49
     - [x] Add CAPTCHA component to the verification modal.
-- [ ] Task: Update Auth Flow in UI
-    - [ ] Update `AuthPage.tsx` and `LawyerAuthPage.tsx` to handle the "verification required" response from the backend and trigger the modal.
-    - [ ] Ensure existing users see the modal upon their next login if not verified.
+- [x] Task: Update Auth Flow in UI 02c2102
+    - [x] Update `AuthPage.tsx` and `LawyerAuthPage.tsx` to handle the "verification required" response from the backend and trigger the modal.
+    - [x] Ensure existing users see the modal upon their next login if not verified.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Frontend Implementation' (Protocol in workflow.md)
 
 ## Phase 4: Final Integration & Cleanup

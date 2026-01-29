@@ -13,7 +13,7 @@ import {
   InputOTPSlot,
 } from "./ui/input-otp";
 import { Button } from "./ui/button";
-import { Mail, RefreshCcw, ShieldCheck } from "lucide-react";
+import { Mail, RefreshCcw, ShieldCheck, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 
 interface EmailVerificationModalProps {
@@ -37,6 +37,7 @@ export function EmailVerificationModal({
   const [isVerifying, setIsVerifying] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [countdown, setCountdown] = useState(0);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -48,11 +49,17 @@ export function EmailVerificationModal({
 
   const handleSendCode = async () => {
     if (countdown > 0 || isSending) return;
+    
+    // In a real implementation, the user would click a CAPTCHA widget here.
+    // For this prototype, we simulate a CAPTCHA challenge.
+    if (!captchaToken) {
+      toast.info("请先完成人机验证");
+      return;
+    }
 
     setIsSending(true);
     try {
-      // TODO: Integrate real CAPTCHA here. For now using placeholder.
-      await onRequestCode(email, role, "test-token");
+      await onRequestCode(email, role, captchaToken);
       setCountdown(60);
       toast.success("验证码已发送至您的邮箱");
     } catch (error: any) {
@@ -91,21 +98,42 @@ export function EmailVerificationModal({
         </DialogHeader>
 
         <div className="flex flex-col items-center justify-center space-y-6 py-4">
-          <InputOTP
-            maxLength={6}
-            value={code}
-            onChange={(value) => setCode(value)}
-            disabled={isVerifying}
-          >
-            <InputOTPGroup>
-              <InputOTPSlot index={0} />
-              <InputOTPSlot index={1} />
-              <InputOTPSlot index={2} />
-              <InputOTPSlot index={3} />
-              <InputOTPSlot index={4} />
-              <InputOTPSlot index={5} />
-            </InputOTPGroup>
-          </InputOTP>
+          {/* Simulated CAPTCHA Widget */}
+          {!captchaToken && countdown === 0 && (
+            <div 
+              onClick={() => setCaptchaToken("test-token")}
+              className="w-full max-w-[300px] p-4 border rounded-lg bg-gray-50 hover:bg-gray-100 cursor-pointer flex items-center gap-3 transition-colors border-dashed border-blue-300"
+            >
+              <div className="h-6 w-6 rounded border-2 border-blue-400 flex-shrink-0" />
+              <span className="text-sm text-gray-600 flex-grow">点击进行人机验证</span>
+              <ShieldAlert className="h-5 w-5 text-blue-400" />
+            </div>
+          )}
+
+          {captchaToken && countdown === 0 && (
+            <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 px-4 py-2 rounded-full border border-green-100">
+              <ShieldCheck className="h-4 w-4" />
+              <span>人机验证已通过</span>
+            </div>
+          )}
+
+          <div className={`transition-opacity duration-300 ${countdown > 0 || captchaToken ? 'opacity-100' : 'opacity-30 pointer-events-none'}`}>
+            <InputOTP
+              maxLength={6}
+              value={code}
+              onChange={(value) => setCode(value)}
+              disabled={isVerifying}
+            >
+              <InputOTPGroup>
+                <InputOTPSlot index={0} />
+                <InputOTPSlot index={1} />
+                <InputOTPSlot index={2} />
+                <InputOTPSlot index={3} />
+                <InputOTPSlot index={4} />
+                <InputOTPSlot index={5} />
+              </InputOTPGroup>
+            </InputOTP>
+          </div>
 
           <div className="text-sm text-center">
             {countdown > 0 ? (
@@ -116,15 +144,17 @@ export function EmailVerificationModal({
               <button
                 type="button"
                 onClick={handleSendCode}
-                disabled={isSending}
-                className="text-blue-600 hover:text-blue-700 font-medium inline-flex items-center gap-1"
+                disabled={isSending || !captchaToken}
+                className={`font-medium inline-flex items-center gap-1 ${
+                  isSending || !captchaToken ? 'text-gray-400 cursor-not-allowed' : 'text-blue-600 hover:text-blue-700'
+                }`}
               >
                 {isSending ? (
                   <RefreshCcw className="h-3 w-3 animate-spin" />
                 ) : (
                   <RefreshCcw className="h-3 w-3" />
                 )}
-                重新发送验证码
+                发送/重新发送验证码
               </button>
             )}
           </div>

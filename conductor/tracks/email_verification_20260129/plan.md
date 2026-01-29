@@ -30,8 +30,8 @@
 - [x] Task: Create Verification Modal Component 766d012
     - [x] Build `src/components/EmailVerificationModal.tsx` using Shadcn/UI (Dialog, InputOTP).
     - [x] Add state management for code input, timer, and error messages.
-- [ ] Task: Integrate CAPTCHA on Frontend
-    - [ ] Add CAPTCHA component to the verification modal.
+- [x] Task: Integrate CAPTCHA on Frontend 03c7d49
+    - [x] Add CAPTCHA component to the verification modal.
 - [ ] Task: Update Auth Flow in UI
     - [ ] Update `AuthPage.tsx` and `LawyerAuthPage.tsx` to handle the "verification required" response from the backend and trigger the modal.
     - [ ] Ensure existing users see the modal upon their next login if not verified.

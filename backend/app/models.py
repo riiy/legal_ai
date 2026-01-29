@@ -18,6 +18,12 @@ class User(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 
+    # Email Verification Fields
+    is_email_verified = Column(Boolean, default=False)
+    email_verification_code = Column(String, nullable=True)
+    email_verification_expires_at = Column(DateTime(timezone=True), nullable=True)
+    last_verification_sent_at = Column(DateTime(timezone=True), nullable=True)
+
     cases = relationship("Case", back_populates="user")
 
 class Lawyer(Base):
@@ -42,6 +48,12 @@ class Lawyer(Base):
     tags = Column(JSON, default=list)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+    # Email Verification Fields
+    is_email_verified = Column(Boolean, default=False)
+    email_verification_code = Column(String, nullable=True)
+    email_verification_expires_at = Column(DateTime(timezone=True), nullable=True)
+    last_verification_sent_at = Column(DateTime(timezone=True), nullable=True)
 
 class Case(Base):
     __tablename__ = "cases"

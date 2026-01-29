@@ -8,10 +8,10 @@ This phase focuses on setting up the layout and the primary navigation structure
 - [x] Task: Create Landing Page Component & Route (84b5aa9)
     - [x] Create `src/components/LandingPage.tsx` with a basic structure.
     - [x] Update `src/App.tsx` to handle conditional routing: show `LandingPage` for unauthenticated users at the root path `/`.
-- [ ] Task: Implement Navigation Bar
-    - [ ] Create a responsive `Navbar` component using Shadcn/UI components.
-    - [ ] Add Logo, "How it Works", "Features" links, and "Lawyer Portal" secondary link.
-    - [ ] Add "Login" and "Get Started" buttons linking to existing auth pages.
+- [x] Task: Implement Navigation Bar (030cd13)
+    - [x] Create a responsive `Navbar` component using Shadcn/UI components.
+    - [x] Add Logo, "How it Works", "Features" links, and "Lawyer Portal" secondary link.
+    - [x] Add "Login" and "Get Started" buttons linking to existing auth pages.
 - [ ] Task: Conductor - User Manual Verification 'Foundation & Navigation' (Protocol in workflow.md)
 
 ## Phase 2: Hero & AI Preview

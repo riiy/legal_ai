@@ -7,9 +7,9 @@
 - [x] Task: Rate Limiting Infrastructure 04c006a
     - [x] Create a new model/table `IPRateLimit` to track daily requests (IP, request_count, last_request_date).
     - [x] Implement a utility/service to check and increment IP-based request counts.
-- [~] Task: Email Service Integration
-    - [ ] Create a skeleton `email_service.py` in `backend/app/services/`.
-    - [ ] Implement a `send_verification_email` function (use logging/mock for development if SMTP is not configured).
+- [x] Task: Email Service Integration bb82bd3
+    - [x] Create a skeleton `email_service.py` in `backend/app/services/`.
+    - [x] Implement a `send_verification_email` function (use logging/mock for development if SMTP is not configured).
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Backend Data Model & Infrastructure' (Protocol in workflow.md)
 
 ## Phase 2: Backend Logic & API Implementation

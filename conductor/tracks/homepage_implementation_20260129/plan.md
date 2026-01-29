@@ -1,0 +1,51 @@
+# Implementation Plan: Modern Homepage
+
+This plan outlines the steps to create a modern, responsive landing page for the AI Legal Assistant, introducing its core features and driving user engagement before authentication.
+
+## Phase 1: Foundation & Navigation
+This phase focuses on setting up the layout and the primary navigation structure.
+
+- [x] Task: Create Landing Page Component & Route (84b5aa9)
+    - [x] Create `src/components/LandingPage.tsx` with a basic structure.
+    - [x] Update `src/App.tsx` to handle conditional routing: show `LandingPage` for unauthenticated users at the root path `/`.
+- [ ] Task: Implement Navigation Bar
+    - [ ] Create a responsive `Navbar` component using Shadcn/UI components.
+    - [ ] Add Logo, "How it Works", "Features" links, and "Lawyer Portal" secondary link.
+    - [ ] Add "Login" and "Get Started" buttons linking to existing auth pages.
+- [ ] Task: Conductor - User Manual Verification 'Foundation & Navigation' (Protocol in workflow.md)
+
+## Phase 2: Hero & AI Preview
+This phase implements the high-impact visual sections that explain the core value proposition.
+
+- [ ] Task: Implement Hero Section
+    - [ ] Create a client-focused Hero section with a strong headline and subheadline.
+    - [ ] Implement primary ("Get Free AI Analysis") and secondary ("Learn More") CTA buttons.
+    - [ ] Apply "Balanced SaaS" styling with responsive padding and typography.
+- [ ] Task: Create AI Interactive Mockup
+    - [ ] Design a visually polished mockup of the AI interface using Shadcn/UI cards.
+    - [ ] Include placeholder data for "Success Probability", "Case Summary", and "Legal Category".
+    - [ ] Ensure the mockup is responsive and adds visual "tech-forward" flair.
+- [ ] Task: Conductor - User Manual Verification 'Hero & AI Preview' (Protocol in workflow.md)
+
+## Phase 3: Features, How It Works & Stats
+This phase adds the informational sections that build trust and explain the platform's mechanics.
+
+- [ ] Task: Implement Features & Benefits Section
+    - [ ] Create a grid layout highlighting AI Analysis, Expert Matching, and the Points Economy.
+    - [ ] Use Lucide React icons for visual representation.
+- [ ] Task: Implement How It Works Section
+    - [ ] Create a step-by-step visual guide for the user flow.
+    - [ ] Add a section or toggle explaining the flow for lawyers.
+- [ ] Task: Implement Stats & Trust Section
+    - [ ] Create a section to display platform impact statistics with clean typography and icons.
+- [ ] Task: Conductor - User Manual Verification 'Features, How It Works & Stats' (Protocol in workflow.md)
+
+## Phase 4: Footer & Final Polish
+This phase completes the page and ensures cross-device responsiveness.
+
+- [ ] Task: Implement Footer
+    - [ ] Create a comprehensive footer with links, social icons, and copyright information.
+- [ ] Task: Responsive Audit & Refinement
+    - [ ] Review the entire page on mobile and tablet breakpoints.
+    - [ ] Fine-tune spacing, font sizes, and image/mockup scaling.
+- [ ] Task: Conductor - User Manual Verification 'Footer & Final Polish' (Protocol in workflow.md)

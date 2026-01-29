@@ -15,3 +15,4 @@ An AI-powered legal consultation platform that simplifies access to legal advice
 - **AI Case Analysis**: Sophisticated AI engine that automatically identifies legal fields, generates success rate predictions with detailed justifications, provides case summaries, and offers actionable legal advice based on user-provided descriptions and evidence.
 - **Lawyer Recommendation & Matching**: Intelligent system that identifies and recommends specialized lawyers based on the specific nuances of a user's analyzed case.
 - **Points/Incentive System**: A comprehensive economy where users earn points through registration and engagement (like daily check-ins), and lawyers use points to access high-quality case leads and contact information.
+- **Security & Verification**: Robust email verification system for both users and lawyers, including CAPTCHA protection and IP-based rate limiting to ensure platform integrity and user safety.

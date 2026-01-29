@@ -1,0 +1,8 @@
+{
+  "track_id": "email_verification_20260129",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-01-29T10:00:00Z",
+  "updated_at": "2026-01-29T10:00:00Z",
+  "description": "users and lawyers can only log in after verifying their registered email address with a verification code."
+}

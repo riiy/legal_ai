@@ -1,8 +1,0 @@
-{
-  "track_id": "homepage_implementation_20260129",
-  "type": "feature",
-  "status": "new",
-  "created_at": "2026-01-29T10:00:00Z",
-  "updated_at": "2026-01-29T10:00:00Z",
-  "description": "实现一个Homepage,在用户和律师登录之前介绍这个网站，风格要现代化"
-}

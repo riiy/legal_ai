@@ -4,10 +4,10 @@
 - [x] Task: Database Migration - Add verification fields to User and Lawyer models 5f78bcd
     - [x] Add `is_email_verified`, `email_verification_code`, `email_verification_expires_at`, `last_verification_sent_at` to `User` and `Lawyer` models in `backend/app/models.py`.
     - [x] Create and run Alembic migration: `alembic revision --autogenerate -m "add_email_verification_fields"`.
-- [ ] Task: Rate Limiting Infrastructure
-    - [ ] Create a new model/table `IPRateLimit` to track daily requests (IP, request_count, last_request_date).
-    - [ ] Implement a utility/service to check and increment IP-based request counts.
-- [ ] Task: Email Service Integration
+- [x] Task: Rate Limiting Infrastructure 04c006a
+    - [x] Create a new model/table `IPRateLimit` to track daily requests (IP, request_count, last_request_date).
+    - [x] Implement a utility/service to check and increment IP-based request counts.
+- [~] Task: Email Service Integration
     - [ ] Create a skeleton `email_service.py` in `backend/app/services/`.
     - [ ] Implement a `send_verification_email` function (use logging/mock for development if SMTP is not configured).
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Backend Data Model & Infrastructure' (Protocol in workflow.md)

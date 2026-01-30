@@ -20,10 +20,10 @@ This plan outlines the steps to create an automated deployment system using Ansi
 - [x] Task: Implement `uv_setup` role (3551434)
     - [x] Download and install `uv` on the target server
     - [x] Verify `uv` installation and path configuration
-- [ ] Task: Implement `nginx` role
-    - [ ] Install Nginx
-    - [ ] Create Nginx configuration template for the reverse proxy
-    - [ ] Enable the site and restart Nginx
+- [x] Task: Implement `nginx` role (79530c4)
+    - [x] Install Nginx
+    - [x] Create Nginx configuration template for the reverse proxy
+    - [x] Enable the site and restart Nginx
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Server Provisioning' (Protocol in workflow.md)
 
 ## Phase 3: Backend Deployment (Role: backend)

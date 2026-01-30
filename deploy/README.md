@@ -1,0 +1,107 @@
+# AI Legal Assistant Deployment Guide
+
+This directory contains the Ansible playbooks and roles required to deploy the AI Legal Assistant (Frontend + Backend) to a remote Ubuntu server.
+
+## Prerequisites
+
+### Local Machine (Controller)
+- **Ansible**: You need Ansible installed on your machine.
+  ```bash
+  pip install ansible
+  ```
+- **SSH Access**: You must have SSH access to the target server(s) using an SSH key.
+
+### Target Server
+- **OS**: Ubuntu 22.04 LTS or 24.04 LTS (recommended).
+- **Access**: Root or sudo user access.
+- **Clean State**: Preferably a fresh server install to avoid conflicts.
+
+## Configuration
+
+### 1. Inventory
+Edit `deploy/inventory.ini` to add your server's IP address.
+
+```ini
+[web]
+203.0.113.10 ansible_user=root
+```
+*Note: If you are connecting as root initially, the playbook will create a dedicated `deploy_user` (default: `ubuntu`) for subsequent tasks.*
+
+### 2. General Settings
+Review `deploy/group_vars/all.yml` to configure general deployment settings:
+- `domain_name`: Your domain (e.g., `legal-ai.example.com`) or `_` for IP-only access.
+- `deploy_user`: The user that will own the application files (default: `ubuntu`).
+
+### 3. Secrets & Environment Variables
+**CRITICAL:** You must provide sensitive environment variables for the backend. Do **NOT** commit actual secrets to version control.
+
+You can provide these in a few ways:
+
+**Option A: Create a `deploy/group_vars/secrets.yml` (Recommended for simple setups)**
+1. Create the file: `touch deploy/group_vars/secrets.yml`
+2. Add the following variables (add this file to `.gitignore`):
+
+```yaml
+backend_database_url: "postgresql+asyncpg://user:pass@db-host:5432/dbname"
+backend_secret_key: "your-super-secret-key"
+backend_openai_api_key: "sk-..."
+backend_openai_base_url: "https://api.openai.com/v1" # Optional
+backend_openai_model: "gpt-4" # Optional
+
+# SMTP Settings
+smtp_host: "smtp.gmail.com"
+smtp_port: 587
+smtp_user: "your-email@gmail.com"
+smtp_password: "your-app-password"
+smtp_from_email: "your-email@gmail.com"
+smtp_tls: true
+```
+
+**Option B: Ansible Vault (Production Secure)**
+Encrypt your secrets file:
+```bash
+ansible-vault create deploy/group_vars/secrets.enc.yml
+# (Add the same variables as above)
+```
+
+## Deployment
+
+To deploy the application, run the `site.yml` playbook.
+
+**If using a plain `secrets.yml`:**
+```bash
+ansible-playbook -i deploy/inventory.ini deploy/site.yml
+```
+
+**If using Ansible Vault:**
+```bash
+ansible-playbook -i deploy/inventory.ini deploy/site.yml --ask-vault-pass
+```
+
+## What This Playbook Does
+
+1.  **Common Setup**: Updates `apt`, installs essential tools (git, curl), and configures UFW firewall (allows SSH, HTTP).
+2.  **UV Setup**: Installs `uv` (Python package manager) for the deployment user.
+3.  **Nginx**: Installs Nginx and configures it as a reverse proxy:
+    - Serves Frontend static files from `/home/ubuntu/ai_legal_assistant/frontend/dist`
+    - Proxies `/api` requests to the Backend (port 8000).
+4.  **Backend**:
+    - Syncs source code to the server.
+    - Generates `.env` from your provided secrets.
+    - Installs dependencies using `uv sync`.
+    - Sets up a Systemd service (`backend.service`) to keep the API running.
+5.  **Frontend**:
+    - Installs Node.js and npm.
+    - Syncs source code.
+    - Builds the React application on the server (`npm run build`).
+
+## Maintenance
+
+**Redeploying Code Changes:**
+You can re-run the playbook at any time. It handles updates idempotently.
+```bash
+ansible-playbook -i deploy/inventory.ini deploy/site.yml
+```
+
+**Restarting Services:**
+Services (Nginx, Backend) are automatically restarted if their configuration or code changes.

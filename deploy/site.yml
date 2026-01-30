@@ -3,8 +3,13 @@
   hosts: all
   become: yes
   roles:
-    - common
-    - uv_setup
-    - nginx
-    - backend
-    - frontend
+    - role: common
+      tags: common
+    - role: uv_setup
+      tags: uv_setup
+    - role: nginx
+      tags: nginx
+    - role: backend
+      tags: backend
+    - role: frontend
+      tags: frontend

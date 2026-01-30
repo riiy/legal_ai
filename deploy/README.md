@@ -97,6 +97,29 @@ ansible-playbook -i deploy/inventory.ini deploy/site.yml --ask-vault-pass
 
 ## Maintenance
 
+**Selective Deployment (Tags):**
+You can deploy specific parts of the application using Ansible tags.
+
+*   **Deploy everything (Default):**
+    ```bash
+    ansible-playbook -i deploy/inventory.ini deploy/site.yml
+    ```
+
+*   **Deploy ONLY Backend and Frontend (Code updates):**
+    ```bash
+    ansible-playbook -i deploy/inventory.ini deploy/site.yml --tags "backend,frontend"
+    ```
+
+*   **Deploy ONLY Backend:**
+    ```bash
+    ansible-playbook -i deploy/inventory.ini deploy/site.yml --tags "backend"
+    ```
+
+*   **Deploy ONLY Frontend:**
+    ```bash
+    ansible-playbook -i deploy/inventory.ini deploy/site.yml --tags "frontend"
+    ```
+
 **Redeploying Code Changes:**
 You can re-run the playbook at any time. It handles updates idempotently.
 ```bash

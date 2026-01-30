@@ -7,9 +7,9 @@ This plan outlines the steps to create an automated deployment system using Ansi
     - [x] Create `deploy/` root directory
     - [x] Create subdirectories: `deploy/roles`, `deploy/group_vars`, `deploy/templates`
     - [x] Create placeholder `deploy/inventory.ini` and `deploy/site.yml`
-- [ ] Task: Define common variables and inventory
-    - [ ] Define server IP, deployment user, and paths in `deploy/group_vars/all.yml`
-    - [ ] Configure `deploy/inventory.ini` with target host details
+- [x] Task: Define common variables and inventory (35fdac8)
+    - [x] Define server IP, deployment user, and paths in `deploy/group_vars/all.yml`
+    - [x] Configure `deploy/inventory.ini` with target host details
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Foundation and Directory Structure' (Protocol in workflow.md)
 
 ## Phase 2: Server Provisioning (Role: common & nginx)

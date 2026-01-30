@@ -1,13 +1,23 @@
 ---
-- name: Install Node.js and npm
-  apt:
-    name:
-      - nodejs
-      - npm
+- name: Install frontend dependencies locally
+  delegate_to: localhost
+  become: no
+  npm:
+    path: "{{ playbook_dir }}/.."
     state: present
-  become: yes
+  run_once: true
 
-- name: Ensure frontend directory exists
+- name: Build frontend locally
+  delegate_to: localhost
+  become: no
+  command: npm run build
+  args:
+    chdir: "{{ playbook_dir }}/.."
+  environment:
+    VITE_API_URL: "/api"
+  run_once: true
+
+- name: Ensure frontend directory exists on remote
   file:
     path: "{{ frontend_path }}"
     state: directory
@@ -15,29 +25,10 @@
     group: "{{ deploy_user }}"
     mode: '0755'
 
-- name: Sync frontend source code
+- name: Sync build artifacts to remote
   synchronize:
-    src: "../"
-    dest: "{{ frontend_path }}"
+    src: "{{ playbook_dir }}/../build/"
+    dest: "{{ frontend_path }}/dist"
     recursive: yes
     delete: yes
-    rsync_opts:
-      - "--exclude=node_modules"
-      - "--exclude=dist"
-      - "--exclude=backend"
-      - "--exclude=.git"
-      - "--exclude=.venv"
-
-- name: Install frontend dependencies
-  npm:
-    path: "{{ frontend_path }}"
-    state: present
-  become_user: "{{ deploy_user }}"
-
-- name: Build frontend
-  command: npm run build
-  args:
-    chdir: "{{ frontend_path }}"
-  become_user: "{{ deploy_user }}"
-  environment:
-    VITE_API_URL: "/api"
+  # Note: synchronize uses rsync, ensure it's installed locally and remotely.

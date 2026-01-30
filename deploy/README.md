@@ -9,6 +9,8 @@ This directory contains the Ansible playbooks and roles required to deploy the A
   ```bash
   pip install ansible
   ```
+- **Node.js & npm**: Required to build the frontend locally before syncing.
+- **rsync**: Required by Ansible's `synchronize` module.
 - **SSH Access**: You must have SSH access to the target server(s) using an SSH key.
 
 ### Target Server

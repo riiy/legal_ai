@@ -45,8 +45,8 @@ This plan outlines the steps to create an automated deployment system using Ansi
 - [x] Task: Conductor - User Manual Verification 'Phase 4: Frontend Deployment' (Protocol in workflow.md)
 
 ## Phase 5: Orchestration and Final Verification
-- [ ] Task: Create main playbook `site.yml`
-    - [ ] Assemble roles in order: common, uv_setup, nginx, backend, frontend
+- [x] Task: Create main playbook `site.yml` (b30b196)
+    - [x] Assemble roles in order: common, uv_setup, nginx, backend, frontend
 - [ ] Task: Perform end-to-end deployment test
     - [ ] Run the full playbook against a test Ubuntu server
     - [ ] Verify frontend access via port 80

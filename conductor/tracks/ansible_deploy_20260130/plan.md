@@ -1,0 +1,54 @@
+# Implementation Plan: Ansible Deployment Playbook
+
+This plan outlines the steps to create an automated deployment system using Ansible for the AI Legal Assistant.
+
+## Phase 1: Foundation and Directory Structure
+- [x] Task: Initialize `deploy/` directory structure (de83e96)
+    - [x] Create `deploy/` root directory
+    - [x] Create subdirectories: `deploy/roles`, `deploy/group_vars`, `deploy/templates`
+    - [x] Create placeholder `deploy/inventory.ini` and `deploy/site.yml`
+- [ ] Task: Define common variables and inventory
+    - [ ] Define server IP, deployment user, and paths in `deploy/group_vars/all.yml`
+    - [ ] Configure `deploy/inventory.ini` with target host details
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Foundation and Directory Structure' (Protocol in workflow.md)
+
+## Phase 2: Server Provisioning (Role: common & nginx)
+- [ ] Task: Implement `common` role
+    - [ ] Update apt cache and install basic dependencies (git, curl, build-essential)
+    - [ ] Configure UFW to allow SSH and HTTP
+    - [ ] Create a dedicated deployment user with sudo privileges
+- [ ] Task: Implement `uv_setup` role
+    - [ ] Download and install `uv` on the target server
+    - [ ] Verify `uv` installation and path configuration
+- [ ] Task: Implement `nginx` role
+    - [ ] Install Nginx
+    - [ ] Create Nginx configuration template for the reverse proxy
+    - [ ] Enable the site and restart Nginx
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Server Provisioning' (Protocol in workflow.md)
+
+## Phase 3: Backend Deployment (Role: backend)
+- [ ] Task: Implement `backend` role
+    - [ ] Clone/Sync backend source code to the server
+    - [ ] Generate `.env` from template using Ansible `template` module
+    - [ ] Use `uv sync` to create the virtual environment and install dependencies
+- [ ] Task: Configure Systemd service for Backend
+    - [ ] Create a Systemd unit file template for the FastAPI service
+    - [ ] Deploy the unit file and enable/start the service
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Backend Deployment' (Protocol in workflow.md)
+
+## Phase 4: Frontend Deployment (Role: frontend)
+- [ ] Task: Implement `frontend` role
+    - [ ] Sync frontend source code to the server
+    - [ ] Install Node.js and npm (if building on server) or sync pre-built assets
+    - [ ] Run `npm install` and `npm run build` (if building on server)
+    - [ ] Ensure build artifacts are in the correct directory for Nginx
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Frontend Deployment' (Protocol in workflow.md)
+
+## Phase 5: Orchestration and Final Verification
+- [ ] Task: Create main playbook `site.yml`
+    - [ ] Assemble roles in order: common, uv_setup, nginx, backend, frontend
+- [ ] Task: Perform end-to-end deployment test
+    - [ ] Run the full playbook against a test Ubuntu server
+    - [ ] Verify frontend access via port 80
+    - [ ] Verify backend API connectivity
+- [ ] Task: Conductor - User Manual Verification 'Phase 5: Orchestration and Final Verification' (Protocol in workflow.md)

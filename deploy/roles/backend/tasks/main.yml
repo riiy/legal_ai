@@ -26,7 +26,7 @@
   # Always generate .env to ensure it's up to date with secrets
 
 - name: Install dependencies with uv sync
-  shell: "{{ ansible_env.HOME }}/.cargo/bin/uv sync"
+  shell: "/home/lighthouse/.local/bin/uv sync"
   args:
     chdir: "{{ backend_path }}"
   become_user: "{{ deploy_user }}"

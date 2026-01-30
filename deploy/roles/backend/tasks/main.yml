@@ -1,0 +1,36 @@
+---
+- name: Ensure backend directory exists
+  file:
+    path: "{{ backend_path }}"
+    state: directory
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: '0755'
+
+- name: Sync backend source code
+  synchronize:
+    src: "../backend/"
+    dest: "{{ backend_path }}"
+    recursive: yes
+    delete: yes
+    rsync_opts:
+      - "--exclude=__pycache__"
+      - "--exclude=.venv"
+      - "--exclude=.pytest_cache"
+      - "--exclude=.env"
+
+- name: Generate .env from template
+  template:
+    src: env.j2
+    dest: "{{ backend_path }}/.env"
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: '0600'
+
+- name: Install dependencies with uv sync
+  shell: "{{ ansible_env.HOME }}/.cargo/bin/uv sync"
+  args:
+    chdir: "{{ backend_path }}"
+  become_user: "{{ deploy_user }}"
+  environment:
+    PATH: "{{ ansible_env.HOME }}/.cargo/bin:{{ ansible_env.PATH }}"

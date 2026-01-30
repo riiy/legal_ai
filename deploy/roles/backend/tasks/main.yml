@@ -19,21 +19,19 @@
       - "--exclude=.pytest_cache"
       - "--exclude=.env"
 
-- name: Generate .env from template
-  template:
-    src: env.j2
-    dest: "{{ backend_path }}/.env"
-    owner: "{{ deploy_user }}"
-    group: "{{ deploy_user }}"
-    mode: '0600'
+# - name: Generate .env from template
+#   template:
+#     src: env.j2
+#     dest: "{{ backend_path }}/.env"
+#     owner: "{{ deploy_user }}"
+#     group: "{{ deploy_user }}"
+#     mode: '0600'
 
 - name: Install dependencies with uv sync
-  shell: "{{ ansible_env.HOME }}/.cargo/bin/uv sync"
+  shell: "/home/{{ deploy_user }}/.local/bin/uv sync"
   args:
     chdir: "{{ backend_path }}"
   become_user: "{{ deploy_user }}"
-  environment:
-    PATH: "{{ ansible_env.HOME }}/.cargo/bin:{{ ansible_env.PATH }}"
 
 - name: Create Systemd unit file
   template:

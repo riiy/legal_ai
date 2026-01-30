@@ -7,7 +7,7 @@ User={{ deploy_user }}
 Group={{ deploy_user }}
 WorkingDirectory={{ backend_path }}
 EnvironmentFile={{ backend_path }}/.env
-ExecStart={{ ansible_env.HOME }}/.cargo/bin/uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+ExecStart=/home/lighthouse/.local/bin/uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
 Restart=always
 
 [Install]

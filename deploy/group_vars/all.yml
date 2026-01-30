@@ -1,7 +1,7 @@
 ---
 app_name: ai_legal_assistant
-deploy_user: ubuntu
-deploy_path: "/home/{{ deploy_user }}/{{ app_name }}"
+deploy_user: lighthouse
+deploy_path: "/data/Ai"
 backend_path: "{{ deploy_path }}/backend"
 frontend_path: "{{ deploy_path }}/frontend"
 

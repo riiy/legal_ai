@@ -1,0 +1,28 @@
+---
+- name: Install Nginx
+  apt:
+    name: nginx
+    state: present
+  become: yes
+
+- name: Create Nginx configuration
+  template:
+    src: app.conf.j2
+    dest: /etc/nginx/sites-available/{{ app_name }}
+  become: yes
+  notify: Restart Nginx
+
+- name: Enable site
+  file:
+    src: /etc/nginx/sites-available/{{ app_name }}
+    dest: /etc/nginx/sites-enabled/{{ app_name }}
+    state: link
+  become: yes
+  notify: Restart Nginx
+
+- name: Remove default Nginx config
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  become: yes
+  notify: Restart Nginx

@@ -7,6 +7,18 @@
     group: "{{ deploy_user }}"
     mode: '0755'
 
+- name: Check if git repo already exists
+  stat:
+    path: "{{ deploy_path }}/.git"
+  register: git_repo_stat
+
+- name: Force update git remote URL
+  shell: "git remote set-url origin {{ repo_url }}"
+  args:
+    chdir: "{{ deploy_path }}"
+  become_user: "{{ deploy_user }}"
+  when: git_repo_stat.stat.exists
+
 - name: Pull source code from Git
   git:
     repo: "{{ repo_url }}"

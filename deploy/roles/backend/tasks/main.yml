@@ -27,6 +27,7 @@
     dest: "{{ deploy_path }}"
     version: "{{ repo_branch }}"
     accept_hostkey: yes
+    force: yes
   become_user: "{{ deploy_user }}"
   register: git_pull
 

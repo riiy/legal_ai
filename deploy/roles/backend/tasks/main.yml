@@ -1,11 +1,13 @@
 ---
-- name: Ensure deployment directory exists
+- name: Ensure deployment directory exists and is owned by deploy_user
   file:
     path: "{{ deploy_path }}"
     state: directory
     owner: "{{ deploy_user }}"
     group: "{{ deploy_user }}"
     mode: '0755'
+    recurse: yes
+  become: yes
 
 - name: Check if git repo already exists
   stat:

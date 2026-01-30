@@ -36,13 +36,13 @@ This plan outlines the steps to create an automated deployment system using Ansi
     - [x] Deploy the unit file and enable/start the service
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Backend Deployment' (Protocol in workflow.md)
 
-## Phase 4: Frontend Deployment (Role: frontend)
+## Phase 4: Frontend Deployment (Role: frontend) [checkpoint: 9077a28]
 - [x] Task: Implement `frontend` role (ed57cb5)
     - [x] Sync frontend source code to the server
     - [x] Install Node.js and npm (if building on server) or sync pre-built assets
     - [x] Run `npm install` and `npm run build` (if building on server)
     - [x] Ensure build artifacts are in the correct directory for Nginx
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Frontend Deployment' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Frontend Deployment' (Protocol in workflow.md)
 
 ## Phase 5: Orchestration and Final Verification
 - [ ] Task: Create main playbook `site.yml`

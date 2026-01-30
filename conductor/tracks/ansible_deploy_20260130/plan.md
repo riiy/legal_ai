@@ -17,9 +17,9 @@ This plan outlines the steps to create an automated deployment system using Ansi
     - [x] Update apt cache and install basic dependencies (git, curl, build-essential)
     - [x] Configure UFW to allow SSH and HTTP
     - [x] Create a dedicated deployment user with sudo privileges
-- [ ] Task: Implement `uv_setup` role
-    - [ ] Download and install `uv` on the target server
-    - [ ] Verify `uv` installation and path configuration
+- [x] Task: Implement `uv_setup` role (3551434)
+    - [x] Download and install `uv` on the target server
+    - [x] Verify `uv` installation and path configuration
 - [ ] Task: Implement `nginx` role
     - [ ] Install Nginx
     - [ ] Create Nginx configuration template for the reverse proxy

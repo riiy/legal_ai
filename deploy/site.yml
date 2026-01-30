@@ -1,0 +1,6 @@
+---
+- name: Deploy AI Legal Assistant
+  hosts: web
+  become: yes
+  roles:
+    # Roles will be added here

@@ -1,22 +1,38 @@
-# Frontend Stack
+# Tech Stack
+
+## Frontend Stack
 - **Framework**: React 18 (Vite)
 - **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **UI Components**: Radix UI + Shadcn/UI
+- **Styling**: 
+  - Tailwind CSS
+  - `tailwindcss-animate` (for Radix/Shadcn animations)
+- **UI Components**: 
+  - Radix UI
+  - Shadcn/UI (Button, Card, Sheet, Tabs, etc.)
 - **Data Visualization**: Recharts
 - **Icons**: Lucide React
+- **Notifications**: Sonner
 - **Testing**: Vitest + React Testing Library + JSDom
 
-# Backend Stack
+## Backend Stack
 - **Framework**: Python FastAPI
 - **Language**: Python 3.13+
-- **Database**: PostgreSQL (SQLAlchemy + Asyncpg)
+- **Database**: 
+  - PostgreSQL
+  - SQLAlchemy (Async ORM)
+  - Asyncpg (Driver)
 - **Migrations**: Alembic
-- **AI Integration**: OpenAI SDK
+- **AI Integration**: OpenAI SDK (compatible with GPT-4 and other models)
+- **Authentication**: 
+  - Python-jose (JWT)
+  - Passlib with Argon2 (Password hashing)
+- **Validation**: Pydantic v2
 - **Package Management**: UV
 - **Mail Service**: aiosmtplib (Asynchronous SMTP)
 
-# Infrastructure & Tools
-- **Deployment**: Monorepo-style structure
+## Infrastructure & Tools
 - **Environment Management**: Python-dotenv / Pydantic-settings
-- **Authentication**: Python-jose / Argon2-cffi
+- **Security**: 
+  - IP-based rate limiting
+  - CAPTCHA validation
+  - Email verification codes

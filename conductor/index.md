@@ -4,6 +4,7 @@
 - [Product Definition](./product.md)
 - [Product Guidelines](./product-guidelines.md)
 - [Tech Stack](./tech-stack.md)
+- [Data Models](./data-models.md)
 
 ## Workflow
 - [Workflow](./workflow.md)

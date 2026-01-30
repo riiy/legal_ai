@@ -1,18 +1,51 @@
-# Initial Concept
+# Product Definition: AI Legal Assistant (AI Legal APP)
+
+## Project Overview
 An AI-powered legal consultation platform that simplifies access to legal advice. It leverages AI to provide preliminary case analysis and matches users with appropriate legal professionals, all powered by an integrated points-based incentive system.
 
-# Target Users
+## Target Users
 - **General Users**: Individuals or small businesses seeking accessible and affordable preliminary legal analysis and guidance.
 - **Lawyers**: Legal professionals looking to discover new cases, connect with potential clients, and utilize platform tools for preliminary case assessment.
 - **Administrators**: Platform managers responsible for overseeing user/lawyer accounts, managing content, and ensuring the smooth operation of the marketplace and points economy.
 
-# Goals
-- **Accessibility**: Provide affordable, high-quality preliminary legal analysis to those who might otherwise find it inaccessible.
-- **Efficiency**: Streamline the process of connecting users with relevant legal professionals based on AI-driven assessments.
-- **Incentivization**: Drive platform engagement and fairness through a robust points-based economic model for both users and lawyers.
+## Core Goals
+- **Accessibility**: Provide affordable, high-quality preliminary legal analysis.
+- **Efficiency**: Streamline the process of connecting users with relevant legal professionals.
+- **Incentivization**: Drive platform engagement through a robust points-based economy.
 
-# Key Features
-- **AI Case Analysis**: Sophisticated AI engine that automatically identifies legal fields, generates success rate predictions with detailed justifications, provides case summaries, and offers actionable legal advice based on user-provided descriptions and evidence.
-- **Lawyer Recommendation & Matching**: Intelligent system that identifies and recommends specialized lawyers based on the specific nuances of a user's analyzed case.
-- **Points/Incentive System**: A comprehensive economy where users earn points through registration and engagement (like daily check-ins), and lawyers use points to access high-quality case leads and contact information.
-- **Security & Verification**: Robust email verification system for both users and lawyers, including CAPTCHA protection and IP-based rate limiting to ensure platform integrity and user safety.
+## Key Features
+
+### User Experience (The 4-Step Process)
+1.  **Problem Description**: A guided AI chat interface that helps users articulate their legal issues. Users can also use voice input.
+2.  **Evidence Submission**: Intelligent suggestions for required evidence and an easy upload interface.
+3.  **AI Case Analysis**: Deep analysis generating a report with:
+    - Case summary
+    - Legal field identification
+    - Win rate prediction with justifications
+    - Simulated verdict prediction
+    - Actionable next steps
+4.  **Lawyer Recommendation**: Matching with specialized lawyers based on case analysis.
+
+### Lawyer Portal
+- **Case Marketplace**: Access to a "public pool" of analyzed cases.
+- **Case Unlocking**: Lawyers use points to unlock detailed case analysis and user contact information.
+- **Professional Verification**: License and identity verification system via email.
+- **Point Management**: Daily check-ins to earn points and a recharge system.
+
+### Admin Dashboard
+- **Platform Analytics**: Dashboard for monitoring user/lawyer growth and point economy health.
+- **Management**: User and lawyer management tools.
+
+### Points Economy
+- **Earning**:
+    - Registration bonus (Users: 50 points, Lawyers: 100 points).
+    - Daily check-ins (10 points).
+    - Referral system (Invite friends to earn points).
+- **Spending**:
+    - Users: Case chat (based on token usage, 1 point ≈ 1000 tokens).
+    - Lawyers: Unlocking case details (e.g., 20 points) and contact info (e.g., 50 points).
+
+### Security & Integrity
+- **Email Verification**: Mandatory for all accounts.
+- **Captcha Integration**: Protecting registration and verification requests.
+- **IP Rate Limiting**: Preventing abuse of the verification system.

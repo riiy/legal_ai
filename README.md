@@ -1,51 +1,53 @@
 # AI 法律咨询助手 (AI Legal Assistant)
 
-这是一个基于 AI 的法律咨询平台，旨在连接普通用户与专业律师，并提供智能化的法律案件分析服务。系统包含用户端、律师端和管理端，并集成了完善的积分激励机制。
+这是一个基于 AI 的专业法律咨询平台，旨在通过人工智能技术简化法律咨询流程，连接普通用户与专业律师。系统采用积分激励机制，通过 AI 深度分析案情，降低法律服务门槛。
 
 ## ✨ 主要功能
 
-### 👤 用户端 (User)
-*   **案件创建流程**：分步引导用户描述问题、上传证据、获取 AI 案情分析。
-*   **AI 智能分析**：利用 AI 模型分析案情，提供胜诉率预测、案件摘要和法律建议。
-*   **律师推荐**：根据案情推荐合适的专业律师。
-*   **积分系统**：通过注册、邀请、每日打卡获取积分，用于支付 AI 分析服务。
-*   **个人中心**：管理历史案件、查看积分记录。
+### 👤 用户端 (User Experience)
+*   **智能导诊 (4步流程)**：
+    1.  **描述问题**：支持文字及 **语音输入**，AI 通过对话引导用户清晰描述案情。
+    2.  **提交证据**：AI 根据案情智能推荐所需证据清单，并提供便捷的上传界面。
+    3.  **获取分析**：AI 深度分析并生成报告，包含：
+        *   **胜诉率预测**：基于事实的概率评估。
+        *   **核心理由**：多条核心判决依据及理由。
+        *   **案情摘要**：自动提炼案件核心事实。
+        *   **模拟判决**：预测可能的法律结果。
+        *   **后续建议**：可操作的法律行动指南。
+    4.  **推荐律师**：基于分析结果，精准匹配擅长该领域的执业律师。
+*   **积分体系**：注册即赠 50 积分，支持每日签到与邀请好友赚取积分。
 
-### ⚖️ 律师端 (Lawyer)
-*   **案源广场**：查看平台上的法律咨询案件。
-*   **案件接单**：使用积分查看案件详情和获取当事人联系方式。
-*   **积分充值**：支持积分充值功能。
-*   **专业认证**：律师注册需填写执业律所、执业证号等信息。
+### ⚖️ 律师端 (Lawyer Portal)
+*   **案源公海池**：浏览所有经过 AI 预分析的高质量案源摘要。
+*   **精准获客**：消耗积分“解锁”详细分析报告或当事人联系方式。
+*   **专业展示**：支持律所信息、执业证号、擅长领域、历史评价等展示。
+*   **积分管理**：注册即赠 100 积分，支持每日签到及手动充值。
 
-### 🛡️ 管理端 (Admin)
-*   **数据看板**：查看平台整体数据。
-*   **用户/律师管理**：管理平台用户和律师账户。
+### 🛡️ 管理端 (Admin Dashboard)
+*   **全站概览**：监控用户/律师增长、案件量及积分流通情况。
+*   **内容管理**：管理用户、律师账户及案件状态。
 
-### 💎 积分系统
-系统内置一套完整的积分经济模型：
-*   **获取**：注册奖励、邀请奖励、每日打卡、充值（仅律师）。
-*   **消耗**：
-    *   用户：使用 AI 分析消耗积分（按 Token 计费）。
-    *   律师：查看案件详情（消耗 50% 案件积分）、获取联系方式（消耗 50% 案件积分）。
+### 🛡️ 系统安全与合规
+*   **多重身份校验**：强制性邮箱 6 位验证码校验。
+*   **安全防护**：集成 Google CAPTCHA 人机验证及 IP 级别的访问频率限制。
+*   **邮件日志**：完善的邮件发送日志记录与重试机制。
 
 ## 🛠 技术栈
 
 ### 前端 (Frontend)
-*   **框架**: React 18 + Vite
-*   **语言**: TypeScript
-*   **UI 组件库**: Radix UI + Shadcn/UI
-*   **样式**: Tailwind CSS
-*   **图标**: Lucide React
-*   **图表**: Recharts
-*   **状态管理**: React Context API
+*   **框架**: React 18 + Vite + TypeScript
+*   **样式**: Tailwind CSS + `tailwindcss-animate`
+*   **UI 组件**: Radix UI + Shadcn/UI (响应式、无障碍友好)
+*   **交互**: Lucide React (图标) + Sonner (通知)
+*   **数据可视化**: Recharts
 
 ### 后端 (Backend)
-*   **框架**: Python FastAPI
-*   **数据库**: PostgreSQL (使用 Asyncpg 驱动)
-*   **ORM**: SQLAlchemy (异步)
-*   **迁移工具**: Alembic
-*   **包管理**: UV / Pip
-*   **AI 集成**: OpenAI API
+*   **框架**: Python 3.13 + FastAPI
+*   **数据库**: PostgreSQL
+*   **ORM**: SQLAlchemy (Async) + Alembic (Migrations)
+*   **AI 集成**: OpenAI SDK (兼容 GPT-4o 等模型)
+*   **认证**: Python-jose (JWT) + Passlib (Argon2 散列)
+*   **邮件**: aiosmtplib (异步 SMTP 发送)
 
 ## 🚀 快速开始
 
@@ -57,79 +59,49 @@
 
 ### 1. 后端设置 (Backend Setup)
 
-进入 `backend` 目录：
 ```bash
 cd backend
-```
-
-**环境配置**:
-复制 `.env.example` 为 `.env` 并填入配置：
-```bash
 cp .env.example .env
-# 编辑 .env 文件，配置 DATABASE_URL, SECRET_KEY, OPENAI_API_KEY 等
-```
+# 配置 DATABASE_URL, SECRET_KEY, OPENAI_API_KEY, SMTP 等
 
-**安装依赖**:
-如果使用 `uv` (推荐):
-```bash
+# 安装依赖并同步环境
 uv sync
-```
-或者使用 `pip`:
-```bash
-pip install -r requirements.txt  # 如果没有 requirements.txt，参考 pyproject.toml 安装
-```
 
-**数据库迁移**:
-```bash
-# 确保数据库已启动且 DATABASE_URL 配置正确
+# 执行数据库迁移
 alembic upgrade head
-```
 
-**启动服务**:
-```bash
-# 使用 uvicorn 启动
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+# 启动服务
+uvicorn app.main:app --reload
 ```
 
 ### 2. 前端设置 (Frontend Setup)
 
-回到项目根目录：
 ```bash
 cd ..
-```
-
-**安装依赖**:
-```bash
 npm install
-```
-
-**启动开发服务器**:
-```bash
 npm run dev
 ```
 
-访问浏览器 `http://localhost:3000` 即可看到应用。
+访问浏览器 `http://localhost:3000` 即可。
 
 ## 📂 项目结构
 
 ```
-├── backend/                # 后端代码
+├── backend/                # Python FastAPI 后端
 │   ├── app/
-│   │   ├── api/            # API 路由 (auth, cases, lawyers, etc.)
-│   │   ├── services/       # 业务逻辑服务
-│   │   ├── models.py       # 数据库模型
-│   │   ├── schemas.py      # Pydantic 数据验证模型
-│   │   └── main.py         # FastAPI 入口
-│   ├── alembic/            # 数据库迁移脚本
-│   └── pyproject.toml      # Python 项目配置
-├── src/                    # 前端代码
-│   ├── components/         # React 组件
-│   ├── contexts/           # Context 上下文 (Auth 等)
-│   ├── hooks/              # 自定义 Hooks
-│   ├── App.tsx             # 主应用组件
-│   └── main.tsx            # 入口文件
-├── package.json            # 前端依赖配置
-└── README.md               # 项目文档
+│   │   ├── api/            # 路由定义 (auth, cases, points, admin, etc.)
+│   │   ├── services/       # 业务逻辑 (AI分析, 积分计算, 邮件发送, 验证码)
+│   │   ├── models.py       # 核心数据库模型 (User, Case, Admin)
+│   │   ├── point_models.py # 积分系统专用模型
+│   │   └── database.py     # 数据库连接配置
+│   ├── alembic/            # 数据库迁移文件
+│   └── scripts/            # 工具脚本 (测试、初始化数据)
+├── src/                    # React 前端
+│   ├── components/         # 业务组件 & UI 组件
+│   ├── hooks/              # 业务逻辑 Hooks (usePoints, useCases)
+│   ├── contexts/           # 状态管理上下文 (AuthContext)
+│   └── App.tsx             # 路由与应用入口
+└── conductor/              # 项目产品及技术文档
 ```
 
 ## 📝 许可证

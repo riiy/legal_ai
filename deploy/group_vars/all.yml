@@ -6,7 +6,7 @@ backend_path: "{{ deploy_path }}/backend"
 frontend_path: "{{ deploy_path }}"
 
 # Git settings
-repo_url: "ssh://git@10.241.9.42:10022/home/git/Ai.git"
+repo_url: "git@10.241.9.42:/home/git/Ai.git"
 repo_branch: "dev"
 
 # Python settings

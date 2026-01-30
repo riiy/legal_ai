@@ -1,0 +1,14 @@
+---
+app_name: ai_legal_assistant
+deploy_user: ubuntu
+deploy_path: "/home/{{ deploy_user }}/{{ app_name }}"
+backend_path: "{{ deploy_path }}/backend"
+frontend_path: "{{ deploy_path }}/frontend"
+
+# Python settings
+python_version: "3.13"
+venv_path: "{{ backend_path }}/.venv"
+
+# Web settings
+domain_name: "_" # Change to actual domain if available
+nginx_user: www-data

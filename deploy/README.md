@@ -19,11 +19,15 @@ This directory contains the Ansible playbooks and roles required to deploy the A
 ## Configuration
 
 ### 1. Inventory
-Edit `deploy/inventory.ini` to add your server's IP address.
+Edit `deploy/inventory.ini` to add your server's details. You can specify a custom SSH port and the path to your local private key here:
 
 ```ini
 [web]
-203.0.113.10 ansible_user=root
+# Basic example
+203.0.113.10 ansible_user=ubuntu
+
+# Example with custom SSH port and specific private key path
+203.0.113.10 ansible_user=ubuntu ansible_port=2222 ansible_ssh_private_key_file=~/.ssh/my_deploy_key
 ```
 *Note: If you are connecting as root initially, the playbook will create a dedicated `deploy_user` (default: `ubuntu`) for subsequent tasks.*
 
@@ -67,6 +71,14 @@ ansible-vault create deploy/group_vars/secrets.enc.yml
 ## Deployment
 
 To deploy the application, run the `site.yml` playbook.
+
+**Using Command Line Arguments for SSH:**
+Instead of editing `inventory.ini`, you can also specify the SSH key and port directly in the command:
+```bash
+ansible-playbook -i deploy/inventory.ini deploy/site.yml \
+  --private-key=~/.ssh/id_rsa \
+  -e "ansible_port=2222"
+```
 
 **If using a plain `secrets.yml`:**
 ```bash

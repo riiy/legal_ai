@@ -34,3 +34,18 @@
   become_user: "{{ deploy_user }}"
   environment:
     PATH: "{{ ansible_env.HOME }}/.cargo/bin:{{ ansible_env.PATH }}"
+
+- name: Create Systemd unit file
+  template:
+    src: backend.service.j2
+    dest: /etc/systemd/system/backend.service
+  become: yes
+  notify: Restart Backend
+
+- name: Enable and start backend service
+  systemd:
+    name: backend
+    enabled: yes
+    state: started
+    daemon_reload: yes
+  become: yes

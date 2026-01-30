@@ -44,11 +44,11 @@ This plan outlines the steps to create an automated deployment system using Ansi
     - [x] Ensure build artifacts are in the correct directory for Nginx
 - [x] Task: Conductor - User Manual Verification 'Phase 4: Frontend Deployment' (Protocol in workflow.md)
 
-## Phase 5: Orchestration and Final Verification
+## Phase 5: Orchestration and Final Verification [checkpoint: 04fb5c6]
 - [x] Task: Create main playbook `site.yml` (b30b196)
     - [x] Assemble roles in order: common, uv_setup, nginx, backend, frontend
-- [ ] Task: Perform end-to-end deployment test
-    - [ ] Run the full playbook against a test Ubuntu server
-    - [ ] Verify frontend access via port 80
-    - [ ] Verify backend API connectivity
-- [ ] Task: Conductor - User Manual Verification 'Phase 5: Orchestration and Final Verification' (Protocol in workflow.md)
+- [x] Task: Perform end-to-end deployment test (04fb5c6)
+    - [x] Run the full playbook against a test Ubuntu server
+    - [x] Verify frontend access via port 80
+    - [x] Verify backend API connectivity
+- [x] Task: Conductor - User Manual Verification 'Phase 5: Orchestration and Final Verification' (Protocol in workflow.md)

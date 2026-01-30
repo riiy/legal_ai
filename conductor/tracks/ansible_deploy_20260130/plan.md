@@ -13,10 +13,10 @@ This plan outlines the steps to create an automated deployment system using Ansi
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Foundation and Directory Structure' (Protocol in workflow.md)
 
 ## Phase 2: Server Provisioning (Role: common & nginx)
-- [ ] Task: Implement `common` role
-    - [ ] Update apt cache and install basic dependencies (git, curl, build-essential)
-    - [ ] Configure UFW to allow SSH and HTTP
-    - [ ] Create a dedicated deployment user with sudo privileges
+- [x] Task: Implement `common` role (5143706)
+    - [x] Update apt cache and install basic dependencies (git, curl, build-essential)
+    - [x] Configure UFW to allow SSH and HTTP
+    - [x] Create a dedicated deployment user with sudo privileges
 - [ ] Task: Implement `uv_setup` role
     - [ ] Download and install `uv` on the target server
     - [ ] Verify `uv` installation and path configuration

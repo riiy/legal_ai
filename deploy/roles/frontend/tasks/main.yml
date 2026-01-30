@@ -1,0 +1,43 @@
+---
+- name: Install Node.js and npm
+  apt:
+    name:
+      - nodejs
+      - npm
+    state: present
+  become: yes
+
+- name: Ensure frontend directory exists
+  file:
+    path: "{{ frontend_path }}"
+    state: directory
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: '0755'
+
+- name: Sync frontend source code
+  synchronize:
+    src: "../"
+    dest: "{{ frontend_path }}"
+    recursive: yes
+    delete: yes
+    rsync_opts:
+      - "--exclude=node_modules"
+      - "--exclude=dist"
+      - "--exclude=backend"
+      - "--exclude=.git"
+      - "--exclude=.venv"
+
+- name: Install frontend dependencies
+  npm:
+    path: "{{ frontend_path }}"
+    state: present
+  become_user: "{{ deploy_user }}"
+
+- name: Build frontend
+  command: npm run build
+  args:
+    chdir: "{{ frontend_path }}"
+  become_user: "{{ deploy_user }}"
+  environment:
+    VITE_API_URL: "/api"

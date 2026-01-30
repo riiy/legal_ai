@@ -26,7 +26,7 @@ This plan outlines the steps to create an automated deployment system using Ansi
     - [x] Enable the site and restart Nginx
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Server Provisioning' (Protocol in workflow.md)
 
-## Phase 3: Backend Deployment (Role: backend)
+## Phase 3: Backend Deployment (Role: backend) [checkpoint: 14e9ad0]
 - [x] Task: Implement `backend` role (58a586c)
     - [x] Clone/Sync backend source code to the server
     - [x] Generate `.env` from template using Ansible `template` module
@@ -34,7 +34,7 @@ This plan outlines the steps to create an automated deployment system using Ansi
 - [x] Task: Configure Systemd service for Backend (a3f0cf9)
     - [x] Create a Systemd unit file template for the FastAPI service
     - [x] Deploy the unit file and enable/start the service
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Backend Deployment' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Backend Deployment' (Protocol in workflow.md)
 
 ## Phase 4: Frontend Deployment (Role: frontend)
 - [ ] Task: Implement `frontend` role

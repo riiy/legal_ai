@@ -1,0 +1,8 @@
+{
+  "track_id": "ansible_deploy_20260130",
+  "type": "chore",
+  "status": "new",
+  "created_at": "2026-01-30T10:00:00Z",
+  "updated_at": "2026-01-30T10:00:00Z",
+  "description": "使用ansible部署到远端服务器的playbook，创建deploy文件夹，使用独立的python虚拟环境"
+}

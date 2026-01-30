@@ -12,7 +12,7 @@ This plan outlines the steps to create an automated deployment system using Ansi
     - [x] Configure `deploy/inventory.ini` with target host details
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Foundation and Directory Structure' (Protocol in workflow.md)
 
-## Phase 2: Server Provisioning (Role: common & nginx)
+## Phase 2: Server Provisioning (Role: common & nginx) [checkpoint: cb54e0d]
 - [x] Task: Implement `common` role (5143706)
     - [x] Update apt cache and install basic dependencies (git, curl, build-essential)
     - [x] Configure UFW to allow SSH and HTTP
@@ -24,7 +24,7 @@ This plan outlines the steps to create an automated deployment system using Ansi
     - [x] Install Nginx
     - [x] Create Nginx configuration template for the reverse proxy
     - [x] Enable the site and restart Nginx
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Server Provisioning' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Server Provisioning' (Protocol in workflow.md)
 
 ## Phase 3: Backend Deployment (Role: backend)
 - [ ] Task: Implement `backend` role

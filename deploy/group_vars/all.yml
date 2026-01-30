@@ -3,7 +3,11 @@ app_name: ai_legal_assistant
 deploy_user: lighthouse
 deploy_path: "/data/Ai"
 backend_path: "{{ deploy_path }}/backend"
-frontend_path: "{{ deploy_path }}/frontend"
+frontend_path: "{{ deploy_path }}"
+
+# Git settings
+repo_url: "git@10.241.9.42:/home/git/Ai.git"
+repo_branch: "dev" # Change to main if needed
 
 # Python settings
 python_version: "3.13"

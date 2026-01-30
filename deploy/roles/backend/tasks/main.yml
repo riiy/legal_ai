@@ -1,37 +1,37 @@
 ---
-- name: Ensure backend directory exists
+- name: Ensure deployment directory exists
   file:
-    path: "{{ backend_path }}"
+    path: "{{ deploy_path }}"
     state: directory
     owner: "{{ deploy_user }}"
     group: "{{ deploy_user }}"
     mode: '0755'
 
-- name: Sync backend source code
-  synchronize:
-    src: "../backend/"
-    dest: "{{ backend_path }}"
-    recursive: yes
-    delete: yes
-    rsync_opts:
-      - "--exclude=__pycache__"
-      - "--exclude=.venv"
-      - "--exclude=.pytest_cache"
-      - "--exclude=.env"
+- name: Pull source code from Git
+  git:
+    repo: "{{ repo_url }}"
+    dest: "{{ deploy_path }}"
+    version: "{{ repo_branch }}"
+    accept_hostkey: yes
+  become_user: "{{ deploy_user }}"
+  register: git_pull
 
-# - name: Generate .env from template
-#   template:
-#     src: env.j2
-#     dest: "{{ backend_path }}/.env"
-#     owner: "{{ deploy_user }}"
-#     group: "{{ deploy_user }}"
-#     mode: '0600'
+- name: Generate .env from template
+  template:
+    src: env.j2
+    dest: "{{ backend_path }}/.env"
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: '0600'
+  # Always generate .env to ensure it's up to date with secrets
 
 - name: Install dependencies with uv sync
-  shell: "/home/{{ deploy_user }}/.local/bin/uv sync"
+  shell: "{{ ansible_env.HOME }}/.cargo/bin/uv sync"
   args:
     chdir: "{{ backend_path }}"
   become_user: "{{ deploy_user }}"
+  when: git_pull.changed
+  # Skip if there were no new changes in Git
 
 - name: Create Systemd unit file
   template:

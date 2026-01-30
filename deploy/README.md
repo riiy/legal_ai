@@ -16,6 +16,7 @@ This directory contains the Ansible playbooks and roles required to deploy the A
 ### Target Server
 - **OS**: Ubuntu 22.04 LTS or 24.04 LTS (recommended).
 - **Access**: Root or sudo user access.
+- **Git SSH Key**: The `deploy_user` on the server must have an SSH key authorized to pull from your repository (`git@10.241.9.42:/home/git/Ai.git`).
 - **Clean State**: Preferably a fresh server install to avoid conflicts.
 
 ## Configuration

@@ -2,6 +2,7 @@
       "name": "AI Legal APP",
       "version": "0.1.0",
       "private": true,
+      "type": "module",
       "dependencies": {
             "@jsr/supabase__supabase-js": "^2.49.8",
             "@radix-ui/react-accordion": "^1.2.3",

@@ -1,0 +1,33 @@
+---
+- name: Install curl (ensure it is present)
+  apt:
+    name: curl
+    state: present
+  become: yes
+
+- name: Download uv installer
+  get_url:
+    url: https://astral.sh/uv/install.sh
+    dest: /tmp/uv-install.sh
+    mode: '0755'
+
+- name: Install uv
+  shell: /tmp/uv-install.sh
+  args:
+    creates: "{{ ansible_env.HOME }}/.cargo/bin/uv"
+
+- name: Ensure .cargo/bin is in PATH for bash
+  lineinfile:
+    path: "{{ ansible_env.HOME }}/.bashrc"
+    line: 'export PATH="$HOME/.cargo/bin:$PATH"'
+    state: present
+    create: yes
+
+- name: Verify uv installation
+  command: "{{ ansible_env.HOME }}/.cargo/bin/uv --version"
+  register: uv_version
+  changed_when: false
+
+- name: Print uv version
+  debug:
+    msg: "uv version: {{ uv_version.stdout }}"

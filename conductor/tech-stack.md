@@ -30,9 +30,20 @@
 - **Package Management**: UV
 - **Mail Service**: aiosmtplib (Asynchronous SMTP)
 
-## Infrastructure & Tools
-- **Environment Management**: Python-dotenv / Pydantic-settings
-- **Security**: 
+## Infrastructure & Deployment
+
+* **Deployment**: Ansible (Automated Playbooks)
+
+* **Environment Management**: Python-dotenv / Pydantic-settings
+
+* **Server Management**: Systemd (FastAPI service), Nginx (Reverse Proxy & Static Hosting)
+
+* **Security**: 
+
   - IP-based rate limiting
+
   - CAPTCHA validation
+
   - Email verification codes
+
+  - UFW (Firewall configuration)

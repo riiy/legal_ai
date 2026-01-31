@@ -10,7 +10,7 @@
 - [x] Task: Verify all backend tests pass (Green Phase).
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Backend & Data Model' (Protocol in workflow.md)
 
-## Phase 2: Frontend - UI & Interaction
+## Phase 2: Frontend - UI & Interaction [checkpoint: 598c329]
 - [x] Task: Create a basic test for the `EvidenceChecklist` component (Red Phase).
 - [x] Task: Install `dnd-kit` (or similar) for drag-and-drop functionality.
 - [x] Task: Create `EvidenceChecklist` component with "Available" and "Missing" zones.
@@ -19,4 +19,4 @@
 - [x] Task: Connect component to backend API (fetch on load, save on change).
 - [x] Task: Ensure responsive design for mobile (touch support).
 - [x] Task: Verify all frontend tests pass (Green Phase).
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Frontend - UI & Interaction' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Frontend - UI & Interaction' (Protocol in workflow.md)

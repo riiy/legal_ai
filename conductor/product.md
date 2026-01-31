@@ -17,7 +17,7 @@ An AI-powered legal consultation platform that simplifies access to legal advice
 
 ### User Experience (The 4-Step Process)
 1.  **Problem Description**: A guided AI chat interface that helps users articulate their legal issues. Users can also use voice input.
-2.  **Evidence Submission**: Intelligent suggestions for required evidence and an easy upload interface.
+2.  **Evidence Submission**: Intelligent suggestions for required evidence with an interactive checklist (drag-and-drop to mark available/missing) and an easy upload interface.
 3.  **AI Case Analysis**: Deep analysis generating a report with:
     - Case summary
     - Legal field identification

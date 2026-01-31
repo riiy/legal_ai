@@ -9,6 +9,7 @@
 - **UI Components**: 
   - Radix UI
   - Shadcn/UI (Button, Card, Sheet, Tabs, etc.)
+- **Drag-and-Drop**: dnd-kit
 - **Data Visualization**: Recharts
 - **Icons**: Lucide React
 - **Notifications**: Sonner

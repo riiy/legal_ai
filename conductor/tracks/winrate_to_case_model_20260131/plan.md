@@ -17,13 +17,13 @@
     - [x] Ensure `from_attributes = True` is set for the response schema.
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Model and Schema Updates' (Protocol in workflow.md)
 
-## Phase 3: AI Service Integration
-- [ ] Task: Update AI service extraction logic in `backend/app/services/ai_service.py`
-    - [ ] Ensure `generate_report` (or a helper) can reliably parse the numeric percentage from the AI's "win_rate" string (e.g., "75%" -> 75).
-- [ ] Task: Update report generation logic in `backend/app/api/cases.py`
-    - [ ] In `generate_case_report`, extract the `win_rate` from the AI report.
-    - [ ] Assign the extracted integer to `case.win_rate` before committing to the database.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: AI Service Integration' (Protocol in workflow.md)
+## Phase 3: AI Service Integration [checkpoint: 9fa4f96]
+- [x] Task: Update AI service extraction logic in `backend/app/services/ai_service.py`
+    - [x] Ensure `generate_report` (or a helper) can reliably parse the numeric percentage from the AI's "win_rate" string (e.g., "75%" -> 75).
+- [x] Task: Update report generation logic in `backend/app/api/cases.py`
+    - [x] In `generate_case_report`, extract the `win_rate` from the AI report.
+    - [x] Assign the extracted integer to `case.win_rate` before committing to the database.
+- [x] Task: Conductor - User Manual Verification 'Phase 3: AI Service Integration' (Protocol in workflow.md)
 
 ## Phase 4: API Verification
 - [ ] Task: Verify win rate in User Dashboard API

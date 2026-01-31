@@ -26,6 +26,7 @@ async def create_or_update_case(
         if existing_case:
             existing_case.conversation = case_data.conversation
             existing_case.evidence = case_data.evidence
+            existing_case.evidence_checklist = case_data.evidence_checklist
             existing_case.analysis = case_data.analysis
             existing_case.status = case_data.status
             # created_at/updated_at handled by DB/ORM
@@ -41,6 +42,7 @@ async def create_or_update_case(
         user_id=current_user.id,
         conversation=case_data.conversation,
         evidence=case_data.evidence,
+        evidence_checklist=case_data.evidence_checklist,
         analysis=case_data.analysis,
         status=case_data.status
     )
@@ -58,6 +60,20 @@ async def get_cases(
     result = await db.execute(select(Case).where(Case.user_id == current_user.id).order_by(Case.updated_at.desc()))
     cases = result.scalars().all()
     return {"cases": cases}
+
+@router.get("/{case_id}", response_model=CaseResponse)
+async def get_case(
+    case_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.user_id == current_user.id))
+    case = result.scalars().first()
+    
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+        
+    return case
 
 @router.delete("/{case_id}", response_model=dict)
 async def delete_case(

@@ -71,6 +71,7 @@ class Case(Base):
     user_id = Column(String, ForeignKey("users.id"), nullable=False)
     conversation = Column(JSON, default=list)
     evidence = Column(JSON, default=list)
+    evidence_checklist = Column(JSON, default=list)
     analysis = Column(JSON, nullable=True)
     status = Column(String, default="draft")
     total_tokens_used = Column(Integer, default=0)  # 案件总token消耗

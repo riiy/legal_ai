@@ -30,7 +30,7 @@ class AIService:
         Your goal is to gather enough information to form a clear case description.
         
         1.  Start by listening to the user's initial statement.
-        2.  Ask ONE or TWO clarifying questions at a time. Do not overwhelm the user.
+        2.  Ask ONE clarifying questions at a time. Do not overwhelm the user.
         3.  Focus on: What happened? When? Where? Who is involved? What is the desired outcome? Any financial loss?
         4.  Be supportive but neutral. Do not promise specific legal outcomes, but say "This helps us understand your situation."
         
@@ -56,17 +56,23 @@ class AIService:
             print(f"OpenAI Error: {e}")
             return "Sorry, I am having trouble connecting to the legal brain right now. Please try again.", 0
 
-    async def analyze_evidence_needs(self, case_description: str) -> list[str]:
+    async def analyze_evidence_needs(self, case_description: str) -> list[dict]:
         """
-        Analyzes the case description to suggest a list of evidence.
-        Returns a list of strings.
+        Analyzes the case description to suggest a list of evidence with initial status.
+        Returns a list of dicts: [{"item": "Name", "status": "available" | "missing"}]
         """
         if not self.client:
-            return ["Evidence analysis unavailable."]
+            return [{"item": "Evidence analysis unavailable", "status": "missing"}]
 
         prompt = f"""
         Based on the following legal case description, list 3-5 critical pieces of evidence the user should collect.
-        Return ONLY a JSON array of strings, e.g., ["Medical Report", "Witness Statement"].
+        Determine if the user likely has it ("available") or needs to get it ("missing") based on the text. Default to "missing".
+        
+        Return ONLY a JSON array of objects, e.g., 
+        [
+            {{"item": "Medical Report", "status": "available"}}, 
+            {{"item": "Witness Statement", "status": "missing"}}
+        ]
         
         Case Description:
         {case_description}
@@ -80,17 +86,20 @@ class AIService:
                 response_format={"type": "json_object"}
             )
             content = response.choices[0].message.content
-            # Ensure it's parsed as a list
             data = json.loads(content)
-            # Handle potential different json structures if the model is creative, strictly we asked for array but json object enforcement might wrap it.
-            # actually response_format={"type": "json_object"} requires the word JSON in the prompt, done.
-            # But usually it returns {"evidence": [...]}. Let's be robust.
+            
             if isinstance(data, list):
                 return data
-            return list(data.values())[0] if data else []
+            
+            # If wrapped in a key (common with json_object mode)
+            first_key = list(data.keys())[0]
+            if isinstance(data[first_key], list):
+                return data[first_key]
+                
+            return []
         except Exception as e:
             print(f"OpenAI Evidence Error: {e}")
-            return ["Error gathering evidence suggestions."]
+            return [{"item": "Error gathering evidence suggestions", "status": "missing"}]
 
     async def generate_report(self, case_data: dict) -> dict:
         """

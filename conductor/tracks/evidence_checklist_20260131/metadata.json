@@ -1,0 +1,8 @@
+{
+  "track_id": "evidence_checklist_20260131",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-01-31T15:00:00Z",
+  "updated_at": "2026-01-31T15:00:00Z",
+  "description": "实现保存证据清单，用户点击哪个是存在此证据，否则是不存在"
+}

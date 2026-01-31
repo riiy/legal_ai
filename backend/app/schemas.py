@@ -104,6 +104,7 @@ class CaseAnalysis(BaseModel):
 class CaseBase(BaseModel):
     conversation: List[dict] = []
     evidence: List[dict] = []
+    evidence_checklist: List[dict] = []
     analysis: Optional[dict] = None
     status: str = "draft"
 

@@ -6,3 +6,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 使用ansible部署到远端服务器的playbook，创建deploy文件夹，使用独立的python虚拟环境**
 *Link: [./tracks/ansible_deploy_20260130/](./tracks/ansible_deploy_20260130/)*
+
+---
+
+- [~] **Track: 实现保存证据清单，用户点击哪个是存在此证据，否则是不存在**
+*Link: [./tracks/evidence_checklist_20260131/](./tracks/evidence_checklist_20260131/)*

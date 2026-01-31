@@ -21,11 +21,16 @@ import {
   Edit2,
   Save,
   X,
+  Calendar,
+  Eye,
 } from 'lucide-react';
 import { PointsDisplay } from './PointsDisplay';
 import { LawyerRecharge } from './LawyerRecharge';
 import { InvitePage } from './InvitePage';
 import { DailyCheckin } from './DailyCheckin';
+import { useLawyerCases } from '../hooks/useLawyerCases';
+import { Skeleton } from './ui/skeleton';
+import { toast } from 'sonner';
 
 const SPECIALTIES = [
   '民事诉讼',
@@ -42,8 +47,10 @@ const SPECIALTIES = [
 
 export function LawyerDashboard() {
   const { lawyer, logout, updateProfile } = useLawyerAuth();
+  const { cases, isLoading: casesLoading, unlockDetail } = useLawyerCases();
   const [activeTab, setActiveTab] = useState<'overview' | 'points' | 'profile'>('overview');
   const [isEditing, setIsEditing] = useState(false);
+  const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({
     name: '',
     phone: '',
@@ -53,6 +60,15 @@ export function LawyerDashboard() {
     introduction: '',
     specialties: [] as string[],
   });
+
+  const handleUnlockCase = async (caseId: string) => {
+    try {
+      const result = await unlockDetail(caseId);
+      toast.success(result.message);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '解锁失败');
+    }
+  };
 
   useEffect(() => {
     if (lawyer) {
@@ -262,18 +278,84 @@ export function LawyerDashboard() {
               </div>
             </div>
 
-            {/* Coming Soon Section */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12">
-              <div className="text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-indigo-100 rounded-full mb-4">
-                  <Briefcase className="w-8 h-8 text-indigo-600" />
-                </div>
-                <h3 className="font-semibold text-gray-900 mb-2">
-                  案件咨询功能即将上线
+            {/* Case Leads Section */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+              <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+                <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+                  <Briefcase className="w-5 h-5 text-indigo-600" />
+                  最新案源
                 </h3>
-                <p className="text-gray-600 max-w-md mx-auto">
-                  我们正在开发案件咨询管理功能，您将能够查看用户提交的法律咨询、回复问题、管理案件进度等。敬请期待！
-                </p>
+                <span className="text-xs text-gray-500">仅展示已完成 AI 分析的案件</span>
+              </div>
+
+              <div className="divide-y divide-gray-200">
+                {casesLoading ? (
+                  Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="p-6 space-y-4">
+                      <div className="flex justify-between">
+                        <Skeleton className="h-6 w-1/3" />
+                        <Skeleton className="h-6 w-24" />
+                      </div>
+                      <Skeleton className="h-4 w-full" />
+                      <div className="flex gap-4">
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-4 w-32" />
+                      </div>
+                    </div>
+                  ))
+                ) : cases.length === 0 ? (
+                  <div className="p-12 text-center">
+                    <Briefcase className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                    <p className="text-gray-500">暂无符合条件的案源</p>
+                  </div>
+                ) : (
+                  cases.map((c) => (
+                    <div key={c.id} className="p-6 hover:bg-gray-50 transition-colors">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-2">
+                            <h4 className="font-medium text-gray-900 line-clamp-1">
+                              {c.summary || '无描述案件'}
+                            </h4>
+                            <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded">
+                              价值 {c.total_points_cost} 积分
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-4 text-sm text-gray-500">
+                            <div className="flex items-center gap-1">
+                              <Calendar className="w-4 h-4" />
+                              发布于 {new Date(c.created_at).toLocaleDateString('zh-CN')}
+                            </div>
+                            {c.win_rate && (
+                              <div className="flex items-center gap-1 text-green-600">
+                                <CheckCircle className="w-4 h-4" />
+                                胜率预测 {c.win_rate}%
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {!c.detail_unlocked ? (
+                            <button
+                              onClick={() => handleUnlockCase(c.id)}
+                              className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm flex items-center gap-2"
+                            >
+                              <Shield className="w-4 h-4" />
+                              解锁详情 ({Math.floor(c.total_points_cost / 2)} 积分)
+                            </button>
+                          ) : (
+                            <button
+                              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center gap-2"
+                            >
+                              <Eye className="w-4 h-4" />
+                              查看详情
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>

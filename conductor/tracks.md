@@ -9,5 +9,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: 实现保存证据清单，用户点击哪个是存在此证据，否则是不存在**
+- [x] **Track: 实现保存证据清单，用户点击哪个是存在此证据，否则是不存在**
 *Link: [./tracks/evidence_checklist_20260131/](./tracks/evidence_checklist_20260131/)*

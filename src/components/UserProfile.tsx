@@ -289,9 +289,9 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases }: User
         <div className="flex items-start gap-3">
           <User className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-medium text-blue-900 mb-2">隐私保护</h3>
+            <h3 className="font-medium text-blue-900 mb-2">安全保障</h3>
             <p className="text-sm text-blue-800 leading-relaxed">
-              您的所有案件信息都存储在本地浏览器中，并且经过加密处理。我们不会将您的个人数据和案件信息传输到服务器或分享给第三方。您可以随时删除案件记录，清除所有数据。
+              您的所有案件信息都经过加密处理并安全存储在我们的服务器中。我们严格遵守隐私保护协议，不会将您的个人数据分享给任何第三方。您可以随时管理或删除您的案件记录。
             </p>
           </div>
         </div>

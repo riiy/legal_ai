@@ -24,6 +24,7 @@ interface CaseData {
   id?: string;
   conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
   evidence: Array<{ id: string; name: string; type: string; file?: File }>;
+  evidenceChecklist?: Array<{ item: string; status: 'available' | 'missing' }>;
   analysis?: {
     winRate: number;
     summary: string;
@@ -42,6 +43,7 @@ function MainApp() {
   const [caseData, setCaseData] = useState<CaseData>({
     conversation: [],
     evidence: [],
+    evidenceChecklist: [],
   });
   const [isSaving, setIsSaving] = useState(false);
 
@@ -95,6 +97,7 @@ function MainApp() {
     setCaseData({
       conversation: [],
       evidence: [],
+      evidenceChecklist: [],
     });
     setCurrentStep(1);
     setShowProfile(false);
@@ -221,9 +224,12 @@ function MainApp() {
         )}
         {currentStep === 2 && (
           <EvidenceSubmission
+            caseId={caseData.id}
             evidence={caseData.evidence}
+            evidenceChecklist={caseData.evidenceChecklist || []}
             conversation={caseData.conversation}
             onUpdateEvidence={(evidence) => updateCaseData({ evidence })}
+            onUpdateChecklist={(evidenceChecklist) => updateCaseData({ evidenceChecklist })}
             onNext={handleNextStep}
             onPrev={handlePrevStep}
           />

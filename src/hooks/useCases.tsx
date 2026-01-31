@@ -7,6 +7,7 @@ interface CaseData {
   id?: string;
   conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
   evidence: Array<{ id: string; name: string; type: string; file?: File }>;
+  evidenceChecklist?: Array<{ item: string; status: 'available' | 'missing' }>;
   analysis?: {
     winRate: number;
     summary: string;
@@ -48,6 +49,7 @@ export function useCases() {
         ...c,
         createdAt: c.created_at,
         updatedAt: c.updated_at,
+        evidenceChecklist: c.evidence_checklist,
         analysis: c.analysis ? {
           ...c.analysis,
           winRate: typeof c.analysis.win_rate === 'string' 
@@ -73,13 +75,19 @@ export function useCases() {
     }
 
     try {
+      // Map frontend camelCase back to backend snake_case
+      const backendData = {
+        ...caseData,
+        evidence_checklist: caseData.evidenceChecklist
+      };
+
       const response = await fetch(`${API_BASE}/api/cases`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify(caseData),
+        body: JSON.stringify(backendData),
       });
 
       if (!response.ok) {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Upload,
   FileText,
@@ -6,9 +6,12 @@ import {
   Video,
   File,
   X,
-  CheckCircle2,
   AlertCircle,
+  Loader2,
 } from 'lucide-react';
+import { EvidenceChecklist } from './EvidenceChecklist';
+import { useAuth } from '../contexts/AuthContext';
+import { toast } from 'sonner';
 
 interface Evidence {
   id: string;
@@ -17,78 +20,74 @@ interface Evidence {
   file?: File;
 }
 
+interface EvidenceItem {
+  item: string;
+  status: 'available' | 'missing';
+}
+
 interface Message {
   role: 'user' | 'assistant';
   content: string;
 }
 
 interface EvidenceSubmissionProps {
+  caseId?: string;
   evidence: Evidence[];
+  evidenceChecklist: EvidenceItem[];
   conversation: Message[];
   onUpdateEvidence: (evidence: Evidence[]) => void;
+  onUpdateChecklist: (checklist: EvidenceItem[]) => void;
   onNext: () => void;
   onPrev: () => void;
 }
 
 export function EvidenceSubmission({
+  caseId,
   evidence,
+  evidenceChecklist,
   conversation,
   onUpdateEvidence,
+  onUpdateChecklist,
   onNext,
   onPrev,
 }: EvidenceSubmissionProps) {
+  const { session } = useAuth();
   const [dragActive, setDragActive] = useState(false);
+  const [isLoadingChecklist, setIsLoadingChecklist] = useState(false);
 
-  // Generate suggested evidence based on conversation
-  const getSuggestedEvidence = (): string[] => {
-    const conversationText = conversation
-      .map((m) => m.content)
-      .join(' ')
-      .toLowerCase();
+  const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 
-    const suggestions: string[] = [];
-
-    if (conversationText.includes('健身房') || conversationText.includes('摔伤')) {
-      suggestions.push(
-        '事故现场照片',
-        '医疗记录和诊断证明',
-        '医疗费用发票',
-        '健身房会员合同',
-        '事故发生时的监控视频（如有）',
-        '证人证言或联系方式'
-      );
-    } else if (conversationText.includes('房东') || conversationText.includes('押金')) {
-      suggestions.push(
-        '租赁合同',
-        '入住时房屋状况照片',
-        '退租时房屋状况照片',
-        '押金支付凭证',
-        '与房东的聊天记录',
-        '物业验收单据'
-      );
-    } else if (conversationText.includes('工伤')) {
-      suggestions.push(
-        '劳动合同',
-        '工伤事故报告',
-        '医疗记录',
-        '工资条或银行流水',
-        '社保缴纳记录',
-        '证人证言'
-      );
-    } else {
-      suggestions.push(
-        '相关合同或协议',
-        '聊天记录截图',
-        '照片或视频证据',
-        '支付凭证',
-        '其他相关文件'
-      );
+  useEffect(() => {
+    if (caseId && evidenceChecklist.length === 0 && !isLoadingChecklist) {
+      fetchChecklist();
     }
+  }, [caseId]);
 
-    return suggestions;
+  const fetchChecklist = async () => {
+    if (!caseId || !session?.access_token) return;
+
+    setIsLoadingChecklist(true);
+    try {
+      const response = await fetch(`${API_BASE}/api/cases/${caseId}/evidence/analyze`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+      });
+
+      if (!response.ok) throw new Error('Failed to fetch suggestions');
+      
+      const data = await response.json();
+      if (data.suggestions) {
+        onUpdateChecklist(data.suggestions);
+      }
+    } catch (error) {
+      console.error('Error fetching checklist:', error);
+      toast.error('获取建议证据清单失败');
+    } finally {
+      setIsLoadingChecklist(false);
+    }
   };
-
-  const suggestedEvidence = getSuggestedEvidence();
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
@@ -150,48 +149,36 @@ export function EvidenceSubmission({
 
   return (
     <div className="space-y-6">
-      {/* Suggested Evidence Checklist */}
+      {/* Evidence Checklist Section */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div className="flex items-start gap-3 mb-4">
+        <div className="flex items-start gap-3 mb-6">
           <AlertCircle className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
-          <div>
-            <h2 className="font-semibold text-gray-900">建议准备的证据清单</h2>
+          <div className="flex-1">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold text-gray-900">核对证据状态</h2>
+              {isLoadingChecklist && (
+                <div className="flex items-center gap-2 text-sm text-blue-600">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  AI 正在生成建议清单...
+                </div>
+              )}
+            </div>
             <p className="text-sm text-gray-600 mt-1">
-              根据您的案情，以下证据将有助于案件分析
+              通过拖拽来标记您目前已有的证据，这有助于我们更准确地分析案情。
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {suggestedEvidence.map((item, index) => {
-            const hasEvidence = evidence.some((e) =>
-              e.name.toLowerCase().includes(item.substring(0, 3).toLowerCase())
-            );
-            return (
-              <div
-                key={index}
-                className={`flex items-center gap-3 p-3 rounded-lg border ${
-                  hasEvidence
-                    ? 'bg-green-50 border-green-200'
-                    : 'bg-gray-50 border-gray-200'
-                }`}
-              >
-                <CheckCircle2
-                  className={`w-5 h-5 flex-shrink-0 ${
-                    hasEvidence ? 'text-green-600' : 'text-gray-300'
-                  }`}
-                />
-                <span
-                  className={`text-sm ${
-                    hasEvidence ? 'text-green-900' : 'text-gray-700'
-                  }`}
-                >
-                  {item}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+        {evidenceChecklist.length > 0 ? (
+          <EvidenceChecklist 
+            items={evidenceChecklist} 
+            onUpdate={onUpdateChecklist} 
+          />
+        ) : !isLoadingChecklist && (
+          <div className="text-center py-8 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+            <p className="text-sm text-gray-500">正在等待案情描述以生成建议证据清单</p>
+          </div>
+        )}
       </div>
 
       {/* Upload Area */}

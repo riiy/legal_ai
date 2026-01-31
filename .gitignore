@@ -31,4 +31,4 @@ openapi.json
 /playwright/.auth/
 build/
 .env
-secrects.yml
+secrets.yml

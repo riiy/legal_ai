@@ -76,6 +76,7 @@ class Case(Base):
     status = Column(String, default="draft")
     total_tokens_used = Column(Integer, default=0)  # 案件总token消耗
     total_points_cost = Column(Integer, default=0)  # 案件总积分消耗
+    win_rate = Column(Integer, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 

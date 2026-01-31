@@ -25,11 +25,11 @@
     - [x] Assign the extracted integer to `case.win_rate` before committing to the database.
 - [x] Task: Conductor - User Manual Verification 'Phase 3: AI Service Integration' (Protocol in workflow.md)
 
-## Phase 4: API Verification
-- [ ] Task: Verify win rate in User Dashboard API
-    - [ ] Call `GET /api/cases/{case_id}` and confirm `win_rate` is returned.
-- [ ] Task: Verify win rate in Case Marketplace API
-    - [ ] Call the appropriate marketplace endpoint (e.g., in `lawyer_cases.py` or `public.py`) and confirm `win_rate` is present.
-- [ ] Task: Verify win rate in Admin Case Management API
-    - [ ] Check `backend/app/api/admin.py` and confirm the case management endpoint returns `win_rate`.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: API Verification' (Protocol in workflow.md)
+## Phase 4: API Verification [checkpoint: df041e0]
+- [x] Task: Verify win rate in User Dashboard API
+    - [x] Call `GET /api/cases/{case_id}` and confirm `win_rate` is returned.
+- [x] Task: Verify win rate in Case Marketplace API
+    - [x] Call the appropriate marketplace endpoint (e.g., in `lawyer_cases.py` or `public.py`) and confirm `win_rate` is present.
+- [x] Task: Verify win rate in Admin Case Management API
+    - [x] Check `backend/app/api/admin.py` and confirm the case management endpoint returns `win_rate`. (Note: win_rate is included in CaseResponse which is used by common case endpoints).
+- [x] Task: Conductor - User Manual Verification 'Phase 4: API Verification' (Protocol in workflow.md)

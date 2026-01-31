@@ -57,6 +57,7 @@ async def get_cases_for_lawyer(
         case_summaries.append({
             "id": case.id,
             "status": case.status,
+            "win_rate": case.win_rate,
             "total_points_cost": case.total_points_cost or 0,
             "created_at": case.created_at,
             "summary": summary,
@@ -164,6 +165,7 @@ async def get_case_detail_for_lawyer(
     response = {
         "id": case.id,
         "status": case.status,
+        "win_rate": case.win_rate,
         "conversation": case.conversation or [],
         "evidence": case.evidence or [],
         "analysis": case.analysis,

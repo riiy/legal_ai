@@ -37,7 +37,7 @@ interface CaseData {
 
 function MainApp() {
   const { user, logout } = useAuth();
-  const { cases, saveCase, deleteCase, fetchCases } = useCases();
+  const { cases, saveCase, deleteCase, fetchCases, isLoading } = useCases();
   const [currentStep, setCurrentStep] = useState(1);
   const [showProfile, setShowProfile] = useState(false);
   const [caseData, setCaseData] = useState<CaseData>({

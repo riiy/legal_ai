@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { Case as CaseResponse, CaseListResponse } from '../types/api';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 
-interface CaseData {
+export interface CaseData {
   id?: string;
   conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
-  evidence: Array<{ id: string; name: string; type: string; file?: File }>;
+  evidence: Array<{ id: string; name: string; type: string; url?: string; file?: File }>;
   evidenceChecklist?: Array<{ item: string; status: 'available' | 'missing' }>;
   analysis?: {
     winRate: number;
@@ -43,19 +44,22 @@ export function useCases() {
         throw new Error('获取案件列表失败');
       }
 
-      const data = await response.json();
+      const data: CaseListResponse = await response.json();
       // Map backend snake_case to frontend camelCase
-      const mappedCases = (data.cases || []).map((c: any) => ({
-        ...c,
+      const mappedCases: CaseData[] = (data.cases || []).map((c: CaseResponse) => ({
+        id: c.id,
+        status: c.status as 'draft' | 'completed',
+        conversation: c.conversation,
+        evidence: c.evidence,
         createdAt: c.created_at,
         updatedAt: c.updated_at,
         evidenceChecklist: c.evidence_checklist,
         analysis: c.analysis ? {
-          ...c.analysis,
+          summary: c.analysis.summary,
           winRate: typeof c.analysis.win_rate === 'string' 
             ? parseInt(c.analysis.win_rate) 
             : c.analysis.win_rate,
-          verdict: c.analysis.verdict_prediction || c.analysis.verdict,
+          verdict: c.analysis.verdict_prediction,
           legalField: c.analysis.legal_field,
           successJustification: c.analysis.success_justification
         } : undefined

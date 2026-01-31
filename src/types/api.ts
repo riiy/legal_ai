@@ -65,6 +65,10 @@ export interface Case {
   updated_at: string;
 }
 
+export interface CaseListResponse {
+    cases: Case[];
+}
+
 // Points
 export interface PointAccount {
     balance: number;

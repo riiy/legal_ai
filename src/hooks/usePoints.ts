@@ -1,32 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLawyerAuth } from '../contexts/LawyerAuthContext';
+import { PointAccount, Transaction, InvitationCode } from '../types/api';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
-
-export interface PointAccount {
-    balance: number;
-    total_earned: number;
-    total_spent: number;
-}
-
-export interface Transaction {
-    id: string;
-    amount: number;
-    balance_after: number;
-    transaction_type: string;
-    reference_id?: string;
-    description: string;
-    created_at: string;
-}
-
-export interface InvitationCode {
-    code: string;
-    invitee_type: string;
-    status: string;
-    points_awarded: number;
-    created_at: string;
-}
 
 export function usePoints() {
     const { session: userSession } = useAuth();
@@ -50,7 +27,7 @@ export function usePoints() {
                 },
             });
             if (response.ok) {
-                const data = await response.json();
+                const data: PointAccount = await response.json();
                 setBalance(data.balance);
             }
         } catch (err) {

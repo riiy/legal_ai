@@ -9,13 +9,13 @@
     - [x] Verify the column exists in the PostgreSQL database.
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Database Migration' (Protocol in workflow.md)
 
-## Phase 2: Model and Schema Updates
+## Phase 2: Model and Schema Updates [checkpoint: 308950c]
 - [x] Task: Update `Case` model in `backend/app/models.py`
     - [x] Add `win_rate = Column(Integer, nullable=True)` to the `Case` class.
-- [ ] Task: Update Case schemas in `backend/app/schemas.py`
-    - [ ] Update `CaseBase` or `CaseResponse` to include the `win_rate` field as an `Optional[int]`.
-    - [ ] Ensure `from_attributes = True` is set for the response schema.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Model and Schema Updates' (Protocol in workflow.md)
+- [x] Task: Update Case schemas in `backend/app/schemas.py`
+    - [x] Update `CaseBase` or `CaseResponse` to include the `win_rate` field as an `Optional[int]`.
+    - [x] Ensure `from_attributes = True` is set for the response schema.
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Model and Schema Updates' (Protocol in workflow.md)
 
 ## Phase 3: AI Service Integration
 - [ ] Task: Update AI service extraction logic in `backend/app/services/ai_service.py`

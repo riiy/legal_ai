@@ -1,5 +1,5 @@
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from typing import List, Optional, Any
 from datetime import datetime
 
@@ -107,6 +107,11 @@ class CaseBase(BaseModel):
     evidence_checklist: List[dict] = []
     analysis: Optional[dict] = None
     status: str = "draft"
+
+    @field_validator('evidence_checklist', mode='before')
+    @classmethod
+    def set_evidence_checklist(cls, v: Any) -> List[dict]:
+        return v or []
 
 class CaseCreate(CaseBase):
     id: Optional[str] = None # Allow client to provide ID

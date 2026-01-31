@@ -16,7 +16,7 @@ This plan outlines the steps to replace frontend mock data with real data from t
 - [x] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md) [07a4373]
 
 ## Phase 3: Lawyer Dashboard & Case Management Integration
-- [ ] Task: Write Tests for Lawyer Dashboard. Mock backend responses for case leads and lawyer stats.
+- [x] Task: Write Tests for Lawyer Dashboard. Mock backend responses for case leads and lawyer stats. [9a03b07]
 - [ ] Task: Implement Lawyer Dashboard Integration. Replace mock data in `src/components/LawyerDashboard.tsx`.
 - [ ] Task: Write Tests for Case Analysis & Evidence. Ensure the flow from `CaseAnalysis.tsx` to `EvidenceSubmission.tsx` handles real API interactions.
 - [ ] Task: Implement Case & Evidence Integration. Update `src/hooks/useCases.tsx` and related components to use real backend storage and retrieval.

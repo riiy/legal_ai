@@ -22,3 +22,11 @@ async def test_generate_report_prompt_structure():
     
     assert "legal_field" in prompt
     assert "success_justification" in prompt
+
+def test_extract_win_rate():
+    service = AIService()
+    assert service.extract_win_rate("70%") == 70
+    assert service.extract_win_rate("85") == 85
+    assert service.extract_win_rate("High (90%)") == 90
+    assert service.extract_win_rate("invalid") is None
+    assert service.extract_win_rate("") is None

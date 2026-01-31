@@ -192,6 +192,7 @@ async def generate_case_report(
     report = await ai_service.generate_report(case_data)
     
     case.analysis = report
+    case.win_rate = ai_service.extract_win_rate(report.get("win_rate", ""))
     case.status = "analyzed"
     db.add(case)
     await db.commit()

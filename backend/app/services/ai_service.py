@@ -2,6 +2,8 @@
 from openai import AsyncOpenAI
 from app.config import settings
 import json
+import re
+from typing import Optional
 
 class AIService:
     def __init__(self):
@@ -55,6 +57,22 @@ class AIService:
         except Exception as e:
             print(f"OpenAI Error: {e}")
             return "Sorry, I am having trouble connecting to the legal brain right now. Please try again.", 0
+
+    def extract_win_rate(self, win_rate_str: str) -> Optional[int]:
+        """
+        Extracts an integer percentage from a win rate string (e.g., "75%" -> 75).
+        """
+        if not win_rate_str:
+            return None
+            
+        # Try to find a number in the string
+        match = re.search(r'(\d+)', win_rate_str)
+        if match:
+            val = int(match.group(1))
+            # Basic validation: 0-100
+            if 0 <= val <= 100:
+                return val
+        return None
 
     async def analyze_evidence_needs(self, case_description: str) -> list[dict]:
         """

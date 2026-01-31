@@ -159,6 +159,7 @@ function MainApp() {
             onNewCase={handleNewCase}
             onDeleteCase={handleDeleteCase}
             cases={cases}
+            isLoading={isLoading}
           />
         </main>
       </div>

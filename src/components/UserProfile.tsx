@@ -15,6 +15,7 @@ import {
 import { PointsDisplay } from './PointsDisplay';
 import { DailyCheckin } from './DailyCheckin';
 import { InvitePage } from './InvitePage';
+import { Skeleton } from './ui/skeleton';
 
 interface SavedCase {
   id: string;
@@ -36,9 +37,10 @@ interface UserProfileProps {
   onNewCase: () => void;
   onDeleteCase: (caseId: string) => void;
   cases: SavedCase[];
+  isLoading?: boolean;
 }
 
-export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases }: UserProfileProps) {
+export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoading }: UserProfileProps) {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'cases' | 'points'>('cases');
   const [filter, setFilter] = useState<'all' | 'draft' | 'completed'>('all');
@@ -181,7 +183,35 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases }: User
           </div>
 
           <div className="divide-y divide-gray-200">
-            {filteredCases.length === 0 ? (
+            {isLoading ? (
+              /* Skeleton Loading State */
+              Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="p-6">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1 space-y-3">
+                      <div className="flex items-center gap-3">
+                        <Skeleton className="h-5 w-48" />
+                        <Skeleton className="h-5 w-16" />
+                        <Skeleton className="h-5 w-20" />
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-4 w-24" />
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <Skeleton className="h-3 w-20" />
+                        <Skeleton className="h-3 w-20" />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Skeleton className="h-10 w-20 rounded-lg" />
+                      <Skeleton className="h-10 w-10 rounded-lg" />
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : filteredCases.length === 0 ? (
               <div className="p-12 text-center">
                 <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                 <p className="text-gray-500 mb-4">

@@ -326,7 +326,7 @@ export function LawyerDashboard() {
                               <Calendar className="w-4 h-4" />
                               发布于 {new Date(c.created_at).toLocaleDateString('zh-CN')}
                             </div>
-                            {c.win_rate && (
+                            {c.win_rate !== null && (
                               <div className="flex items-center gap-1 text-green-600">
                                 <CheckCircle className="w-4 h-4" />
                                 胜率预测 {c.win_rate}%

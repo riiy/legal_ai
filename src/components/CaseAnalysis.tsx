@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useAuth } from '../contexts/AuthContext';
 import {
   FileText,
   TrendingUp,
@@ -9,6 +10,8 @@ import {
   Scale,
   Loader2,
 } from 'lucide-react';
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -30,6 +33,7 @@ interface Analysis {
 }
 
 interface CaseData {
+  id?: string;
   conversation: Message[];
   evidence: Evidence[];
   analysis?: Analysis;
@@ -48,8 +52,10 @@ export function CaseAnalysis({
   onNext,
   onPrev,
 }: CaseAnalysisProps) {
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const { session } = useAuth();
+  const [isAnalyzing, setIsAnalyzing] = useState(!caseData.analysis);
   const [showVerdict, setShowVerdict] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!caseData.analysis) {
@@ -57,164 +63,43 @@ export function CaseAnalysis({
     }
   }, []);
 
-  const performAnalysis = () => {
+  const performAnalysis = async () => {
+    if (!caseData.id || !session) return;
+    
     setIsAnalyzing(true);
+    setError(null);
 
-    // Simulate AI analysis
-    setTimeout(() => {
-      const conversationText = caseData.conversation
-        .map((m) => m.content)
-        .join(' ')
-        .toLowerCase();
+    try {
+      const response = await fetch(`${API_BASE}/api/cases/${caseData.id}/report`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+      });
 
-      let winRate = 65;
-      let summary = '';
-      let verdict = '';
-      let caseType = '一般侵权';
-
-      // Determine case type and generate analysis
-      if (conversationText.includes('健身房') || conversationText.includes('摔伤')) {
-        caseType = '人身损害赔偿';
-        winRate = 70;
-        summary = `根据您提供的信息，这是一起典型的公共场所人身损害赔偿案件。健身房作为经营场所，负有安全保障义务。如果事故是由于健身房设施缺陷、地面湿滑未及时清理、或缺少必要的安全警示导致，健身房应当承担相应的赔偿责任。
-
-关键法律依据：
-• 《民法典》第1198条：宾馆、商场、银行、车站、机场、体育场馆、娱乐场所等经营场所、公共场所的经营者、管理者或者群众性活动的组织者，未尽到安全保障义务，造成他人损害的，应当承担侵权责任。
-
-您的优势：
-• 有明确的受伤事实和医疗记录
-• 事故发生在健身房经营场所内
-• 健身房负有法定安全保障义务
-
-需要注意：
-• 需证明健身房存在过错（如设施缺陷、管理疏漏）
-• 如您自身存在不当行为，可能影响责任比例
-• 及时固定证据，特别是现场监控录像`;
-
-        verdict = `民事判决书
-
-案号：（2026）京0105民初XXXX号
-
-原告：[您的姓名]
-被告：[健身房名称]
-
-本院认为：
-
-一、关于责任认定
-被告作为健身房经营者，依据《中华人民共和国民法典》第1198条之规定，对进入其经营场所的顾客负有安全保障义务。经查，事故发生时，被告健身房[存在设施维护不当/地面湿滑未及时清理/缺少安全警示]等情形，未尽到合理的安全保障义务，对原告的损害后果应承担主要责任。
-
-原告在使用健身设施时，亦应尽到必要的注意义务。综合考虑双方过错程度，本院认定被告承担70%的赔偿责任，原告自负30%。
-
-二、关于赔偿项目
-1. 医疗费：根据原告提交的医疗票据，共计￥XX,XXX元
-2. 误工费：根据原告工资水平及误工时间，计算为￥XX,XXX元
-3. 护理费：￥X,XXX元
-4. 营养费：￥X,XXX元
-5. 交通费：￥XXX元
-6. 精神损害抚慰金：考虑到原告受伤程度，酌定￥X,XXX元
-
-上述费用合计￥XX,XXX元，由被告承担70%，即￥XX,XXX元。
-
-判决如下：
-被告[健身房名称]于本判决生效之日起十日内赔偿原告[您的姓名]各项损失共计人民币XX,XXX元。
-
-如未按本判决指定的期间履行给付金钱义务，应当依照《中华人民共和国民事诉讼法》第二百六十条之规定，加倍支付迟延履行期间的债务利息。`;
-      } else if (conversationText.includes('房东') || conversationText.includes('押金')) {
-        caseType = '租赁合同纠纷';
-        winRate = 75;
-        summary = `这是一起房屋租赁押金返还纠纷。根据法律规定，除非房屋存在非正常损坏或承租人违约，否则房东应当全额退还押金。
-
-关键法律依据：
-• 《民法典》第394条、第704条：租赁合同终止时，出租人应当返还押金
-• 举证责任：房东主张扣押金需要举证证明房屋受损或承租人违约
-
-您的优势：
-• 有租赁合同作为依据
-• 有入住和退租时的照片对比
-• 举证责任主要在房东一方
-
-建议：
-• 保留所有与房东的沟通记录
-• 整理入住和退租时的房屋状况证据
-• 可先通过居委会或街道办调解
-• 金额不大时可考虑小额诉讼程序，更快捷`;
-
-        verdict = `民事判决书
-
-案号：（2026）京0108民初XXXX号
-
-原告：[您的姓名]
-被告：[房东姓名]
-
-本院认为：
-
-原、被告之间的房屋租赁合同关系合法有效。原告已按约履行租赁期间的各项义务并于租期届满后交还房屋，被告应当按照合同约定返还押金。
-
-被告辩称房屋存在损坏而拒绝退还押金，但未能提供充分证据证明损坏系原告造成且超出正常使用磨损范围。根据"谁主张，谁举证"的原则，被告应对其主张承担举证责任。现被告举证不能，应承担不利后果。
-
-依照《中华人民共和国民法典》第五百零九条、第七百零四条、第七百一十一条之规定，判决如下：
-
-被告[房东姓名]于本判决生效之日起十日内返还原告[您的姓名]租房押金人民币XX,XXX元。
-
-案件受理费XXX元，由被告负担。`;
-      } else {
-        summary = `根据您提供的案情信息和证据材料，AI已完成初步分析。
-
-案件性质：${caseType}案件
-
-案情要点：
-• 事实清楚，证据相对充分
-• 法律关系明确
-• 诉讼请求合理
-
-胜诉可能性分析：
-综合考虑事实认定、证据效力、法律适用等因素，您的案件具有较好的胜诉基础。建议在专业律师指导下进一步完善证据链，提高胜诉把握。
-
-风险提示：
-• 注意诉讼时效（一般为3年）
-• 保全关键证据
-• 评估诉讼成本与预期收益`;
-
-        verdict = `民事判决书
-
-案号：（2026）京XXXX民初XXXX号
-
-原告：[您的姓名]
-被告：[对方名称]
-
-本院认为：
-[案件事实经过]
-
-根据原、被告的诉辩主张及举证情况，本院认定如下事实：
-[事实认定]
-
-本院认为，本案的争议焦点为：
-[争议焦点分析]
-
-依照相关法律规定，判决如下：
-[判决主文]
-
-案件受理费XXX元，由[责任方]负担。
-
-如不服本判决，可在判决书送达之日起十五日内向本院递交上诉状，上诉于XX市中级人民法院。`;
+      if (!response.ok) {
+        throw new Error('分析失败，请稍后重试');
       }
 
+      const data = await response.json();
+      
       const analysis: Analysis = {
-        winRate,
-        summary,
-        verdict,
-        legalField: caseType,
-        successJustification: [
-          "关键法律依据明确，符合当前民法典及司法解释相关规定",
-          "案件基本事实描述清晰，核心证据（合同/收据）支撑力较强",
-          "属于平台高频处理案件类型，AI模型匹配度较高"
-        ]
+        winRate: typeof data.win_rate === 'string' ? parseInt(data.win_rate) : data.win_rate,
+        summary: data.summary,
+        verdict: data.verdict_prediction || data.verdict,
+        legalField: data.legal_field,
+        successJustification: data.success_justification || []
       };
 
       onUpdateAnalysis(analysis);
+    } catch (err) {
+      console.error('Analysis failed:', err);
+      setError(err instanceof Error ? err.message : '分析过程中发生错误');
+    } finally {
       setIsAnalyzing(false);
-    }, 2500);
+    }
   };
+
 
   const getWinRateColor = (rate: number) => {
     if (rate >= 70) return 'text-green-600';
@@ -257,6 +142,30 @@ export function CaseAnalysis({
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-white rounded-xl shadow-sm border border-red-200 p-12 text-center">
+        <AlertTriangle className="w-12 h-12 text-red-600 mx-auto mb-4" />
+        <h3 className="font-semibold text-gray-900 mb-2">分析失败</h3>
+        <p className="text-gray-600 mb-6">{error}</p>
+        <div className="flex justify-center gap-4">
+          <button
+            onClick={onPrev}
+            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+          >
+            返回
+          </button>
+          <button
+            onClick={performAnalysis}
+            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          >
+            重试
+          </button>
         </div>
       </div>
     );

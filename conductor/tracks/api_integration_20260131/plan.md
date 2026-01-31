@@ -17,7 +17,7 @@ This plan outlines the steps to replace frontend mock data with real data from t
 
 ## Phase 3: Lawyer Dashboard & Case Management Integration
 - [x] Task: Write Tests for Lawyer Dashboard. Mock backend responses for case leads and lawyer stats. [9a03b07]
-- [ ] Task: Implement Lawyer Dashboard Integration. Replace mock data in `src/components/LawyerDashboard.tsx`.
+- [~] Task: Implement Lawyer Dashboard Integration. Replace mock data in `src/components/LawyerDashboard.tsx`.
 - [ ] Task: Write Tests for Case Analysis & Evidence. Ensure the flow from `CaseAnalysis.tsx` to `EvidenceSubmission.tsx` handles real API interactions.
 - [ ] Task: Implement Case & Evidence Integration. Update `src/hooks/useCases.tsx` and related components to use real backend storage and retrieval.
 - [ ] Task: Implement Skeleton Loaders & Error Handling for Lawyer/Case Components.

@@ -12,6 +12,7 @@ import {
 import { EvidenceChecklist } from './EvidenceChecklist';
 import { useAuth } from '../contexts/AuthContext';
 import { toast } from 'sonner';
+import { Skeleton } from './ui/skeleton';
 
 interface Evidence {
   id: string;
@@ -174,7 +175,24 @@ export function EvidenceSubmission({
             items={evidenceChecklist} 
             onUpdate={onUpdateChecklist} 
           />
-        ) : !isLoadingChecklist && (
+        ) : isLoadingChecklist ? (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <Skeleton className="h-6 w-24 mb-4" />
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+              </div>
+              <div className="space-y-2">
+                <Skeleton className="h-6 w-24 mb-4" />
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+              </div>
+            </div>
+          </div>
+        ) : (
           <div className="text-center py-8 bg-gray-50 rounded-lg border border-dashed border-gray-300">
             <p className="text-sm text-gray-500">正在等待案情描述以生成建议证据清单</p>
           </div>

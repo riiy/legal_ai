@@ -69,6 +69,49 @@ export interface CaseListResponse {
     cases: Case[];
 }
 
+// Lawyer Case Management
+export interface CaseSummaryForLawyer {
+    id: string;
+    status: string;
+    win_rate: number | null;
+    total_points_cost: number;
+    created_at: string;
+    summary: string | null;
+    detail_unlocked: boolean;
+    contact_unlocked: boolean;
+}
+
+export interface CaseDetailForLawyer {
+    id: string;
+    status: string;
+    win_rate: number | null;
+    conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
+    evidence: CaseEvidence[];
+    analysis: CaseAnalysis | null;
+    total_points_cost: number;
+    created_at: string;
+    updated_at: string;
+    user_contact: {
+        name: string;
+        email: string;
+    } | null;
+}
+
+export interface CaseAccessStatus {
+    case_id: string;
+    detail_unlocked: boolean;
+    contact_unlocked: boolean;
+    detail_points_cost: number;
+    contact_points_cost: number;
+}
+
+export interface UnlockCaseResponse {
+    success: boolean;
+    points_spent: number;
+    new_balance: number;
+    message: string;
+}
+
 // Points
 export interface PointAccount {
     balance: number;

@@ -11,7 +11,7 @@ This plan outlines the steps to replace frontend mock data with real data from t
 - [x] Task: Write Tests for User Dashboard Data Fetching. Create tests in `src/components/__tests__/` that mock API failure and success states for the User Dashboard. [89a37cd]
 - [x] Task: Implement User Dashboard Data Integration. Replace mock data in `src/components/UserProfile.tsx` and related dashboard components. [0498de3]
 - [x] Task: Implement Skeleton Loaders for User Dashboard. Add visual feedback while data is loading. [9af755e]
-- [ ] Task: Write Tests for Points Display. Ensure `src/components/PointsDisplay.tsx` correctly handles live data and errors.
+- [x] Task: Write Tests for Points Display. Ensure `src/components/PointsDisplay.tsx` correctly handles live data and errors. [78072d6]
 - [ ] Task: Implement Points Display Integration. Connect `src/hooks/usePoints.ts` to real backend endpoints.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
 

@@ -106,6 +106,7 @@ class CaseBase(BaseModel):
     evidence: List[dict] = []
     evidence_checklist: List[dict] = []
     analysis: Optional[dict] = None
+    win_rate: Optional[int] = None
     status: str = "draft"
 
     @field_validator('evidence_checklist', mode='before')

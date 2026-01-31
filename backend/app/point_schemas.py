@@ -121,6 +121,7 @@ class CaseSummaryForLawyer(BaseModel):
     """律师视角的案件摘要"""
     id: str
     status: str
+    win_rate: Optional[int] = Field(None, description="胜诉率预测")
     total_points_cost: int = Field(description="案件积分价值")
     created_at: datetime
     # 摘要信息（不包含详情）
@@ -137,6 +138,7 @@ class CaseDetailForLawyer(BaseModel):
     """律师视角的案件详情（需解锁）"""
     id: str
     status: str
+    win_rate: Optional[int] = Field(None, description="胜诉率预测")
     conversation: List[dict] = Field(description="对话记录")
     evidence: List[dict] = Field(description="证据列表")
     analysis: Optional[dict] = Field(None, description="分析结果")

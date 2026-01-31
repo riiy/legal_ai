@@ -14,3 +14,22 @@ def test_case_analysis_schema_structure():
     analysis = CaseAnalysis(**data)
     assert analysis.legal_field == "Civil Law"
     assert len(analysis.success_justification) == 2
+
+from app.schemas import CaseResponse
+from datetime import datetime
+
+def test_case_response_has_win_rate():
+    data = {
+        "id": "uuid",
+        "user_id": "user_uuid",
+        "conversation": [],
+        "evidence": [],
+        "evidence_checklist": [],
+        "analysis": None,
+        "win_rate": 85,
+        "status": "analyzed",
+        "created_at": datetime.now(),
+        "updated_at": datetime.now()
+    }
+    response = CaseResponse(**data)
+    assert response.win_rate == 85

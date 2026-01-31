@@ -4,7 +4,7 @@ This plan outlines the steps to replace frontend mock data with real data from t
 
 ## Phase 1: Foundation & API Client Setup
 - [x] Task: Audit and Define API Interfaces. Examine backend Pydantic models (in `backend/app/schemas.py`, `backend/app/point_schemas.py`) and create corresponding TypeScript interfaces in the frontend. [26c3ff8]
-- [ ] Task: Create/Update API Client Modules. Ensure frontend services (e.g., in `src/hooks/`) are configured to use real backend endpoints instead of returning mock promises.
+- [x] Task: Create/Update API Client Modules. Ensure frontend services (e.g., in `src/hooks/`) are configured to use real backend endpoints instead of returning mock promises. [153db78]
 - [ ] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md)
 
 ## Phase 2: User Dashboard & Profile Integration

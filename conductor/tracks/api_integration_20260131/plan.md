@@ -2,10 +2,10 @@
 
 This plan outlines the steps to replace frontend mock data with real data from the backend APIs, implementing skeleton loaders and inline error handling as specified.
 
-## Phase 1: Foundation & API Client Setup
+## Phase 1: Foundation & API Client Setup [checkpoint: c21b55a]
 - [x] Task: Audit and Define API Interfaces. Examine backend Pydantic models (in `backend/app/schemas.py`, `backend/app/point_schemas.py`) and create corresponding TypeScript interfaces in the frontend. [26c3ff8]
 - [x] Task: Create/Update API Client Modules. Ensure frontend services (e.g., in `src/hooks/`) are configured to use real backend endpoints instead of returning mock promises. [153db78]
-- [ ] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md) [c21b55a]
 
 ## Phase 2: User Dashboard & Profile Integration
 - [ ] Task: Write Tests for User Dashboard Data Fetching. Create tests in `src/components/__tests__/` that mock API failure and success states for the User Dashboard.

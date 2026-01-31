@@ -7,13 +7,13 @@ This plan outlines the steps to replace frontend mock data with real data from t
 - [x] Task: Create/Update API Client Modules. Ensure frontend services (e.g., in `src/hooks/`) are configured to use real backend endpoints instead of returning mock promises. [153db78]
 - [x] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md) [c21b55a]
 
-## Phase 2: User Dashboard & Profile Integration
+## Phase 2: User Dashboard & Profile Integration [checkpoint: 07a4373]
 - [x] Task: Write Tests for User Dashboard Data Fetching. Create tests in `src/components/__tests__/` that mock API failure and success states for the User Dashboard. [89a37cd]
 - [x] Task: Implement User Dashboard Data Integration. Replace mock data in `src/components/UserProfile.tsx` and related dashboard components. [0498de3]
 - [x] Task: Implement Skeleton Loaders for User Dashboard. Add visual feedback while data is loading. [9af755e]
 - [x] Task: Write Tests for Points Display. Ensure `src/components/PointsDisplay.tsx` correctly handles live data and errors. [78072d6]
 - [x] Task: Implement Points Display Integration. Connect `src/hooks/usePoints.ts` to real backend endpoints. [153db78]
-- [ ] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md) [07a4373]
 
 ## Phase 3: Lawyer Dashboard & Case Management Integration
 - [ ] Task: Write Tests for Lawyer Dashboard. Mock backend responses for case leads and lawyer stats.

@@ -16,3 +16,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: store winrate to case model**
 *Link: [./tracks/winrate_to_case_model_20260131/](./tracks/winrate_to_case_model_20260131/)*
+
+---
+
+- [~] **Track: 查找frontend的假数据，替换为backend的接口真实数据**
+*Link: [./tracks/api_integration_20260131/](./tracks/api_integration_20260131/)*

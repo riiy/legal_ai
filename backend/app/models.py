@@ -105,3 +105,26 @@ class EmailLog(Base):
     error_message = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+
+class SystemSetting(Base):
+    __tablename__ = "system_settings"
+
+    key = Column(String, primary_key=True, index=True)
+    value = Column(String, nullable=False)  # Store as string, cast when reading
+    type = Column(String, nullable=False)  # 'int', 'float', 'bool', 'string', 'json'
+    description = Column(String, nullable=True)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+
+class SystemSettingLog(Base):
+    __tablename__ = "system_setting_logs"
+
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    admin_id = Column(String, nullable=True, index=True)  # Nullable if changed by system/migration
+    key = Column(String, nullable=False, index=True)
+    old_value = Column(String, nullable=True)
+    new_value = Column(String, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

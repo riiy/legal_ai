@@ -13,18 +13,18 @@
     - [x] Sub-task: Create migration/script to populate `SystemSetting` table with existing hardcoded constants (User Reg Bonus, Lawyer Reg Bonus, etc.).
 - [x] Task: Conductor - User Manual Verification 'Backend Infrastructure & Data Model' (Protocol in workflow.md)
 
-## Phase 2: Backend Logic Migration
-- [ ] Task: Refactor `AuthService` (User Registration) to use `SettingsService` for bonus points.
-    - [ ] Sub-task: Update tests to mock `SettingsService`.
-- [ ] Task: Refactor `LawyerService` (Lawyer Registration) to use `SettingsService` for bonus points.
-    - [ ] Sub-task: Update tests.
-- [ ] Task: Refactor `InvitationService` to use `SettingsService` for invite rewards.
-    - [ ] Sub-task: Update tests.
-- [ ] Task: Refactor `DailyCheckinService` to use `SettingsService`.
-    - [ ] Sub-task: Update tests.
-- [ ] Task: Refactor `CaseService` & `AIAnalysisService` for consumption rules (Token cost, Unlock ratio).
-    - [ ] Sub-task: Update tests to ensure cost calculation respects dynamic settings.
-- [ ] Task: Conductor - User Manual Verification 'Backend Logic Migration' (Protocol in workflow.md)
+## Phase 2: Backend Logic Migration [checkpoint: a4bbe52]
+- [x] Task: Refactor `AuthService` (User Registration) to use `SettingsService` for bonus points.
+    - [x] Sub-task: Update tests to mock `SettingsService`.
+- [x] Task: Refactor `LawyerService` (Lawyer Registration) to use `SettingsService` for bonus points.
+    - [x] Sub-task: Update tests.
+- [x] Task: Refactor `InvitationService` to use `SettingsService` for invite rewards.
+    - [x] Sub-task: Update tests.
+- [x] Task: Refactor `DailyCheckinService` to use `SettingsService`.
+    - [x] Sub-task: Update tests.
+- [x] Task: Refactor `CaseService` & `AIAnalysisService` for consumption rules (Token cost, Unlock ratio).
+    - [x] Sub-task: Update tests to ensure cost calculation respects dynamic settings.
+- [x] Task: Conductor - User Manual Verification 'Backend Logic Migration' (Protocol in workflow.md)
 
 ## Phase 3: Admin Frontend Implementation
 - [ ] Task: Create API client methods for Settings (`fetchSettings`, `updateSettings`, `fetchSettingLogs`).

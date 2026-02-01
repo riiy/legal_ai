@@ -42,9 +42,10 @@ async def register_lawyer(
 
     # 创建积分账户并赠送初始积分
     await point_service.create_lawyer_account(new_lawyer.id, db, initial_points=0)
+    reg_points = await point_service.get_lawyer_register_points(db)
     await point_service.add_points(
         "lawyer", new_lawyer.id,
-        point_service.LAWYER_REGISTER_POINTS,
+        reg_points,
         "register", new_lawyer.id,
         "新律师注册赠送",
         db

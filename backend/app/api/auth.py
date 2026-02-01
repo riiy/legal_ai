@@ -135,9 +135,10 @@ async def register(
 
     # 创建积分账户并赠送初始积分
     await point_service.create_user_account(new_user.id, db, initial_points=0)
+    reg_points = await point_service.get_user_register_points(db)
     await point_service.add_points(
         "user", new_user.id,
-        point_service.USER_REGISTER_POINTS,
+        reg_points,
         "register", new_user.id,
         "新用户注册赠送",
         db

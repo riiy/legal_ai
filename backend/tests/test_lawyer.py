@@ -1,6 +1,7 @@
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
 
 @pytest.mark.asyncio
 async def test_register_lawyer(client: AsyncClient):
@@ -23,7 +24,7 @@ async def test_register_lawyer(client: AsyncClient):
     assert "access_token" in data["session"]
 
 @pytest.mark.asyncio
-async def test_login_lawyer(client: AsyncClient):
+async def test_login_lawyer(client: AsyncClient, session: AsyncSession):
     # Register first
     await client.post(
         "/api/lawyer/auth/register",
@@ -38,6 +39,14 @@ async def test_login_lawyer(client: AsyncClient):
         },
     )
     
+    # Manually verify email in DB
+    from app.models import Lawyer
+    from sqlalchemy import select
+    result = await session.execute(select(Lawyer).where(Lawyer.email == "lawyer_login@example.com"))
+    lawyer = result.scalar_one()
+    lawyer.is_email_verified = True
+    await session.commit()
+
     # Login
     response = await client.post(
         "/api/lawyer/auth/login",

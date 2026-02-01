@@ -5,7 +5,7 @@
 """
 
 from datetime import date, datetime
-from typing import Optional, Literal
+from typing import Optional, Literal, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func as sql_func
 from app.point_models import (
@@ -13,20 +13,22 @@ from app.point_models import (
     InvitationCode, InvitationUsage, DailyCheckin, CasePointUsage, LawyerCaseAccess
 )
 from app.models import Case, User
+from app.services.settings_service import SettingsService
 import uuid
 
 
 class PointService:
     """积分服务"""
 
-    # 积分常量配置
-    USER_REGISTER_POINTS = 100      # 新用户注册赠送
-    LAWYER_REGISTER_POINTS = 1000   # 新律师注册赠送
-    INVITE_USER_POINTS = 50         # 邀请新用户成功
-    INVITE_LAWYER_POINTS = 200      # 邀请新律师成功
-    DAILY_CHECKIN_POINTS = 10       # 每日打卡
-    RECHARGE_RATE = 100             # 1元 = 100积分
-    TOKENS_PER_POINT = 1000         # 1积分 = 1000 token
+    # Helper to get settings with fallback to legacy constants if needed
+    async def _get_setting(self, key: str, db: AsyncSession) -> Any:
+        return await SettingsService.get_setting(key, db=db)
+
+    async def get_user_register_points(self, db: AsyncSession) -> int:
+        return await self._get_setting("user_registration_points", db)
+
+    async def get_lawyer_register_points(self, db: AsyncSession) -> int:
+        return await self._get_setting("lawyer_registration_points", db)
 
     # ==================== 账户管理 ====================
 
@@ -239,7 +241,10 @@ class PointService:
         # No status check needed as codes are reusable
         
         # Determine points based on invitee type
-        points = self.INVITE_LAWYER_POINTS if invitee_type == "lawyer" else self.INVITE_USER_POINTS
+        if invitee_type == "lawyer":
+            points = await self._get_setting("lawyer_invite_points", db)
+        else:
+            points = await self._get_setting("user_invite_points", db)
 
         # Record usage
         usage = InvitationUsage(
@@ -317,12 +322,14 @@ class PointService:
                 "today_checked": True
             }
 
+        points_awarded = await self._get_setting("daily_checkin_points", db)
+
         # 创建打卡记录
         checkin = DailyCheckin(
             account_type=account_type,
             account_id=account_id,
             checkin_date=today,
-            points_awarded=self.DAILY_CHECKIN_POINTS
+            points_awarded=points_awarded
         )
         db.add(checkin)
 
@@ -330,7 +337,7 @@ class PointService:
         await self.add_points(
             account_type,
             account_id,
-            self.DAILY_CHECKIN_POINTS,
+            points_awarded,
             "checkin",
             str(today),
             "每日打卡",
@@ -339,16 +346,16 @@ class PointService:
 
         return {
             "success": True,
-            "points_awarded": self.DAILY_CHECKIN_POINTS,
-            "message": f"打卡成功！获得{self.DAILY_CHECKIN_POINTS}积分",
+            "points_awarded": points_awarded,
+            "message": f"打卡成功！获得{points_awarded}积分",
             "today_checked": True
         }
 
     # ==================== 案件积分 ====================
 
-    def calculate_points_from_tokens(self, tokens: int) -> int:
+    def calculate_points_from_tokens(self, tokens: int, tokens_per_point: int) -> int:
         """根据token数计算积分消耗"""
-        return (tokens + self.TOKENS_PER_POINT - 1) // self.TOKENS_PER_POINT  # 向上取整
+        return (tokens + tokens_per_point - 1) // tokens_per_point  # 向上取整
 
     async def can_user_create_case(self, user_id: str, db: AsyncSession) -> bool:
         """检查用户是否有足够积分创建案件"""
@@ -363,7 +370,8 @@ class PointService:
         db: AsyncSession
     ) -> Optional[CasePointUsage]:
         """消耗案件创建的token并扣除积分"""
-        points_cost = self.calculate_points_from_tokens(tokens_used)
+        tokens_per_point = await self._get_setting("token_cost_ratio", db)
+        points_cost = self.calculate_points_from_tokens(tokens_used, tokens_per_point)
         
         if points_cost <= 0:
             return None
@@ -442,7 +450,8 @@ class PointService:
 
         # 计算需要的积分（案件积分的50%）
         case_points = await self.get_case_points_cost(case_id, db)
-        points_needed = max(1, case_points // 2)  # 至少1积分
+        unlock_ratio = await self._get_setting("case_unlock_ratio", db)
+        points_needed = max(1, int(case_points * unlock_ratio))  # 至少1积分
 
         # 检查余额
         balance = await self.get_lawyer_balance(lawyer_id, db)
@@ -514,7 +523,8 @@ class PointService:
 
         # 计算需要的积分（案件积分的50%）
         case_points = await self.get_case_points_cost(case_id, db)
-        points_needed = max(1, case_points // 2)
+        contact_ratio = await self._get_setting("contact_unlock_ratio", db)
+        points_needed = max(1, int(case_points * contact_ratio))
 
         # 检查余额
         balance = await self.get_lawyer_balance(lawyer_id, db)
@@ -560,7 +570,8 @@ class PointService:
         db: AsyncSession
     ) -> dict:
         """律师充值"""
-        points_to_add = amount_yuan * self.RECHARGE_RATE
+        recharge_rate = await self._get_setting("lawyer_recharge_rate", db)
+        points_to_add = amount_yuan * recharge_rate
 
         # 获取账户
         account = await self.get_lawyer_account(lawyer_id, db)

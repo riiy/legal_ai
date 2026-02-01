@@ -26,14 +26,14 @@
     - [x] Sub-task: Update tests to ensure cost calculation respects dynamic settings.
 - [x] Task: Conductor - User Manual Verification 'Backend Logic Migration' (Protocol in workflow.md)
 
-## Phase 3: Admin Frontend Implementation
-- [ ] Task: Create API client methods for Settings (`fetchSettings`, `updateSettings`, `fetchSettingLogs`).
-- [ ] Task: Implement `SettingsPage` in Admin Dashboard.
-    - [ ] Sub-task: UI layout with table/list of settings.
-    - [ ] Sub-task: Edit functionality (Inline or Modal).
-    - [ ] Sub-task: Validation feedback display.
-- [ ] Task: Implement `AuditLogViewer` component in Admin Dashboard.
-- [ ] Task: Conductor - User Manual Verification 'Admin Frontend Implementation' (Protocol in workflow.md)
+## Phase 3: Admin Frontend Implementation [checkpoint: 08989cb]
+- [x] Task: Create API client methods for Settings (`fetchSettings`, `updateSettings`, `fetchSettingLogs`).
+- [x] Task: Implement `SettingsPage` in Admin Dashboard.
+    - [x] Sub-task: UI layout with table/list of settings.
+    - [x] Sub-task: Edit functionality (Inline or Modal).
+    - [x] Sub-task: Validation feedback display.
+- [x] Task: Implement `AuditLogViewer` component in Admin Dashboard.
+- [x] Task: Conductor - User Manual Verification 'Admin Frontend Implementation' (Protocol in workflow.md)
 
 ## Phase 4: Integration & Final Polish
 - [ ] Task: End-to-End Test: Admin changes "User Registration Bonus", New User registers, Verify points.

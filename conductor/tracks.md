@@ -30,3 +30,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: update the deploy tasks when the remote server git commit behind the origin run the next task**
 *Link: [./tracks/conditional_backend_deploy_20260201/](./tracks/conditional_backend_deploy_20260201/)*
+
+---
+
+- [x] **Track: 实现积分系统各项设置可配置**
+*Link: [./tracks/configurable_points_settings_20260201/](./tracks/configurable_points_settings_20260201/)*

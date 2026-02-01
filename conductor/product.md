@@ -34,16 +34,17 @@ An AI-powered legal consultation platform that simplifies access to legal advice
 
 ### Admin Dashboard
 - **Platform Analytics**: Dashboard for monitoring user/lawyer growth and point economy health.
-- **Management**: User and lawyer management tools.
+- **Management**: User and lawyer management tools, including **Dynamic System Settings** for point economy configuration.
 
 ### Points Economy
-- **Earning**:
-    - Registration bonus (Users: 50 points, Lawyers: 100 points).
-    - Daily check-ins (10 points).
-    - Referral system (Invite friends to earn points).
-- **Spending**:
-    - Users: Case chat (based on token usage, 1 point ≈ 1000 tokens).
-    - Lawyers: Unlocking case details (e.g., 20 points) and contact info (e.g., 50 points).
+Points values for earning and spending are **dynamically configurable** by administrators via the dashboard.
+- **Earning Scenarios**:
+    - Registration bonuses for users and lawyers.
+    - Daily check-ins.
+    - Referral/Invitation rewards.
+- **Spending Scenarios**:
+    - Users: Case analysis (AI token-based consumption).
+    - Lawyers: Unlocking case details and contact information (based on case value ratios).
 
 ### Security & Integrity
 - **Email Verification**: Mandatory for all accounts.

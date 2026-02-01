@@ -25,3 +25,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 解决案件的胜诉率没有显示的bug**
 *Link: [./tracks/display_win_rate_20260201/](./tracks/display_win_rate_20260201/)*
+
+---
+
+- [x] **Track: update the deploy tasks when the remote server git commit behind the origin run the next task**
+*Link: [./tracks/conditional_backend_deploy_20260201/](./tracks/conditional_backend_deploy_20260201/)*

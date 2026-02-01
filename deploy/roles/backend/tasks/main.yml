@@ -21,6 +21,27 @@
   become_user: "{{ deploy_user }}"
   when: git_repo_stat.stat.exists
 
+- name: Fetch latest changes from remote
+  command: git fetch origin
+  args:
+    chdir: "{{ deploy_path }}"
+  become_user: "{{ deploy_user }}"
+  when: git_repo_stat.stat.exists
+  changed_when: false
+
+- name: Check if local branch is behind remote
+  shell: "git rev-list HEAD..origin/{{ repo_branch }} --count"
+  args:
+    chdir: "{{ deploy_path }}"
+  become_user: "{{ deploy_user }}"
+  when: git_repo_stat.stat.exists
+  register: git_behind_count
+  changed_when: false
+
+- name: Set backend update flag
+  set_fact:
+    backend_needs_update: "{{ not git_repo_stat.stat.exists or (git_behind_count.stdout | int > 0) }}"
+
 - name: Pull source code from Git
   git:
     repo: "{{ repo_url }}"
@@ -29,11 +50,8 @@
     accept_hostkey: yes
     force: yes
   become_user: "{{ deploy_user }}"
+  when: backend_needs_update
   register: git_pull
-
-- name: Set backend update flag
-  set_fact:
-    backend_updated: "{{ git_pull.changed and (backend_changed.stdout != '' or git_pull.before == '0000000000000000000000000000000000000000') }}"
 
 - name: Generate .env from template
   template:
@@ -42,6 +60,7 @@
     owner: "{{ deploy_user }}"
     group: "{{ deploy_user }}"
     mode: '0600'
+  when: backend_needs_update
   notify: Restart Backend
 
 - name: Install dependencies with uv sync
@@ -49,6 +68,15 @@
   args:
     chdir: "{{ backend_path }}"
   become_user: "{{ deploy_user }}"
+  when: backend_needs_update
+  notify: Restart Backend
+
+- name: Run database migrations
+  shell: "/home/lighthouse/.local/bin/uv run alembic upgrade head"
+  args:
+    chdir: "{{ backend_path }}"
+  become_user: "{{ deploy_user }}"
+  when: backend_needs_update
   notify: Restart Backend
 
 - name: Create Systemd unit file
@@ -56,6 +84,7 @@
     src: backend.service.j2
     dest: /etc/systemd/system/backend.service
   become: yes
+  when: backend_needs_update
   notify: Restart Backend
 
 - name: Enable and start backend service
@@ -65,3 +94,4 @@
     state: started
     daemon_reload: yes
   become: yes
+  when: backend_needs_update

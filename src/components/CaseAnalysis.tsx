@@ -36,6 +36,7 @@ interface CaseData {
   id?: string;
   conversation: Message[];
   evidence: Evidence[];
+  winRate?: number | null;
   analysis?: Analysis;
 }
 
@@ -53,12 +54,12 @@ export function CaseAnalysis({
   onPrev,
 }: CaseAnalysisProps) {
   const { session } = useAuth();
-  const [isAnalyzing, setIsAnalyzing] = useState(!caseData.analysis);
+  const [isAnalyzing, setIsAnalyzing] = useState(!caseData.analysis && !caseData.winRate);
   const [showVerdict, setShowVerdict] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!caseData.analysis) {
+    if (!caseData.analysis && !caseData.winRate) {
       performAnalysis();
     }
   }, []);
@@ -171,7 +172,10 @@ export function CaseAnalysis({
     );
   }
 
-  if (!caseData.analysis) return null;
+  // Allow display if either analysis or top-level winRate is present
+  if (!caseData.analysis && (caseData.winRate === undefined || caseData.winRate === null)) return null;
+
+  const displayWinRate = caseData.winRate ?? caseData.analysis?.winRate ?? 0;
 
   return (
     <div className="space-y-6">
@@ -182,7 +186,7 @@ export function CaseAnalysis({
             <div className="flex items-center gap-2 mb-2">
               <Scale className="w-6 h-6" />
               <h2 className="font-semibold text-lg">案件胜算分析</h2>
-              {caseData.analysis.legalField && (
+              {caseData.analysis?.legalField && (
                 <span className="px-2 py-0.5 bg-white/20 rounded text-xs font-medium border border-white/30 ml-2">
                   {caseData.analysis.legalField}
                 </span>
@@ -192,10 +196,10 @@ export function CaseAnalysis({
           </div>
           <div className="text-right">
             <div className="text-5xl font-bold mb-1">
-              {caseData.analysis.winRate}%
+              {displayWinRate}%
             </div>
             <div className="text-blue-100">
-              胜诉可能性：{getWinRateLabel(caseData.analysis.winRate)}
+              胜诉可能性：{getWinRateLabel(displayWinRate)}
             </div>
           </div>
         </div>
@@ -207,7 +211,7 @@ export function CaseAnalysis({
               <p className="text-sm text-blue-50 mb-2">
                 该评估综合考虑了案件事实、证据强度、法律适用、司法实践等多个维度。实际结果可能受到具体审理法院、法官自由裁量等因素影响。
               </p>
-              {caseData.analysis.successJustification && caseData.analysis.successJustification.length > 0 && (
+              {caseData.analysis?.successJustification && caseData.analysis.successJustification.length > 0 && (
                 <ul className="mt-3 space-y-2 border-t border-white/10 pt-3">
                   {caseData.analysis.successJustification.map((item, idx) => (
                     <li key={idx} className="text-xs text-blue-100 flex items-start gap-2">
@@ -223,75 +227,79 @@ export function CaseAnalysis({
       </div>
 
       {/* Analysis Summary */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <FileText className="w-6 h-6 text-blue-600" />
-          <h2 className="font-semibold text-gray-900">案情分析报告</h2>
-        </div>
-
-        <div className="prose max-w-none">
-          <div className="whitespace-pre-wrap text-gray-700 leading-relaxed">
-            {caseData.analysis.summary}
+      {caseData.analysis && (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <div className="flex items-center gap-2 mb-4">
+            <FileText className="w-6 h-6 text-blue-600" />
+            <h2 className="font-semibold text-gray-900">案情分析报告</h2>
           </div>
-        </div>
 
-        {/* Key Points */}
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <CheckCircle className="w-5 h-5 text-green-600" />
-              <h4 className="font-medium text-green-900">证据充分</h4>
+          <div className="prose max-w-none">
+            <div className="whitespace-pre-wrap text-gray-700 leading-relaxed">
+              {caseData.analysis.summary}
             </div>
-            <p className="text-sm text-green-700">
-              已提交{caseData.evidence.length}项证据材料
-            </p>
           </div>
 
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Clock className="w-5 h-5 text-blue-600" />
-              <h4 className="font-medium text-blue-900">预计周期</h4>
+          {/* Key Points */}
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <CheckCircle className="w-5 h-5 text-green-600" />
+                <h4 className="font-medium text-green-900">证据充分</h4>
+              </div>
+              <p className="text-sm text-green-700">
+                已提交{caseData.evidence.length}项证据材料
+              </p>
             </div>
-            <p className="text-sm text-blue-700">一审约3-6个月</p>
-          </div>
 
-          <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <DollarSign className="w-5 h-5 text-purple-600" />
-              <h4 className="font-medium text-purple-900">诉讼成本</h4>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <Clock className="w-5 h-5 text-blue-600" />
+                <h4 className="font-medium text-blue-900">预计周期</h4>
+              </div>
+              <p className="text-sm text-blue-700">一审约3-6个月</p>
             </div>
-            <p className="text-sm text-purple-700">评估中等水平</p>
+
+            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <DollarSign className="w-5 h-5 text-purple-600" />
+                <h4 className="font-medium text-purple-900">诉讼成本</h4>
+              </div>
+              <p className="text-sm text-purple-700">评估中等水平</p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Simulated Verdict */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-6 h-6 text-amber-600" />
-            <h2 className="font-semibold text-gray-900">模拟判决书</h2>
-          </div>
-          <button
-            onClick={() => setShowVerdict(!showVerdict)}
-            className="text-sm text-blue-600 hover:text-blue-700 font-medium"
-          >
-            {showVerdict ? '收起' : '展开查看'}
-          </button>
-        </div>
-
-        <p className="text-sm text-gray-600 mb-4">
-          以下判决书由AI根据类似案例生成，仅供参考。实际判决结果以法院裁定为准。
-        </p>
-
-        {showVerdict && (
-          <div className="bg-gray-50 rounded-lg p-6 border border-gray-200">
-            <div className="whitespace-pre-wrap text-sm text-gray-800 font-mono leading-relaxed">
-              {caseData.analysis.verdict}
+      {caseData.analysis && (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-6 h-6 text-amber-600" />
+              <h2 className="font-semibold text-gray-900">模拟判决书</h2>
             </div>
+            <button
+              onClick={() => setShowVerdict(!showVerdict)}
+              className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+            >
+              {showVerdict ? '收起' : '展开查看'}
+            </button>
           </div>
-        )}
-      </div>
+
+          <p className="text-sm text-gray-600 mb-4">
+            以下判决书由AI根据类似案例生成，仅供参考。实际判决结果以法院裁定为准。
+          </p>
+
+          {showVerdict && (
+            <div className="bg-gray-50 rounded-lg p-6 border border-gray-200">
+              <div className="whitespace-pre-wrap text-sm text-gray-800 font-mono leading-relaxed">
+                {caseData.analysis.verdict}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Navigation */}
       <div className="flex gap-3">

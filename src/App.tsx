@@ -25,10 +25,13 @@ interface CaseData {
   conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
   evidence: Array<{ id: string; name: string; type: string; file?: File }>;
   evidenceChecklist?: Array<{ item: string; status: 'available' | 'missing' }>;
+  winRate?: number | null;
   analysis?: {
     winRate: number;
     summary: string;
     verdict: string;
+    legalField?: string;
+    successJustification?: string[];
   };
   createdAt?: string;
   updatedAt?: string;
@@ -238,7 +241,7 @@ function MainApp() {
         {currentStep === 3 && (
           <CaseAnalysis
             caseData={caseData}
-            onUpdateAnalysis={(analysis) => updateCaseData({ analysis })}
+            onUpdateAnalysis={(analysis) => updateCaseData({ analysis, winRate: analysis.winRate })}
             onNext={handleNextStep}
             onPrev={handlePrevStep}
           />

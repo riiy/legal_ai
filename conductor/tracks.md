@@ -21,3 +21,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [~] **Track: 查找frontend的假数据，替换为backend的接口真实数据**
 *Link: [./tracks/api_integration_20260131/](./tracks/api_integration_20260131/)*
+---
+
+- [x] **Track: 解决案件的胜诉率没有显示的bug**
+*Link: [./tracks/display_win_rate_20260201/](./tracks/display_win_rate_20260201/)*

@@ -26,11 +26,14 @@ interface Analysis {
   winRate: number;
   summary: string;
   verdict: string;
+  legalField?: string;
+  successJustification?: string[];
 }
 
 interface CaseData {
   conversation: Message[];
   evidence: Evidence[];
+  winRate?: number | null;
   analysis?: Analysis;
 }
 
@@ -132,7 +135,7 @@ export function LawyerRecommendation({
       </div>
 
       {/* Case Win Rate Summary */}
-      {caseData.analysis && (
+      {((caseData.winRate !== undefined && caseData.winRate !== null) || caseData.analysis) && (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -146,10 +149,10 @@ export function LawyerRecommendation({
             </div>
             <div className="text-right">
               <div className="text-3xl font-bold text-blue-600">
-                {caseData.analysis.winRate}%
+                {caseData.winRate ?? caseData.analysis?.winRate}%
               </div>
               <div className="text-xs text-gray-500 mt-1">
-                胜诉可能性：{getWinRateLabel(caseData.analysis.winRate)}
+                胜诉可能性：{getWinRateLabel(caseData.winRate ?? caseData.analysis?.winRate ?? 0)}
               </div>
             </div>
           </div>

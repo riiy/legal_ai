@@ -23,6 +23,7 @@ import {
   X,
   Calendar,
   Eye,
+  MessageSquare,
 } from 'lucide-react';
 import { PointsDisplay } from './PointsDisplay';
 import { LawyerRecharge } from './LawyerRecharge';
@@ -47,10 +48,14 @@ const SPECIALTIES = [
 
 export function LawyerDashboard() {
   const { lawyer, logout, updateProfile } = useLawyerAuth();
-  const { cases, isLoading: casesLoading, unlockDetail } = useLawyerCases();
+  const { cases, isLoading: casesLoading, unlockDetail, getCaseDetail } = useLawyerCases();
   const [activeTab, setActiveTab] = useState<'overview' | 'points' | 'profile'>('overview');
   const [isEditing, setIsEditing] = useState(false);
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
+  // Add CaseDetailForLawyer type import or use any for now if not imported (ideally import it)
+  // But to be safe and quick, I'll use any for the state type or infer it
+  const [caseDetail, setCaseDetail] = useState<any | null>(null);
+
   const [editForm, setEditForm] = useState({
     name: '',
     phone: '',
@@ -69,6 +74,18 @@ export function LawyerDashboard() {
       toast.error(err instanceof Error ? err.message : '解锁失败');
     }
   };
+
+  const handleViewDetail = async (caseId: string) => {
+    setSelectedCaseId(caseId);
+    try {
+      const detail = await getCaseDetail(caseId);
+      setCaseDetail(detail);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '获取详情失败');
+      setSelectedCaseId(null);
+    }
+  };
+
 
   useEffect(() => {
     if (lawyer) {
@@ -345,6 +362,7 @@ export function LawyerDashboard() {
                             </button>
                           ) : (
                             <button
+                              onClick={() => handleViewDetail(c.id)}
                               className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center gap-2"
                             >
                               <Eye className="w-4 h-4" />
@@ -634,6 +652,71 @@ export function LawyerDashboard() {
           </div>
         )}
       </main>
+
+      {/* Case Detail Modal */}
+      {selectedCaseId && caseDetail && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-6">
+          <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+              <h3 className="text-xl font-semibold text-gray-900">案件详情</h3>
+              <button
+                onClick={() => { setSelectedCaseId(null); setCaseDetail(null); }}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            <div className="p-6 space-y-6">
+              {/* Win Rate Banner */}
+              <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-4 flex items-center justify-between">
+                <div>
+                  <div className="text-sm text-indigo-800 font-medium">AI 胜算评估</div>
+                  <div className="text-xs text-indigo-600 mt-1">基于案情描述与证据分析</div>
+                </div>
+                <div className="text-2xl font-bold text-indigo-700">
+                  {caseDetail.win_rate !== null ? `${caseDetail.win_rate}%` : '分析中'}
+                </div>
+              </div>
+
+              {/* Analysis */}
+              {caseDetail.analysis && (
+                <div>
+                  <h4 className="font-medium text-gray-900 mb-2 flex items-center gap-2">
+                    <FileText className="w-5 h-5 text-gray-500" />
+                    案情分析
+                  </h4>
+                  <div className="bg-gray-50 rounded-lg p-4 text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">
+                    {caseDetail.analysis.summary}
+                  </div>
+                </div>
+              )}
+              
+              {/* Conversation */}
+              <div>
+                <h4 className="font-medium text-gray-900 mb-2 flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5 text-gray-500" />
+                  对话记录
+                </h4>
+                <div className="space-y-4">
+                   {caseDetail.conversation.map((msg: any, idx: number) => (
+                      <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                        <div className={`max-w-[80%] rounded-lg p-3 text-sm ${
+                          msg.role === 'user' 
+                            ? 'bg-indigo-600 text-white' 
+                            : 'bg-gray-100 text-gray-800'
+                        }`}>
+                          {msg.content}
+                        </div>
+                      </div>
+                   ))}
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+

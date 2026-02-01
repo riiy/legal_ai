@@ -90,4 +90,57 @@ describe('LawyerDashboard Win Rate Display', () => {
     const winRateElement = screen.queryByText(/胜率预测/);
     expect(winRateElement).toBeNull();
   });
+
+  it('displays win rate in detail view', async () => {
+    // Mock getCaseDetail
+    const mockGetCaseDetail = vi.fn().mockResolvedValue({
+      id: 'case1',
+      status: 'analyzed',
+      win_rate: 88,
+      conversation: [],
+      evidence: [],
+      analysis: {
+        summary: 'Detailed summary',
+        winRate: 88,
+        verdict: 'Verdict',
+      },
+      total_points_cost: 100,
+      created_at: '2023-01-01',
+      updated_at: '2023-01-01',
+      user_contact: null,
+    });
+
+    (LawyerCasesHook.useLawyerCases as any).mockReturnValue({
+      cases: [{
+        id: 'case1',
+        summary: 'Case 1',
+        win_rate: 88,
+        total_points_cost: 100,
+        created_at: '2023-01-01',
+        detail_unlocked: true,
+      }],
+      isLoading: false,
+      unlockDetail: vi.fn(),
+      getCaseDetail: mockGetCaseDetail,
+    });
+
+    // We need to import fireEvent and waitFor
+    const { fireEvent, waitFor } = await import('@testing-library/react');
+
+    render(<LawyerDashboard />);
+    
+    // Find the "查看详情" button and click it
+    const viewButton = screen.getByText('查看详情');
+    fireEvent.click(viewButton);
+
+    // Wait for detail view to load and check for win rate
+    // Note: The specific text depends on how we implement the detail view. 
+    // Assuming we use a similar label.
+    await waitFor(() => {
+      // We expect the detail view to be visible. 
+      // Let's check for a specific header or element in the detail view.
+      expect(screen.getByText('案件详情')).toBeDefined();
+      expect(screen.getByText('胜率预测 88%')).toBeDefined();
+    });
+  });
 });

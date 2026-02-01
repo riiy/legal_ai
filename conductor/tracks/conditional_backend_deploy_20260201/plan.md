@@ -13,13 +13,13 @@ Optimize the Ansible backend deployment by only running heavy tasks (pull, build
     - Add `when: backend_needs_update` to tasks involving `git pull`, `uv sync`, `alembic upgrade`, and `systemd` service management.
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Analysis and Implementation' (Protocol in workflow.md) 1ed5970
 
-## Phase 2: Verification
+## Phase 2: Verification [checkpoint: 2d78354]
 
-- [ ] Task: Verify deployment skips when up-to-date
+- [x] Task: Verify deployment skips when up-to-date 6a2b8dd
     - Run the deployment playbook on a server that is already updated.
     - Confirm that heavy tasks are marked as "skipped".
-- [ ] Task: Verify deployment executes when behind origin
+- [x] Task: Verify deployment executes when behind origin 6a2b8dd
     - Push a dummy commit to origin (or use an older version on the server).
     - Run the deployment playbook.
     - Confirm that heavy tasks are executed as expected.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Verification' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Verification' (Protocol in workflow.md) 2d78354

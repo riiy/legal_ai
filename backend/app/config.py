@@ -3,6 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     DATABASE_URL: str
+    ECHO_SQL: bool = True
     SECRET_KEY: str = "secret"
     OPENAI_API_KEY: str | None = None
     OPENAI_BASE_URL: str | None = None

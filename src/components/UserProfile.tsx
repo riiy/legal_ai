@@ -274,7 +274,12 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
                             <CheckCircle className="w-4 h-4" />
                             胜算 {caseItem.winRate ?? caseItem.analysis?.winRate}%
                           </div>
-                        ) : null}
+                        ) : (
+                          <div className="flex items-center gap-1 text-gray-400">
+                            <Clock className="w-4 h-4" />
+                            分析中...
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">

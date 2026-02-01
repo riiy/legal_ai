@@ -72,7 +72,7 @@ describe('LawyerDashboard Win Rate Display', () => {
     expect(screen.getByText('胜率预测 0%')).toBeDefined();
   });
 
-  it('does not display win rate when it is null', () => {
+  it('displays fallback when win rate is null', () => {
     (LawyerCasesHook.useLawyerCases as any).mockReturnValue({
       cases: [{
         id: 'case3',
@@ -87,8 +87,7 @@ describe('LawyerDashboard Win Rate Display', () => {
     });
 
     render(<LawyerDashboard />);
-    const winRateElement = screen.queryByText(/胜率预测/);
-    expect(winRateElement).toBeNull();
+    expect(screen.getByText('胜率计算中')).toBeDefined();
   });
 
   it('displays win rate in detail view', async () => {

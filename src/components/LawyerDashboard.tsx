@@ -24,6 +24,7 @@ import {
   Calendar,
   Eye,
   MessageSquare,
+  Clock,
 } from 'lucide-react';
 import { PointsDisplay } from './PointsDisplay';
 import { LawyerRecharge } from './LawyerRecharge';
@@ -343,10 +344,15 @@ export function LawyerDashboard() {
                               <Calendar className="w-4 h-4" />
                               发布于 {new Date(c.created_at).toLocaleDateString('zh-CN')}
                             </div>
-                            {c.win_rate !== null && (
+                            {c.win_rate !== null ? (
                               <div className="flex items-center gap-1 text-green-600">
                                 <CheckCircle className="w-4 h-4" />
                                 胜率预测 {c.win_rate}%
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-1 text-gray-400">
+                                <Clock className="w-4 h-4" />
+                                胜率计算中
                               </div>
                             )}
                           </div>

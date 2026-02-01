@@ -31,16 +31,6 @@
   become_user: "{{ deploy_user }}"
   register: git_pull
 
-- name: Check for changes in backend directory
-  shell: "git diff --name-only {{ git_pull.before }} {{ git_pull.after }} | grep '^backend/'"
-  args:
-    chdir: "{{ deploy_path }}"
-  become_user: "{{ deploy_user }}"
-  register: backend_changed
-  failed_when: false
-  changed_when: false
-  when: git_pull.changed and git_pull.before is defined and git_pull.before != "0000000000000000000000000000000000000000"
-
 - name: Set backend update flag
   set_fact:
     backend_updated: "{{ git_pull.changed and (backend_changed.stdout != '' or git_pull.before == '0000000000000000000000000000000000000000') }}"
@@ -59,7 +49,6 @@
   args:
     chdir: "{{ backend_path }}"
   become_user: "{{ deploy_user }}"
-  when: backend_updated
   notify: Restart Backend
 
 - name: Create Systemd unit file
@@ -67,7 +56,6 @@
     src: backend.service.j2
     dest: /etc/systemd/system/backend.service
   become: yes
-  when: backend_updated
   notify: Restart Backend
 
 - name: Enable and start backend service
@@ -76,5 +64,4 @@
     enabled: yes
     state: started
     daemon_reload: yes
-  when: backend_updated
   become: yes

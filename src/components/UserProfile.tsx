@@ -22,6 +22,7 @@ interface SavedCase {
   userId: string;
   conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
   evidence: Array<{ id: string; name: string; type: string }>;
+  winRate?: number | null;
   analysis?: {
     winRate: number;
     summary: string;
@@ -268,12 +269,12 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
                             'zh-CN'
                           )}
                         </div>
-                        {caseItem.analysis && (
+                        {(caseItem.winRate !== undefined && caseItem.winRate !== null) || caseItem.analysis ? (
                           <div className="flex items-center gap-1 text-green-600">
                             <CheckCircle className="w-4 h-4" />
-                            胜算 {caseItem.analysis.winRate}%
+                            胜算 {caseItem.winRate ?? caseItem.analysis?.winRate}%
                           </div>
-                        )}
+                        ) : null}
                       </div>
 
                       <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">

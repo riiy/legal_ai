@@ -9,6 +9,7 @@ export interface CaseData {
   conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
   evidence: Array<{ id: string; name: string; type: string; url?: string; file?: File }>;
   evidenceChecklist?: Array<{ item: string; status: 'available' | 'missing' }>;
+  winRate?: number | null;
   analysis?: {
     winRate: number;
     summary: string;
@@ -54,6 +55,7 @@ export function useCases() {
         createdAt: c.created_at,
         updatedAt: c.updated_at,
         evidenceChecklist: c.evidence_checklist,
+        winRate: c.win_rate,
         analysis: c.analysis ? {
           summary: c.analysis.summary,
           winRate: typeof c.analysis.win_rate === 'string' 

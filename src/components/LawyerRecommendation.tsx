@@ -61,12 +61,14 @@ export function LawyerRecommendation({
   onPrev,
   onNewCase,
 }: LawyerRecommendationProps) {
-
-
-
-
   const [lawyers, setLawyers] = useState<Lawyer[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const getWinRateLabel = (rate: number) => {
+    if (rate >= 70) return '较高';
+    if (rate >= 50) return '中等';
+    return '较低';
+  };
 
   useEffect(() => {
     const fetchLawyers = async () => {
@@ -128,6 +130,31 @@ export function LawyerRecommendation({
           根据您的案件类型和需求，为您推荐以下专业律师。律师将收到您的案件信息，并主动与您联系。
         </p>
       </div>
+
+      {/* Case Win Rate Summary */}
+      {caseData.analysis && (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                <TrendingUp className="w-6 h-6 text-blue-600" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900">案件胜算分析</h3>
+                <p className="text-sm text-gray-500">基于 AI 法律模型的评估结果</p>
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="text-3xl font-bold text-blue-600">
+                {caseData.analysis.winRate}%
+              </div>
+              <div className="text-xs text-gray-500 mt-1">
+                胜诉可能性：{getWinRateLabel(caseData.analysis.winRate)}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <div className="flex justify-center items-center py-12">

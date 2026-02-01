@@ -5,6 +5,7 @@ from sqlalchemy import select, delete
 from typing import List
 from app.database import get_db
 from app.models import Case, User
+from app.point_models import CasePointUsage, LawyerCaseAccess
 from app.schemas import CaseCreate, CaseResponse, CaseListResponse, ChatRequest
 from app.auth_utils import get_current_user
 from app.services.ai_service import ai_service
@@ -57,7 +58,11 @@ async def get_cases(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    result = await db.execute(select(Case).where(Case.user_id == current_user.id).order_by(Case.updated_at.desc()))
+    result = await db.execute(
+        select(Case)
+        .where(Case.user_id == current_user.id, Case.is_deleted == False)
+        .order_by(Case.updated_at.desc())
+    )
     cases = result.scalars().all()
     return {"cases": cases}
 
@@ -67,7 +72,13 @@ async def get_case(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    result = await db.execute(select(Case).where(Case.id == case_id, Case.user_id == current_user.id))
+    result = await db.execute(
+        select(Case).where(
+            Case.id == case_id, 
+            Case.user_id == current_user.id,
+            Case.is_deleted == False
+        )
+    )
     case = result.scalars().first()
     
     if not case:
@@ -81,13 +92,21 @@ async def delete_case(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    result = await db.execute(select(Case).where(Case.id == case_id, Case.user_id == current_user.id))
+    result = await db.execute(
+        select(Case).where(
+            Case.id == case_id, 
+            Case.user_id == current_user.id,
+            Case.is_deleted == False
+        )
+    )
     case = result.scalars().first()
     
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
         
-    await db.delete(case)
+    # Soft delete: just mark as deleted
+    case.is_deleted = True
+    db.add(case)
     await db.commit()
     
     return {"success": True}

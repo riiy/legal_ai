@@ -29,8 +29,8 @@ async def get_cases_for_lawyer(
     offset: int = Query(0, ge=0)
 ):
     """获取案件列表（律师视角，只显示摘要）"""
-    # 查询所有已分析完成的案件
-    query = select(Case).where(Case.status == "analyzed")
+    # 查询所有已分析完成且未删除的案件
+    query = select(Case).where(Case.status == "analyzed", Case.is_deleted == False)
     
     if status:
         query = query.where(Case.status == status)
@@ -75,8 +75,8 @@ async def get_case_access_status(
     db: AsyncSession = Depends(get_db)
 ):
     """获取案件访问状态和解锁费用"""
-    # 检查案件是否存在
-    result = await db.execute(select(Case).where(Case.id == case_id))
+    # 检查案件是否存在且未删除
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.is_deleted == False))
     case = result.scalars().first()
     if not case:
         raise HTTPException(status_code=404, detail="案件不存在")
@@ -102,8 +102,8 @@ async def unlock_case_detail(
     db: AsyncSession = Depends(get_db)
 ):
     """解锁案件详情（扣除50%积分）"""
-    # 检查案件是否存在
-    result = await db.execute(select(Case).where(Case.id == case_id))
+    # 检查案件是否存在且未删除
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.is_deleted == False))
     case = result.scalars().first()
     if not case:
         raise HTTPException(status_code=404, detail="案件不存在")
@@ -126,8 +126,8 @@ async def unlock_case_contact(
     db: AsyncSession = Depends(get_db)
 ):
     """解锁用户联系方式（扣除另外50%积分）"""
-    # 检查案件是否存在
-    result = await db.execute(select(Case).where(Case.id == case_id))
+    # 检查案件是否存在且未删除
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.is_deleted == False))
     case = result.scalars().first()
     if not case:
         raise HTTPException(status_code=404, detail="案件不存在")
@@ -150,8 +150,8 @@ async def get_case_detail_for_lawyer(
     db: AsyncSession = Depends(get_db)
 ):
     """获取案件详情（需要先解锁）"""
-    # 检查案件是否存在
-    result = await db.execute(select(Case).where(Case.id == case_id))
+    # 检查案件是否存在且未删除
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.is_deleted == False))
     case = result.scalars().first()
     if not case:
         raise HTTPException(status_code=404, detail="案件不存在")

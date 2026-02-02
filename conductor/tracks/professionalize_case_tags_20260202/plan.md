@@ -15,7 +15,7 @@
 - [x] Task: Run validation script and ensure all sections pass.
 - [x] Task: Conductor - User Manual Verification 'Implementation (TDD)' (Protocol in workflow.md)
 
-## Phase 3: Final Review and Cleanup
-- [ ] Task: Perform a final manual proofread of `cases_tags.md` for terminology accuracy.
-- [ ] Task: Remove any obsolete "historical" categories unless explicitly required for context.
-- [ ] Task: Conductor - User Manual Verification 'Final Review and Cleanup' (Protocol in workflow.md)
+## Phase 3: Final Review and Cleanup [checkpoint: 2ac5233]
+- [x] Task: Perform a final manual proofread of `cases_tags.md` for terminology accuracy.
+- [x] Task: Remove any obsolete "historical" categories unless explicitly required for context.
+- [x] Task: Conductor - User Manual Verification 'Final Review and Cleanup' (Protocol in workflow.md)

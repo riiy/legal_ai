@@ -40,3 +40,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: update @cases_tags.md , 内容更专业一些**
 *Link: [./tracks/professionalize_case_tags_20260202/](./tracks/professionalize_case_tags_20260202/)*
+
+---
+
+- [ ] **Track: 更新律师的专业领域，使专业领域的范围包含所有的案由分类**
+*Link: [./tracks/lawyer_expertise_update_20260202/](./tracks/lawyer_expertise_update_20260202/)*

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Mail, Lock, User, Eye, EyeOff, Shield, Briefcase, CreditCard, Building2 } from 'lucide-react';
+import { CaseTagSelect } from './CaseTagSelect';
 
 interface LawyerAuthPageProps {
   onLogin: (email: string, password: string) => void;
@@ -14,19 +15,6 @@ interface LawyerAuthPageProps {
   }, invitationCode?: string) => void;
   onBackToUser: () => void;
 }
-
-const SPECIALTIES = [
-  '民事诉讼',
-  '刑事辩护',
-  '劳动纠纷',
-  '婚姻家庭',
-  '合同纠纷',
-  '房产纠纷',
-  '交通事故',
-  '知识产权',
-  '公司法务',
-  '行政诉讼',
-];
 
 export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuthPageProps) {
   const [isLogin, setIsLogin] = useState(true);
@@ -158,14 +146,6 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
       invitationCode: '',
     });
     setSelectedSpecialties([]);
-  };
-
-  const toggleSpecialty = (specialty: string) => {
-    setSelectedSpecialties(prev =>
-      prev.includes(specialty)
-        ? prev.filter(s => s !== specialty)
-        : [...prev, specialty]
-    );
   };
 
   return (
@@ -300,21 +280,10 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       专业领域 <span className="text-gray-400 text-xs font-normal">(选填)</span>
                     </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {SPECIALTIES.map((specialty) => (
-                        <button
-                          key={specialty}
-                          type="button"
-                          onClick={() => toggleSpecialty(specialty)}
-                          className={`px-3 py-2 text-sm rounded-lg border transition-colors ${selectedSpecialties.includes(specialty)
-                            ? 'bg-indigo-600 text-white border-indigo-600'
-                            : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-                            }`}
-                        >
-                          {specialty}
-                        </button>
-                      ))}
-                    </div>
+                    <CaseTagSelect
+                      value={selectedSpecialties}
+                      onChange={setSelectedSpecialties}
+                    />
                   </div>
                 </>
               )}

@@ -30,22 +30,10 @@ import { PointsDisplay } from './PointsDisplay';
 import { LawyerRecharge } from './LawyerRecharge';
 import { InvitePage } from './InvitePage';
 import { DailyCheckin } from './DailyCheckin';
+import { CaseTagSelect } from './CaseTagSelect';
 import { useLawyerCases } from '../hooks/useLawyerCases';
 import { Skeleton } from './ui/skeleton';
 import { toast } from 'sonner';
-
-const SPECIALTIES = [
-  '民事诉讼',
-  '刑事辩护',
-  '劳动纠纷',
-  '婚姻家庭',
-  '合同纠纷',
-  '房产纠纷',
-  '交通事故',
-  '知识产权',
-  '公司法务',
-  '行政诉讼',
-];
 
 export function LawyerDashboard() {
   const { lawyer, logout, updateProfile } = useLawyerAuth();
@@ -125,15 +113,6 @@ export function LawyerDashboard() {
       });
     }
     setIsEditing(false);
-  };
-
-  const toggleSpecialty = (specialty: string) => {
-    setEditForm(prev => ({
-      ...prev,
-      specialties: prev.specialties.includes(specialty)
-        ? prev.specialties.filter(s => s !== specialty)
-        : [...prev.specialties, specialty]
-    }));
   };
 
   if (!lawyer) return null;
@@ -602,31 +581,23 @@ export function LawyerDashboard() {
                 {/* Specialties */}
                 <div>
                   <h3 className="font-medium text-gray-900 mb-4">专业领域</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {isEditing ? (
-                      SPECIALTIES.map((specialty) => (
-                        <button
-                          key={specialty}
-                          onClick={() => toggleSpecialty(specialty)}
-                          className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${editForm.specialties.includes(specialty)
-                            ? 'bg-indigo-600 text-white border-indigo-600'
-                            : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-                            }`}
-                        >
-                          {specialty}
-                        </button>
-                      ))
-                    ) : (
-                      lawyer.specialties.map((specialty) => (
+                  {isEditing ? (
+                    <CaseTagSelect
+                      value={editForm.specialties}
+                      onChange={(val) => setEditForm(prev => ({ ...prev, specialties: val }))}
+                    />
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {lawyer.specialties.map((specialty) => (
                         <span
                           key={specialty}
                           className="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg text-sm font-medium"
                         >
                           {specialty}
                         </span>
-                      ))
-                    )}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Stats */}

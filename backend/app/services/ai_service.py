@@ -129,6 +129,22 @@ class AIService:
         description = case_data.get("description", "")
         evidence = case_data.get("evidence", [])
         
+        # Get available tags to help AI choose the right category
+        from app.services.case_tags_service import CaseTagsService
+        tags_service = CaseTagsService()
+        flattened_tags = []
+        def get_leaf_names(nodes):
+            names = []
+            for node in nodes:
+                if not node.get("children"):
+                    names.append(node["name"])
+                else:
+                    names.extend(get_leaf_names(node["children"]))
+            return names
+        
+        all_tags = get_leaf_names(tags_service.get_tags())
+        tags_hint = ", ".join(all_tags[:100]) # Give some examples but not all to avoid token bloat
+        
         prompt = f"""
         Analyze this legal case.
         
@@ -141,7 +157,8 @@ class AIService:
         - "win_rate": An estimated percentage likelihood of success (e.g., "70%").
         - "verdict_prediction": A simulated short judgment or outcome prediction.
         - "next_steps": A list of recommended next steps.
-        - "legal_field": The specific legal field (e.g., "Labor Law", "Criminal Law", "Civil Law").
+        - "legal_field": The specific legal field. Choose the most appropriate ONE from the standard list.
+          Example categories: {tags_hint}...
         - "success_justification": A list of short strings justifying the predicted success rate.
         """
         

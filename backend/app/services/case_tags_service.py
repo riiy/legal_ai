@@ -70,22 +70,14 @@ class CaseTagsService:
                 indent_str = match.group(1)
                 content = match.group(2)
                 
+                # Remove bracketed content (e.g., [Code]) and surrounding whitespace
+                name = re.sub(r'\[.*?\]\s*', '', content).strip()
+                
                 # Calculate level based on 2-space indentation
-                # 0 spaces = level 1 (under root category)
-                # 2 spaces = level 2
-                # 4 spaces = level 3
                 indent_len = len(indent_str)
                 level = (indent_len // 2) + 1
                 
-                node = {"name": content}
-                
-                # Check if this node might have children (by looking ahead? No, just assume it might)
-                # We can init children list.
-                # But to save space, maybe only add if we find children? 
-                # For consistency with the test, I initialized children list in the test for parents.
-                # But strictly, the test checked `if "children" not in level_3`.
-                
-                node["children"] = []
+                node = {"name": name, "children": []}
 
                 if level == 1:
                     # Direct child of the current root category

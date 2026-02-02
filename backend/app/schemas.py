@@ -107,7 +107,7 @@ class CaseBase(BaseModel):
     evidence_checklist: List[dict] = []
     analysis: Optional[dict] = None
     win_rate: Optional[int] = None
-    total_points_cost: Optional[int] = Field(0, alias="totalPointsCost")
+    total_points_cost: Optional[int] = Field(0)
     status: str = "draft"
 
     class Config:

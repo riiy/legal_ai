@@ -7,13 +7,13 @@
 - [x] Task: Research and extract Level 1-2 causes and codes for Execution and State Compensation.
 - [ ] Task: Conductor - User Manual Verification 'Research and Data Gathering' (Protocol in workflow.md)
 
-## Phase 2: Implementation (TDD)
-- [ ] Task: Write a validation script `tests/validate_cases_tags.py` to check for bracketed codes and proper nesting in `cases_tags.md`.
-- [ ] Task: Update Civil cases section in `cases_tags.md` with new codes and hierarchy.
-- [ ] Task: Update Criminal cases section in `cases_tags.md` with new codes and hierarchy.
-- [ ] Task: Update Administrative, Execution, and State Compensation sections in `cases_tags.md`.
-- [ ] Task: Run validation script and ensure all sections pass.
-- [ ] Task: Conductor - User Manual Verification 'Implementation (TDD)' (Protocol in workflow.md)
+## Phase 2: Implementation (TDD) [checkpoint: 69e4fce]
+- [x] Task: Write a validation script `tests/validate_cases_tags.py` to check for bracketed codes and proper nesting in `cases_tags.md`.
+- [x] Task: Update Civil cases section in `cases_tags.md` with new codes and hierarchy.
+- [x] Task: Update Criminal cases section in `cases_tags.md` with new codes and hierarchy.
+- [x] Task: Update Administrative, Execution, and State Compensation sections in `cases_tags.md`.
+- [x] Task: Run validation script and ensure all sections pass.
+- [x] Task: Conductor - User Manual Verification 'Implementation (TDD)' (Protocol in workflow.md)
 
 ## Phase 3: Final Review and Cleanup
 - [ ] Task: Perform a final manual proofread of `cases_tags.md` for terminology accuracy.

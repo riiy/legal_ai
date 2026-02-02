@@ -45,3 +45,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 更新律师的专业领域，使专业领域的范围包含所有的案由分类**
 *Link: [./tracks/lawyer_expertise_update_20260202/](./tracks/lawyer_expertise_update_20260202/)*
+
+---
+
+- [x] **Track: 添加sumary到案件列表，使用legal_field重构案件列表的caseType,显示案件的积分消耗**
+*Link: [./tracks/case_list_enhancement_20260202/](./tracks/case_list_enhancement_20260202/)*

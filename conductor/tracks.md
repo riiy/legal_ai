@@ -43,5 +43,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: 更新律师的专业领域，使专业领域的范围包含所有的案由分类**
+- [x] **Track: 更新律师的专业领域，使专业领域的范围包含所有的案由分类**
 *Link: [./tracks/lawyer_expertise_update_20260202/](./tracks/lawyer_expertise_update_20260202/)*

@@ -16,7 +16,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
+
 
 interface Tag {
   name: string;
@@ -100,29 +100,30 @@ export function CaseTagSelect({ value, onChange, className }: CaseTagSelectProps
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[400px] p-0" align="start">
-          <Command>
+        <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+          <Command className="rounded-lg border shadow-md bg-white" filter={(value, search) => {
+            if (value.toLowerCase().includes(search.toLowerCase())) return 1;
+            return 0;
+          }}>
             <CommandInput placeholder="搜索案由..." />
             <CommandList>
               <CommandEmpty>{loading ? '加载中...' : '未找到相关案由'}</CommandEmpty>
-              <CommandGroup>
-                <ScrollArea className="h-[300px]">
-                  {tags.map((tag) => (
-                    <CommandItem
-                      key={tag.label}
-                      value={tag.label}
-                      onSelect={() => toggleTag(tag.value)}
-                    >
-                      <Check
-                        className={cn(
-                          'mr-2 h-4 w-4',
-                          value.includes(tag.value) ? 'opacity-100' : 'opacity-0'
-                        )}
-                      />
-                      {tag.label}
-                    </CommandItem>
-                  ))}
-                </ScrollArea>
+              <CommandGroup className="max-h-[300px] overflow-auto">
+                {tags.map((tag) => (
+                  <CommandItem
+                    key={tag.label}
+                    value={tag.label}
+                    onSelect={() => toggleTag(tag.value)}
+                  >
+                    <Check
+                      className={cn(
+                        'mr-2 h-4 w-4',
+                        value.includes(tag.value) ? 'opacity-100' : 'opacity-0'
+                      )}
+                    />
+                    {tag.label}
+                  </CommandItem>
+                ))}
               </CommandGroup>
             </CommandList>
           </Command>

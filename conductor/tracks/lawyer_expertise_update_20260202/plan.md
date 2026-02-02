@@ -11,7 +11,7 @@
 - [x] Task: Create a reusable `CaseTagSelect` component (using Shadcn/UI Multi-select or Command) that fetches data from `/api/meta/case-tags`. [38676a7]
 - [x] Task: Update the Lawyer Profile Settings page (`src/components/LawyerAuthPage.tsx` or `LawyerDashboard.tsx` where settings are) to use `CaseTagSelect` for the `specialties` field. [38676a7]
 - [x] Task: Ensure the selected values (leaf node strings) are correctly passed to the update profile API. [38676a7]
-- [ ] Task: Conductor - User Manual Verification 'Frontend Integration' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Frontend Integration' (Protocol in workflow.md) [6723b7b]
 
 ## Phase 3: Validation and Polish
 - [ ] Task: Verify end-to-end flow: Load settings -> Select tags -> Save -> Reload ensures persistence.

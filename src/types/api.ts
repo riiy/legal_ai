@@ -60,6 +60,7 @@ export interface Case {
   evidence_checklist: EvidenceChecklistItem[];
   analysis: CaseAnalysis | null;
   win_rate: number | null;
+  total_points_cost: number;
   status: string;
   created_at: string;
   updated_at: string;

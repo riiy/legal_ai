@@ -26,6 +26,7 @@ interface CaseData {
   evidence: Array<{ id: string; name: string; type: string; file?: File }>;
   evidenceChecklist?: Array<{ item: string; status: 'available' | 'missing' }>;
   winRate?: number | null;
+  totalPointsCost?: number;
   analysis?: {
     winRate: number;
     summary: string;

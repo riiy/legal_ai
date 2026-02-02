@@ -23,10 +23,12 @@ interface SavedCase {
   conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
   evidence: Array<{ id: string; name: string; type: string }>;
   winRate?: number | null;
+  totalPointsCost?: number;
   analysis?: {
     winRate: number;
     summary: string;
     verdict: string;
+    legalField?: string;
   };
   createdAt: string;
   updatedAt: string;
@@ -57,6 +59,12 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
   };
 
   const getCaseType = (caseItem: SavedCase) => {
+    // Priority 1: AI Analysis Legal Field
+    if (caseItem.analysis?.legalField) {
+      return caseItem.analysis.legalField;
+    }
+
+    // Priority 2: Keyword based fallback (Legacy)
     const conversationText = caseItem.conversation
       .map((m) => m.content)
       .join(' ')
@@ -72,7 +80,8 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
     } else if (conversationText.includes('工伤')) {
       return '劳动工伤';
     }
-    return '民事纠纷';
+    
+    return caseItem.status === 'completed' ? '民事纠纷' : '待分析';
   };
 
   const filteredCases = cases.filter((c) => {
@@ -254,7 +263,7 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-4 text-sm text-gray-500">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500">
                         <div className="flex items-center gap-1">
                           <Calendar className="w-4 h-4" />
                           创建于{' '}
@@ -282,10 +291,22 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
                         )}
                       </div>
 
-                      <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-xs text-gray-500">
                         <span>对话 {caseItem.conversation.length} 条</span>
                         <span>证据 {caseItem.evidence.length} 项</span>
+                        <div className="flex items-center gap-1 text-amber-600 font-medium">
+                          <Coins className="w-3 h-3" />
+                          消耗 {caseItem.totalPointsCost || 0} 积分
+                        </div>
                       </div>
+
+                      {caseItem.analysis?.summary && (
+                        <div className="mt-3 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                          <p className="text-xs text-gray-600 leading-relaxed line-clamp-2">
+                            {caseItem.analysis.summary}
+                          </p>
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-2">

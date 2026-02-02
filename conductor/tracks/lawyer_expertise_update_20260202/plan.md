@@ -7,7 +7,7 @@
 - [x] Task: Write tests for the API endpoint. [85604a2]
 - [x] Task: Conductor - User Manual Verification 'Backend API Implementation' (Protocol in workflow.md) [923f92f]
 
-## Phase 2: Frontend Integration
+## Phase 2: Frontend Integration [checkpoint: 3810596]
 - [x] Task: Create a reusable `CaseTagSelect` component (using Shadcn/UI Multi-select or Command) that fetches data from `/api/meta/case-tags`. [38676a7]
 - [x] Task: Update the Lawyer Profile Settings page (`src/components/LawyerAuthPage.tsx` or `LawyerDashboard.tsx` where settings are) to use `CaseTagSelect` for the `specialties` field. [38676a7]
 - [x] Task: Ensure the selected values (leaf node strings) are correctly passed to the update profile API. [38676a7]

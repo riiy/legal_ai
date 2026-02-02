@@ -35,3 +35,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 实现积分系统各项设置可配置**
 *Link: [./tracks/configurable_points_settings_20260201/](./tracks/configurable_points_settings_20260201/)*
+
+---
+
+- [x] **Track: update @cases_tags.md , 内容更专业一些**
+*Link: [./tracks/professionalize_case_tags_20260202/](./tracks/professionalize_case_tags_20260202/)*

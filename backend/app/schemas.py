@@ -107,7 +107,12 @@ class CaseBase(BaseModel):
     evidence_checklist: List[dict] = []
     analysis: Optional[dict] = None
     win_rate: Optional[int] = None
+    total_points_cost: Optional[int] = Field(0, alias="totalPointsCost")
     status: str = "draft"
+
+    class Config:
+        from_attributes = True
+        populate_by_name = True
 
     @field_validator('evidence_checklist', mode='before')
     @classmethod

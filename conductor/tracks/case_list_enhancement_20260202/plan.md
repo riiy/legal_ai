@@ -1,6 +1,6 @@
 # Implementation Plan: Case List Enhancement (Summary, Legal Field, and Points)
 
-## Phase 1: Backend Verification [checkpoint: ]
+## Phase 1: Backend Verification [checkpoint: b54d491]
 - [x] Task: Verify that the `CaseResponse` and `CaseListResponse` schemas in `backend/app/schemas.py` include `analysis` and `total_points_cost`. [125d038]
 - [x] Task: Write a unit test in `backend/tests/test_cases.py` to ensure the `GET /api/cases` endpoint returns these fields correctly. [125d038]
 - [x] Task: Implement any missing schema fields in `backend/app/schemas.py`. [125d038]

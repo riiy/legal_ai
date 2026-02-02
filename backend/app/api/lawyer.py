@@ -5,9 +5,10 @@ from sqlalchemy import select
 from typing import List, Optional
 from app.database import get_db
 from app.models import Lawyer
-from app.schemas import LawyerCreate, LawyerLogin, LawyerUpdate, LawyerResponse, AuthResponse
+from app.schemas import LawyerCreate, LawyerLogin, LawyerUpdate, LawyerResponse, AuthResponse, RecommendRequest
 from app.auth_utils import get_password_hash, verify_password, create_access_token, get_current_lawyer
 from app.services.point_service import point_service
+from app.services.recommendation_service import RecommendationService
 
 router = APIRouter(prefix="/lawyer", tags=["lawyer"])
 
@@ -105,30 +106,10 @@ async def update_lawyer_profile(
 
 @router.post("/recommend", response_model=List[LawyerResponse])
 async def recommend_lawyers(
-    request: dict,  # Simplification, ideally use a Pydantic model
+    request: RecommendRequest,
     db: AsyncSession = Depends(get_db)
 ):
-    specialty = request.get("specialty")
-    # Simple logic: filter by specialty if provided
-    query = select(Lawyer)
-    if specialty:
-        # In a real app, use JSON containment or text search
-        # For now, simplistic filtering if specialties is a list of strings
-        # But SQLite/Postgres JSON handling differs. 
-        # Let's assume we fetch all and filter in python for MVP or if dataset is small
-        pass
-    
-    result = await db.execute(query)
-    lawyers = result.scalars().all()
-    
-    # Filter in memory for MVP ease with JSON fields
-    if specialty:
-        filtered_lawyers = [l for l in lawyers if specialty in l.specialties]
-        if filtered_lawyers:
-            return filtered_lawyers
-    
-    # If no match or no specialty, return top rated
-    return sorted(lawyers, key=lambda x: x.rating, reverse=True)[:5]
+    return await RecommendationService.get_recommendations(db, request)
 
 # Public endpoint (mounted at /lawyers in main.py, but here we define logic)
 # To keep structure clean, lets define a separate function or router for public lawyers if needed.

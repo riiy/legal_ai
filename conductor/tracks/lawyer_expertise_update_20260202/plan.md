@@ -13,7 +13,7 @@
 - [x] Task: Ensure the selected values (leaf node strings) are correctly passed to the update profile API. [38676a7]
 - [x] Task: Conductor - User Manual Verification 'Frontend Integration' (Protocol in workflow.md) [6723b7b]
 
-## Phase 3: Validation and Polish
+## Phase 3: Validation and Polish [checkpoint: 2c29b99]
 - [x] Task: Verify end-to-end flow: Load settings -> Select tags -> Save -> Reload ensures persistence. [592d053]
 - [x] Task: Verify that case matching/recommendation logic (if dependent on exact string matches) still works with the new tag format. [592d053]
 - [x] Task: Conductor - User Manual Verification 'Validation and Polish' (Protocol in workflow.md) [592d053]

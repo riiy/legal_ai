@@ -50,3 +50,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: 添加sumary到案件列表，使用legal_field重构案件列表的caseType,显示案件的积分消耗**
 *Link: [./tracks/case_list_enhancement_20260202/](./tracks/case_list_enhancement_20260202/)*
+
+---
+
+- [x] **Track: Refactor lawyer recommendation logic to use weighted scoring and database queries**
+*Link: [./tracks/refactor_lawyer_recommendation_20260202/](./tracks/refactor_lawyer_recommendation_20260202/)*

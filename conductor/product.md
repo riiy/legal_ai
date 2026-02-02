@@ -20,11 +20,11 @@ An AI-powered legal consultation platform that simplifies access to legal advice
 2.  **Evidence Submission**: Intelligent suggestions for required evidence with an interactive checklist (drag-and-drop to mark available/missing) and an easy upload interface.
 3.  **AI Case Analysis**: Deep analysis generating a report with:
     - Case summary
-    - Legal field identification
+    - Legal field identification (used for precision lawyer matching)
     - Win rate prediction with justifications
     - Simulated verdict prediction
     - Actionable next steps
-4.  **Lawyer Recommendation**: Matching with specialized lawyers based on case analysis.
+4.  **Lawyer Recommendation**: Intelligent matching with specialized lawyers using a **weighted scoring system** (expertise, verification, location, and rating).
 
 ### Lawyer Portal
 - **Case Marketplace**: Access to a "public pool" of analyzed cases.

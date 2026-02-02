@@ -20,7 +20,7 @@
 - **Language**: Python 3.13+
 - **Database**: 
   - PostgreSQL
-  - SQLAlchemy (Async ORM)
+  - SQLAlchemy (Async ORM) with **JSONB support**
   - Asyncpg (Driver)
 - **Migrations**: Alembic
 - **AI Integration**: OpenAI SDK (compatible with GPT-4 and other models)

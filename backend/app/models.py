@@ -2,6 +2,7 @@
 from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, JSON, Float, Date
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from sqlalchemy.dialects.postgresql import JSONB
 from app.database import Base
 import uuid
 
@@ -44,19 +45,19 @@ class Lawyer(Base):
     hashed_password = Column(String, nullable=False)
     law_firm = Column(String, nullable=False)
     license_number = Column(String, nullable=False)
-    specialties = Column(JSON, nullable=False)
+    specialties = Column(JSON().with_variant(JSONB, "postgresql"), nullable=False)
     phone = Column(String, nullable=False)
-    verified = Column(Boolean, default=False)
-    rating = Column(Float, default=0.0)
+    verified = Column(Boolean, default=False, index=True)
+    rating = Column(Float, default=0.0, index=True)
     review_count = Column(Integer, default=0)
     case_count = Column(Integer, default=0)
     experience = Column(Integer, default=0)
-    win_rate = Column(Float, default=0.0)
-    location = Column(String, nullable=True)
+    win_rate = Column(Float, default=0.0, index=True)
+    location = Column(String, nullable=True, index=True)
     introduction = Column(String, nullable=True)
-    tags = Column(JSON, default=list)
+    tags = Column(JSON().with_variant(JSONB, "postgresql"), default=list)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now(), index=True)
 
     # Email Verification Fields
     is_email_verified = Column(Boolean, default=False)

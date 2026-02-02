@@ -36,6 +36,12 @@ class VerificationVerify(BaseModel):
     code: str
 
 # Lawyer Schemas
+class RecommendRequest(BaseModel):
+    legal_field: str = Field(..., description="The primary legal field of the case")
+    location: Optional[str] = Field(None, description="Preferred location")
+    case_id: Optional[str] = Field(None, description="Contextual case ID")
+    limit: int = Field(5, ge=1, le=20, description="Number of recommendations to return")
+
 class LawyerBase(BaseModel):
     email: EmailStr
     name: str

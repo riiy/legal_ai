@@ -1,8 +1,8 @@
 # Plan: Update Lawyer Expertise Areas to Match Case Tags
 
 ## Phase 1: Backend API Implementation
-- [ ] Task: Create a utility service `backend/app/services/case_tags_service.py` to parse `cases_tags.md` into a hierarchical JSON structure.
-- [ ] Task: Write tests for the parser service (mocking the file read).
+- [x] Task: Create a utility service `backend/app/services/case_tags_service.py` to parse `cases_tags.md` into a hierarchical JSON structure. [c8c57c1]
+- [x] Task: Write tests for the parser service (mocking the file read). [c8c57c1]
 - [ ] Task: Implement `GET /api/settings/case-tags` endpoint in `backend/app/api/settings.py` (or create new `backend/app/api/meta.py` if appropriate) to serve the parsed tags.
 - [ ] Task: Write tests for the API endpoint.
 - [ ] Task: Conductor - User Manual Verification 'Backend API Implementation' (Protocol in workflow.md)

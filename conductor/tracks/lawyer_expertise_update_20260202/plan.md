@@ -3,8 +3,8 @@
 ## Phase 1: Backend API Implementation
 - [x] Task: Create a utility service `backend/app/services/case_tags_service.py` to parse `cases_tags.md` into a hierarchical JSON structure. [c8c57c1]
 - [x] Task: Write tests for the parser service (mocking the file read). [c8c57c1]
-- [ ] Task: Implement `GET /api/settings/case-tags` endpoint in `backend/app/api/settings.py` (or create new `backend/app/api/meta.py` if appropriate) to serve the parsed tags.
-- [ ] Task: Write tests for the API endpoint.
+- [x] Task: Implement `GET /api/meta/case-tags` endpoint in `backend/app/api/meta.py` to serve the parsed tags. [85604a2]
+- [x] Task: Write tests for the API endpoint. [85604a2]
 - [ ] Task: Conductor - User Manual Verification 'Backend API Implementation' (Protocol in workflow.md)
 
 ## Phase 2: Frontend Integration

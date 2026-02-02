@@ -19,7 +19,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: 查找frontend的假数据，替换为backend的接口真实数据**
+- [x] **Track: 查找frontend的假数据，替换为backend的接口真实数据**
 *Link: [./tracks/api_integration_20260131/](./tracks/api_integration_20260131/)*
 ---
 

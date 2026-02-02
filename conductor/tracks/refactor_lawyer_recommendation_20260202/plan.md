@@ -18,10 +18,10 @@
 - [x] Task: Update the `POST /api/lawyer/recommend` endpoint in `backend/app/api/lawyer.py` to use this new service method.
 - [x] Task: Conductor - User Manual Verification 'Core Logic Implementation' (Protocol in workflow.md)
 
-## Phase 3: Testing and Validation [checkpoint: ]
-- [ ] Task: Write comprehensive unit tests in `backend/tests/test_recommendation_logic.py`:
+## Phase 3: Testing and Validation [checkpoint: e69505e]
+- [x] Task: Write comprehensive unit tests in `backend/tests/test_recommendation_logic.py`:
     -   Test strict matching (perfect candidate).
     -   Test partial matching (location mismatch but good expertise).
     -   Test fallback (no matches, returning top rated).
-- [ ] Task: Verify performance with a mock dataset of lawyers.
-- [ ] Task: Conductor - User Manual Verification 'Testing and Validation' (Protocol in workflow.md)
+- [x] Task: Verify performance with a mock dataset of lawyers.
+- [x] Task: Conductor - User Manual Verification 'Testing and Validation' (Protocol in workflow.md)

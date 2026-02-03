@@ -10,6 +10,7 @@ import {
   TrendingUp,
   CheckCircle2,
 } from 'lucide-react';
+import { useCases } from '../hooks/useCases';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -31,6 +32,7 @@ interface Analysis {
 }
 
 interface CaseData {
+  id?: string;
   conversation: Message[];
   evidence: Evidence[];
   winRate?: number | null;
@@ -75,6 +77,8 @@ export function LawyerRecommendation({
 }: LawyerRecommendationProps) {
   const [lawyers, setLawyers] = useState<Lawyer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [contactedLawyers, setContactedLawyers] = useState<Set<string>>(new Set());
+  const { contactLawyer } = useCases();
 
   const getWinRateLabel = (rate: number) => {
     if (rate >= 70) return '较高';
@@ -136,10 +140,21 @@ export function LawyerRecommendation({
     fetchLawyers();
   }, [caseData]);
 
-  const handleContact = (lawyer: Lawyer) => {
-    // setSelectedLawyer(lawyer.id);
-    // In real app, this would open a contact form or messaging interface
-    alert(`正在连接${lawyer.name}...\n\n您的案件信息将被发送给律师，律师会尽快与您联系。`);
+  const handleContact = async (lawyer: Lawyer) => {
+    if (!caseData.id) {
+      alert('请先保存您的案件');
+      return;
+    }
+
+    if (contactedLawyers.has(lawyer.id)) return;
+
+    try {
+      await contactLawyer(caseData.id, lawyer.id);
+      setContactedLawyers(prev => new Set(prev).add(lawyer.id));
+      alert(`联系请求已发送给${lawyer.name}律师。\n\n律师会尽快查阅您的案件并与您联系。`);
+    } catch (error) {
+      alert('发送联系请求失败，请稍后重试');
+    }
   };
 
   return (
@@ -304,10 +319,24 @@ export function LawyerRecommendation({
                 <div className="flex gap-3 pt-4 border-t border-gray-100">
                   <button
                     onClick={() => handleContact(lawyer)}
-                    className="flex-1 bg-blue-600 text-white px-4 py-2.5 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 font-medium"
+                    disabled={contactedLawyers.has(lawyer.id)}
+                    className={`flex-1 px-4 py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 font-medium ${
+                      contactedLawyers.has(lawyer.id)
+                        ? 'bg-green-100 text-green-700 cursor-default'
+                        : 'bg-blue-600 text-white hover:bg-blue-700'
+                    }`}
                   >
-                    <MessageSquare className="w-4 h-4" />
-                    联系律师
+                    {contactedLawyers.has(lawyer.id) ? (
+                      <>
+                        <CheckCircle2 className="w-4 h-4" />
+                        已发送联系请求
+                      </>
+                    ) : (
+                      <>
+                        <MessageSquare className="w-4 h-4" />
+                        联系律师
+                      </>
+                    )}
                   </button>
                   <button className="bg-white border border-gray-300 text-gray-700 px-4 py-2.5 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2">
                     <Phone className="w-4 h-4" />

@@ -8,7 +8,7 @@ This phase establishes the data model and core business logic for handling direc
     - [ ] Generate database migration using Alembic.
     - [ ] Apply migration to update the database schema.
 
-- [ ] Task: Implement Lead Service Logic
+- [x] Task: Implement Lead Service Logic 58e683e
     - [ ] Create `backend/app/services/lead_service.py`.
     - [ ] Implement `create_lead` method.
     - [ ] Implement `get_lawyer_leads` method.

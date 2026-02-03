@@ -60,3 +60,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: update frontend page of recommand lawyer base on backend api**
 *Link: [./tracks/refactor_lawyer_recommendation_frontend_20260203/](./tracks/refactor_lawyer_recommendation_frontend_20260203/)*
+
+---
+
+- [x] **Track: 在律师工作概况页面添加一个案源列表，里边是客户点击了联系律师的案件，律师查看这类案件不消耗积分**
+*Link: [./tracks/lawyer_direct_leads_20260203/](./tracks/lawyer_direct_leads_20260203/)*

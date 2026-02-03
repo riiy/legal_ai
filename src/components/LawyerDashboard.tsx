@@ -48,6 +48,17 @@ export function LawyerDashboard() {
   const [activeTab, setActiveTab] = useState<'overview' | 'points' | 'profile'>('overview');
   const [isEditing, setIsEditing] = useState(false);
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
+  const [caseDetail, setCaseDetail] = useState<any | null>(null);
+
+  const [editForm, setEditForm] = useState({
+    name: '',
+    phone: '',
+    lawFirm: '',
+    licenseNumber: '',
+    location: '',
+    introduction: '',
+    specialties: [] as string[],
+  });
 
   const handleUnlockCase = async (caseId: string) => {
     try {

@@ -150,8 +150,8 @@ class PointService:
         db: AsyncSession
     ) -> PointTransaction:
         """消耗积分"""
-        if amount <= 0:
-            raise ValueError("积分消耗数量必须大于0")
+        if amount < 0:
+            raise ValueError("积分消耗数量不能小于0")
 
         if account_type == "user":
             account = await self.get_user_account(account_id, db)

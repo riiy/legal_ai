@@ -37,20 +37,29 @@ interface CaseData {
   analysis?: Analysis;
 }
 
+interface RecommendRequest {
+  legal_field: string;
+  location?: string;
+  case_id?: string;
+  limit?: number;
+}
+
 interface Lawyer {
   id: string;
   name: string;
-  firm: string;
-  specialty: string[] | null;
+  lawFirm: string;
+  specialties: string[];
   experience: number;
   rating: number;
-  cases: number;
-  winRate: number;
+  case_count: number;
+  win_rate: number;
   location: string;
   phone: string;
   email: string;
   introduction: string;
   tags: string[] | null;
+  verified: boolean;
+  isEmailVerified: boolean;
 }
 
 interface LawyerRecommendationProps {
@@ -82,21 +91,33 @@ export function LawyerRecommendation({
           .join(' ')
           .toLowerCase();
 
-        let specialty = '民事诉讼';
-        if (conversationText.includes('健身房') || conversationText.includes('摔伤')) {
-          specialty = '人身损害赔偿';
+        let legal_field = '民事诉讼';
+        if (caseData.analysis?.legalField) {
+           legal_field = caseData.analysis.legalField;
+        } else if (conversationText.includes('健身房') || conversationText.includes('摔伤')) {
+          legal_field = '人身损害赔偿';
         } else if (conversationText.includes('房东') || conversationText.includes('押金')) {
-          specialty = '房屋租赁纠纷';
+          legal_field = '房屋租赁纠纷';
         } else if (conversationText.includes('工伤')) {
-          specialty = '劳动工伤';
+          legal_field = '劳动工伤';
         }
 
+        const requestBody: RecommendRequest = {
+            legal_field,
+            case_id: caseData.id || undefined
+        };
+        // Use legacy simple object for now to match current state of refactor,
+        // but we are preparing the interface. 
+        // Actually, let's keep the fetch logic compatible with the NEW interface requirements
+        // even if the backend might need the 'specialty' param? 
+        // No, the backend IS updated (previous track). So we MUST send `legal_field`.
+        
         const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/lawyer/recommend`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ specialty }),
+          body: JSON.stringify(requestBody),
         });
 
         if (response.ok) {
@@ -190,7 +211,7 @@ export function LawyerRecommendation({
                           </span>
                         </div>
                       </div>
-                      <p className="text-sm text-gray-600 mb-2">{lawyer.firm}</p>
+                      <p className="text-sm text-gray-600 mb-2">{lawyer.lawFirm}</p>
                       <div className="flex flex-wrap gap-2">
                         {lawyer.tags?.map((tag, index) => (
                           <span
@@ -204,10 +225,10 @@ export function LawyerRecommendation({
                     </div>
                   </div>
 
-                  {lawyer.id === '1' && (
-                    <div className="flex items-center gap-1 bg-red-50 text-red-700 px-3 py-1 rounded-full text-xs font-medium">
+                  {(lawyer.verified || lawyer.isEmailVerified) && (
+                    <div className="flex items-center gap-1 bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">
                       <Award className="w-3 h-3" />
-                      推荐
+                      已认证
                     </div>
                   )}
                 </div>
@@ -228,7 +249,7 @@ export function LawyerRecommendation({
                       <CheckCircle2 className="w-4 h-4 text-gray-400" />
                     </div>
                     <div className="font-semibold text-gray-900">
-                      {lawyer.cases}+
+                      {lawyer.case_count}+
                     </div>
                     <div className="text-xs text-gray-500">办案数量</div>
                   </div>
@@ -237,7 +258,7 @@ export function LawyerRecommendation({
                       <TrendingUp className="w-4 h-4 text-gray-400" />
                     </div>
                     <div className="font-semibold text-green-600">
-                      {lawyer.winRate}%
+                      {lawyer.win_rate}%
                     </div>
                     <div className="text-xs text-gray-500">胜诉率</div>
                   </div>
@@ -258,7 +279,7 @@ export function LawyerRecommendation({
                     擅长领域
                   </h4>
                   <div className="flex flex-wrap gap-2">
-                    {lawyer.specialty?.map((item, index) => (
+                    {lawyer.specialties?.map((item, index) => (
                       <span
                         key={index}
                         className="text-sm bg-gray-100 text-gray-700 px-3 py-1 rounded-full"

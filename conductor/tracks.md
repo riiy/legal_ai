@@ -55,3 +55,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: Refactor lawyer recommendation logic to use weighted scoring and database queries**
 *Link: [./tracks/refactor_lawyer_recommendation_20260202/](./tracks/refactor_lawyer_recommendation_20260202/)*
+
+---
+
+- [~] **Track: update frontend page of recommand lawyer base on backend api**
+*Link: [./tracks/refactor_lawyer_recommendation_frontend_20260203/](./tracks/refactor_lawyer_recommendation_frontend_20260203/)*

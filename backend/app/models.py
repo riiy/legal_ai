@@ -129,3 +129,18 @@ class SystemSettingLog(Base):
     old_value = Column(String, nullable=True)
     new_value = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+class LawyerLead(Base):
+    __tablename__ = "lawyer_leads"
+
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    case_id = Column(String, ForeignKey("cases.id"), nullable=False, index=True)
+    lawyer_id = Column(String, ForeignKey("lawyers.id"), nullable=False, index=True)
+    user_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
+    status = Column(String, default="new", index=True)  # new, viewed, unlocked
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+    case = relationship("Case")
+    lawyer = relationship("Lawyer")
+    user = relationship("User")

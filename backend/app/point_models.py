@@ -4,7 +4,7 @@
 包含用户/律师积分账户、交易记录、邀请码、打卡记录等模型
 """
 
-from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, Date, Float
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, Date, Float, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.database import Base
@@ -107,7 +107,7 @@ class DailyCheckin(Base):
 
     # 确保每天只能打卡一次
     __table_args__ = (
-        # UniqueConstraint 需要导入
+        UniqueConstraint('account_type', 'account_id', 'checkin_date', name='uq_daily_checkin'),
     )
 
 

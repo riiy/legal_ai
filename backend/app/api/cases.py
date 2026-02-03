@@ -142,14 +142,17 @@ async def chat_with_case(
     ai_response_text, tokens_used = await ai_service.chat_with_tokens(current_conversation)
     
     # 扣除积分（基于token消耗，1积分=1000token）
+    points_deduction_failed = False
     if tokens_used > 0:
         try:
             await point_service.consume_case_tokens(
                 current_user.id, case_id, tokens_used, db
             )
         except ValueError as e:
-            # 如果积分不足，仍然保存对话但提示用户
-            pass
+            # 如果积分不足，记录但继续处理（用户已完成对话）
+            points_deduction_failed = True
+            import logging
+            logging.warning(f"积分扣除失败 user_id={current_user.id}: {e}")
     
     new_ai_msg = {"role": "assistant", "content": ai_response_text}
     current_conversation.append(new_ai_msg)

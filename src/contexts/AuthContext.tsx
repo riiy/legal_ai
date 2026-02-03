@@ -9,7 +9,7 @@ interface User {
 
 interface Session {
   access_token: string;
-  refresh_token: string;
+  token_type: string;  // 'bearer' - 后端返回的 token_type，非 refresh_token
 }
 
 interface AuthContextType {
@@ -99,7 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const sessionData: Session = {
       access_token: data.session.access_token,
-      refresh_token: data.session.token_type, // Backend returns token_type, fitting into simple session structure
+      token_type: data.session.token_type,  // 正确存储 token_type
     };
 
     setUser(userData);

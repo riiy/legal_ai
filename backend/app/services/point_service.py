@@ -67,23 +67,27 @@ class PointService:
     async def get_user_account(
         self,
         user_id: str,
-        db: AsyncSession
+        db: AsyncSession,
+        for_update: bool = False
     ) -> Optional[UserPointAccount]:
         """获取用户积分账户"""
-        result = await db.execute(
-            select(UserPointAccount).where(UserPointAccount.user_id == user_id)
-        )
+        query = select(UserPointAccount).where(UserPointAccount.user_id == user_id)
+        if for_update:
+            query = query.with_for_update()
+        result = await db.execute(query)
         return result.scalars().first()
 
     async def get_lawyer_account(
         self,
         lawyer_id: str,
-        db: AsyncSession
+        db: AsyncSession,
+        for_update: bool = False
     ) -> Optional[LawyerPointAccount]:
         """获取律师积分账户"""
-        result = await db.execute(
-            select(LawyerPointAccount).where(LawyerPointAccount.lawyer_id == lawyer_id)
-        )
+        query = select(LawyerPointAccount).where(LawyerPointAccount.lawyer_id == lawyer_id)
+        if for_update:
+            query = query.with_for_update()
+        result = await db.execute(query)
         return result.scalars().first()
 
     async def get_user_balance(self, user_id: str, db: AsyncSession) -> int:
@@ -149,12 +153,12 @@ class PointService:
         description: str,
         db: AsyncSession
     ) -> PointTransaction:
-        """消耗积分"""
+        """消耗积分（使用行锁防止竞态条件）"""
         if amount < 0:
             raise ValueError("积分消耗数量不能小于0")
 
         if account_type == "user":
-            account = await self.get_user_account(account_id, db)
+            account = await self.get_user_account(account_id, db, for_update=True)
             if not account:
                 raise ValueError("用户积分账户不存在")
             if account.balance < amount:
@@ -162,7 +166,7 @@ class PointService:
             account.balance -= amount
             account.total_spent += amount
         else:
-            account = await self.get_lawyer_account(account_id, db)
+            account = await self.get_lawyer_account(account_id, db, for_update=True)
             if not account:
                 raise ValueError("律师积分账户不存在")
             if account.balance < amount:

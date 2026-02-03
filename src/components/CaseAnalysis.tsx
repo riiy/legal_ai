@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import {
   FileText,
@@ -58,15 +58,19 @@ export function CaseAnalysis({
   const [showVerdict, setShowVerdict] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // 使用 useRef 跟踪是否已执行分析，避免重复调用
+  const hasAnalyzedRef = useRef(false);
+
   useEffect(() => {
-    if (!caseData.analysis && !caseData.winRate) {
+    if (!caseData.analysis && !caseData.winRate && !hasAnalyzedRef.current) {
+      hasAnalyzedRef.current = true;
       performAnalysis();
     }
-  }, []);
+  }, [caseData.id]); // 只在 caseData.id 变化时重新检查
 
   const performAnalysis = async () => {
     if (!caseData.id || !session) return;
-    
+
     setIsAnalyzing(true);
     setError(null);
 
@@ -83,7 +87,7 @@ export function CaseAnalysis({
       }
 
       const data = await response.json();
-      
+
       const analysis: Analysis = {
         winRate: typeof data.win_rate === 'string' ? parseInt(data.win_rate) : data.win_rate,
         summary: data.summary,

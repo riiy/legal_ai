@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from typing import Optional
 import random
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from app.database import get_db
 from app.models import User, Lawyer
 from app.schemas import UserCreate, UserLogin, AuthResponse, UserResponse, VerificationRequest, VerificationVerify
@@ -52,18 +52,19 @@ async def request_verification(
     # Check resend limit (60s)
     if account.last_verification_sent_at:
         # Ensure we are comparing offset-aware or offset-naive consistently
-        now = datetime.now(account.last_verification_sent_at.tzinfo) if account.last_verification_sent_at.tzinfo else datetime.now()
-        if now - account.last_verification_sent_at < timedelta(seconds=60):
+        now = datetime.now(timezone.utc)
+        last_sent = account.last_verification_sent_at.replace(tzinfo=timezone.utc) if account.last_verification_sent_at.tzinfo is None else account.last_verification_sent_at
+        if now - last_sent < timedelta(seconds=60):
             raise HTTPException(status_code=429, detail="请求过于频繁，请在60秒后再试")
 
     # Generate 6-digit code
     code = "".join([str(random.randint(0, 9)) for _ in range(6)])
-    expires_at = datetime.now() + timedelta(minutes=10)
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=10)
 
     # Update account
     account.email_verification_code = code
     account.email_verification_expires_at = expires_at
-    account.last_verification_sent_at = datetime.now()
+    account.last_verification_sent_at = datetime.now(timezone.utc)
     
     email = account.email
     await db.commit()
@@ -100,8 +101,9 @@ async def verify_code(
         raise HTTPException(status_code=400, detail="验证码错误")
 
     # Check expiration
-    now = datetime.now(account.email_verification_expires_at.tzinfo) if account.email_verification_expires_at.tzinfo else datetime.now()
-    if now > account.email_verification_expires_at:
+    now = datetime.now(timezone.utc)
+    expires_at = account.email_verification_expires_at.replace(tzinfo=timezone.utc) if account.email_verification_expires_at.tzinfo is None else account.email_verification_expires_at
+    if now > expires_at:
         raise HTTPException(status_code=400, detail="验证码已过期")
 
     # Mark as verified

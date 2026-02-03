@@ -135,7 +135,8 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
     setIsLogin(!isLogin);
     setStep(1); // Reset step when switching mode
     setErrors({});
-    setFormData({
+    // 保留 invitationCode，只重置其他字段
+    setFormData(prev => ({
       name: '',
       email: '',
       password: '',
@@ -143,8 +144,8 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
       lawFirm: '',
       licenseNumber: '',
       phone: '',
-      invitationCode: '',
-    });
+      invitationCode: prev.invitationCode,  // 保留邀请码
+    }));
     setSelectedSpecialties([]);
   };
 

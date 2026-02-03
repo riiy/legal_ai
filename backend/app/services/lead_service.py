@@ -6,6 +6,8 @@ from app.models import LawyerLead, Case, Lawyer, User
 from app.point_models import LawyerCaseAccess, PointTransaction
 from app.services.point_service import point_service
 
+from sqlalchemy.orm import joinedload
+
 class LeadService:
     async def create_lead(
         self, 
@@ -17,7 +19,9 @@ class LeadService:
         """为律师创建新的案源（Lead）"""
         # 检查是否已存在
         result = await db.execute(
-            select(LawyerLead).where(
+            select(LawyerLead)
+            .options(joinedload(LawyerLead.case))
+            .where(
                 LawyerLead.case_id == case_id,
                 LawyerLead.lawyer_id == lawyer_id
             )
@@ -34,7 +38,13 @@ class LeadService:
         )
         db.add(lead)
         await db.flush()
-        return lead
+        # Fetch with case
+        result = await db.execute(
+            select(LawyerLead)
+            .options(joinedload(LawyerLead.case))
+            .where(LawyerLead.id == lead.id)
+        )
+        return result.scalars().first()
 
     async def get_lawyer_leads(
         self, 
@@ -44,6 +54,7 @@ class LeadService:
         """获取律师的所有案源"""
         result = await db.execute(
             select(LawyerLead)
+            .options(joinedload(LawyerLead.case))
             .where(LawyerLead.lawyer_id == lawyer_id)
             .order_by(LawyerLead.created_at.desc())
         )

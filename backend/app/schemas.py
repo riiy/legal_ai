@@ -186,6 +186,7 @@ class LawyerLeadResponse(BaseModel):
     status: str
     created_at: datetime
     updated_at: datetime
+    case: Optional[CaseResponse] = None
 
     class Config:
         from_attributes = True

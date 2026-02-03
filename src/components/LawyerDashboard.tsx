@@ -37,27 +37,30 @@ import { toast } from 'sonner';
 
 export function LawyerDashboard() {
   const { lawyer, logout, updateProfile } = useLawyerAuth();
-  const { cases, isLoading: casesLoading, unlockDetail, getCaseDetail } = useLawyerCases();
+  const {
+    cases,
+    leads,
+    isLoading: casesLoading,
+    unlockDetail,
+    getCaseDetail,
+    unlockLead
+  } = useLawyerCases();
   const [activeTab, setActiveTab] = useState<'overview' | 'points' | 'profile'>('overview');
   const [isEditing, setIsEditing] = useState(false);
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
-  // Add CaseDetailForLawyer type import or use any for now if not imported (ideally import it)
-  // But to be safe and quick, I'll use any for the state type or infer it
-  const [caseDetail, setCaseDetail] = useState<any | null>(null);
-
-  const [editForm, setEditForm] = useState({
-    name: '',
-    phone: '',
-    lawFirm: '',
-    licenseNumber: '',
-    location: '',
-    introduction: '',
-    specialties: [] as string[],
-  });
 
   const handleUnlockCase = async (caseId: string) => {
     try {
       const result = await unlockDetail(caseId);
+      toast.success(result.message);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '解锁失败');
+    }
+  };
+
+  const handleUnlockLead = async (leadId: string) => {
+    try {
+      const result = await unlockLead(leadId);
       toast.success(result.message);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : '解锁失败');
@@ -272,6 +275,83 @@ export function LawyerDashboard() {
                   {lawyer.verified ? '已认证' : '审核中'}
                 </div>
                 <div className="text-sm text-gray-600">账号状态</div>
+              </div>
+            </div>
+
+            {/* Direct Leads Section */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+              <div className="p-6 border-b border-gray-200 flex items-center justify-between bg-indigo-50/50">
+                <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5 text-indigo-600" />
+                  定向案源 (直通车)
+                </h3>
+                <span className="text-xs font-medium text-indigo-600 bg-indigo-100 px-2 py-1 rounded">
+                  客户主动联系 · 免费解锁
+                </span>
+              </div>
+
+              <div className="divide-y divide-gray-200">
+                {casesLoading ? (
+                  <div className="p-6"><Skeleton className="h-20 w-full" /></div>
+                ) : leads.length === 0 ? (
+                  <div className="p-12 text-center">
+                    <MessageSquare className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                    <p className="text-gray-500">暂无定向案源</p>
+                  </div>
+                ) : (
+                  leads.map((lead) => {
+                    const caseData = lead.case;
+                    const summary = caseData?.conversation?.[0]?.content || '无描述案件';
+                    const displaySummary = summary.length > 100 ? summary.substring(0, 100) + '...' : summary;
+                    
+                    return (
+                      <div key={lead.id} className="p-6 hover:bg-gray-50 transition-colors">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-2">
+                              <h4 className="font-medium text-gray-900 line-clamp-1">
+                                {displaySummary}
+                              </h4>
+                              <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
+                                限时免费
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-4 text-sm text-gray-500">
+                              <div className="flex items-center gap-1">
+                                <Clock className="w-4 h-4" />
+                                申请于 {new Date(lead.created_at).toLocaleString('zh-CN')}
+                              </div>
+                              <div className={`text-xs px-2 py-0.5 rounded ${
+                                lead.status === 'new' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                              }`}>
+                                {lead.status === 'new' ? '新申请' : lead.status === 'viewed' ? '已查看' : '已解锁'}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {lead.status !== 'unlocked' ? (
+                              <button
+                                onClick={() => handleUnlockLead(lead.id)}
+                                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm flex items-center gap-2"
+                              >
+                                <Shield className="w-4 h-4" />
+                                免费解锁
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => handleViewDetail(lead.case_id)}
+                                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center gap-2"
+                              >
+                                <Eye className="w-4 h-4" />
+                                查看详情
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
               </div>
             </div>
 

@@ -1,9 +1,10 @@
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 from typing import List
 from app.database import get_db
-from app.models import User, Lawyer
+from app.models import User, Lawyer, LawyerLead
 from app.auth_utils import get_current_user, get_current_lawyer
 from app.services.lead_service import lead_service
 from app.schemas import LawyerLeadResponse
@@ -18,6 +19,8 @@ class LeadCreateRequest(BaseModel):
     class Config:
         populate_by_name = True
 
+from sqlalchemy.orm import joinedload
+
 @router.post("/create", response_model=LawyerLeadResponse)
 async def create_lead(
     req: LeadCreateRequest,
@@ -31,9 +34,17 @@ async def create_lead(
         lawyer_id=req.lawyer_id,
         user_id=current_user.id
     )
+    lead_id = lead.id
     await db.commit()
-    await db.refresh(lead)
-    return LawyerLeadResponse.model_validate(lead)
+    
+    # Re-fetch with joinedload after commit/refresh to ensure relationship is loaded
+    result = await db.execute(
+        select(LawyerLead)
+        .options(joinedload(LawyerLead.case))
+        .where(LawyerLead.id == lead_id)
+    )
+    lead_with_case = result.scalars().first()
+    return LawyerLeadResponse.model_validate(lead_with_case)
 
 @router.get("", response_model=List[LawyerLeadResponse])
 async def get_lawyer_leads(

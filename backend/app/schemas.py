@@ -177,3 +177,16 @@ class LawyerListResponse(BaseModel):
 
 class LawyerVerifyRequest(BaseModel):
     verified: bool
+
+class LawyerLeadResponse(BaseModel):
+    id: str
+    case_id: str = Field(alias="case_id")
+    lawyer_id: str = Field(alias="lawyer_id")
+    user_id: str = Field(alias="user_id")
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+        populate_by_name = True

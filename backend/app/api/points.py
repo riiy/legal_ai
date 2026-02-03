@@ -4,7 +4,7 @@
 用户和律师的积分相关操作
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Header
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 from app.database import get_db
@@ -22,6 +22,11 @@ from app.point_schemas import (
 import uuid
 
 router = APIRouter(prefix="/points", tags=["points"])
+
+
+async def get_idempotency_key(x_operation_id: Optional[str] = Header(None, alias="X-Operation-ID")) -> Optional[str]:
+    """获取幂等性Key (X-Operation-ID Header)"""
+    return x_operation_id
 
 
 # ==================== 用户积分端点 ====================
@@ -208,12 +213,14 @@ async def get_lawyer_invitations(
 async def lawyer_recharge(
     data: RechargeRequest,
     current_lawyer: Lawyer = Depends(get_current_lawyer),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    operation_id: Optional[str] = Depends(get_idempotency_key)
 ):
     """律师充值（模拟，实际需要支付回调）"""
     # 注意：实际生产环境中，这个接口应该由支付回调触发
     # 这里为了演示，直接处理充值
-    order_id = str(uuid.uuid4())
+    # 如果提供了 operation_id (幂等Key)，则作为 order_id 使用
+    order_id = operation_id or str(uuid.uuid4())
     
     try:
         result = await point_service.recharge_lawyer(

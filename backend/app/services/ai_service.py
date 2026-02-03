@@ -3,7 +3,10 @@ from openai import AsyncOpenAI
 from app.config import settings
 import json
 import re
+import logging
 from typing import Optional
+
+logger = logging.getLogger(__name__)
 
 class AIService:
     def __init__(self):
@@ -55,7 +58,7 @@ class AIService:
                 tokens_used = response.usage.total_tokens
             return response_text, tokens_used
         except Exception as e:
-            print(f"OpenAI Error: {e}")
+            logger.error(f"OpenAI Chat Error: {e}", exc_info=True)
             return "Sorry, I am having trouble connecting to the legal brain right now. Please try again.", 0
 
     def extract_win_rate(self, win_rate_str: str) -> Optional[int]:
@@ -116,7 +119,7 @@ class AIService:
                 
             return []
         except Exception as e:
-            print(f"OpenAI Evidence Error: {e}")
+            logger.error(f"OpenAI Evidence Error: {e}", exc_info=True)
             return [{"item": "Error gathering evidence suggestions", "status": "missing"}]
 
     async def generate_report(self, case_data: dict) -> dict:
@@ -171,7 +174,7 @@ class AIService:
             )
              return json.loads(response.choices[0].message.content)
         except Exception as e:
-            print(f"Report Gen Error: {e}")
+            logger.error(f"Report Generation Error: {e}", exc_info=True)
             return {"error": "Failed to generate report"}
 
 ai_service = AIService()

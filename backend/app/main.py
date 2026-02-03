@@ -1,22 +1,62 @@
-
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from app.database import get_db
 from app.api import auth, cases, lawyer, public, points, lawyer_cases, admin, settings, meta, leads
+from app.config import settings as app_settings
 import uvicorn
+import logging
+import os
 
-app = FastAPI()
+# 配置日志
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+app = FastAPI(
+    title="AI Legal API",
+    description="AI Legal 法律咨询平台后端 API",
+    version="1.0.0"
+)
 
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+
+# CORS 配置 - 从环境变量读取允许的域名
+cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+# 生产环境不应使用 "*"
+if os.getenv("ENVIRONMENT") == "production" and "*" in cors_origins:
+    logger.warning("CORS 配置为允许所有来源，生产环境不推荐！")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# GZip 压缩中间件
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+# 全局异常处理
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request: Request, exc: HTTPException):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail, "status_code": exc.status_code}
+    )
+
+@app.exception_handler(Exception)
+async def general_exception_handler(request: Request, exc: Exception):
+    logger.error(f"Unhandled exception: {exc}", exc_info=True)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "服务器内部错误，请稍后重试", "status_code": 500}
+    )
 
 # Register Routers
 app.include_router(auth.router, prefix="/api")

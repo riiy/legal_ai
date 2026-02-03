@@ -56,7 +56,7 @@ export function EvidenceSubmission({
   const [dragActive, setDragActive] = useState(false);
   const [isLoadingChecklist, setIsLoadingChecklist] = useState(false);
 
-  const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+
 
   useEffect(() => {
     if (caseId && evidenceChecklist.length === 0 && !isLoadingChecklist) {
@@ -77,7 +77,7 @@ export function EvidenceSubmission({
       });
 
       if (!response.ok) throw new Error('Failed to fetch suggestions');
-      
+
       const data = await response.json();
       if (data.suggestions) {
         onUpdateChecklist(data.suggestions);
@@ -171,9 +171,9 @@ export function EvidenceSubmission({
         </div>
 
         {evidenceChecklist.length > 0 ? (
-          <EvidenceChecklist 
-            items={evidenceChecklist} 
-            onUpdate={onUpdateChecklist} 
+          <EvidenceChecklist
+            items={evidenceChecklist}
+            onUpdate={onUpdateChecklist}
           />
         ) : isLoadingChecklist ? (
           <div className="space-y-4">
@@ -204,20 +204,18 @@ export function EvidenceSubmission({
         <h2 className="font-semibold text-gray-900 mb-4">上传证据文件</h2>
 
         <div
-          className={`border-2 border-dashed rounded-xl p-12 text-center transition-colors ${
-            dragActive
+          className={`border-2 border-dashed rounded-xl p-12 text-center transition-colors ${dragActive
               ? 'border-blue-500 bg-blue-50'
               : 'border-gray-300 bg-gray-50'
-          }`}
+            }`}
           onDragEnter={handleDrag}
           onDragLeave={handleDrag}
           onDragOver={handleDrag}
           onDrop={handleDrop}
         >
           <Upload
-            className={`w-12 h-12 mx-auto mb-4 ${
-              dragActive ? 'text-blue-600' : 'text-gray-400'
-            }`}
+            className={`w-12 h-12 mx-auto mb-4 ${dragActive ? 'text-blue-600' : 'text-gray-400'
+              }`}
           />
           <p className="text-gray-700 mb-2">拖拽文件到此处，或点击选择文件</p>
           <p className="text-sm text-gray-500 mb-4">

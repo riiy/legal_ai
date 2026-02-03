@@ -1,14 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useLawyerAuth } from '../contexts/LawyerAuthContext';
-import { 
-    CaseSummaryForLawyer, 
-    CaseDetailForLawyer, 
-    CaseAccessStatus, 
+import { API_BASE } from '../utils/api';
+import {
+    CaseSummaryForLawyer,
+    CaseDetailForLawyer,
+    CaseAccessStatus,
     UnlockCaseResponse,
     LawyerLead
 } from '../types/api';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+
 
 export function useLawyerCases() {
     const { session } = useLawyerAuth();

@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
+import { API_BASE } from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useLawyerAuth } from '../contexts/LawyerAuthContext';
 import { PointAccount, Transaction, InvitationCode } from '../types/api';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+
 
 export function usePoints() {
     const { session: userSession } = useAuth();

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Case as CaseResponse, CaseListResponse } from '../types/api';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+
 
 export interface CaseData {
   id?: string;
@@ -60,8 +60,8 @@ export function useCases() {
         totalPointsCost: c.total_points_cost,
         analysis: c.analysis ? {
           summary: c.analysis.summary,
-          winRate: typeof c.analysis.win_rate === 'string' 
-            ? parseInt(c.analysis.win_rate) 
+          winRate: typeof c.analysis.win_rate === 'string'
+            ? parseInt(c.analysis.win_rate)
             : c.analysis.win_rate,
           verdict: c.analysis.verdict_prediction,
           legalField: c.analysis.legal_field,

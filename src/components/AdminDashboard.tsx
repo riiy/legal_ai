@@ -23,7 +23,7 @@ interface LawyerListResponse {
     page_size: number;
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+
 
 export function AdminDashboard() {
     const { admin, session, logout } = useAdminAuth();
@@ -152,22 +152,20 @@ export function AdminDashboard() {
                     <div className="w-64 flex-shrink-0 space-y-2">
                         <button
                             onClick={() => setActiveTab('lawyers')}
-                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                                activeTab === 'lawyers'
+                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'lawyers'
                                     ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
                                     : 'text-gray-400 hover:text-white hover:bg-white/5'
-                            }`}
+                                }`}
                         >
                             <Users className="w-5 h-5" />
                             <span className="font-medium">律师管理</span>
                         </button>
                         <button
                             onClick={() => setActiveTab('settings')}
-                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                                activeTab === 'settings'
+                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'settings'
                                     ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
                                     : 'text-gray-400 hover:text-white hover:bg-white/5'
-                            }`}
+                                }`}
                         >
                             <Settings className="w-5 h-5" />
                             <span className="font-medium">系统设置</span>
@@ -237,8 +235,8 @@ export function AdminDashboard() {
                                             <button
                                                 onClick={() => { setVerifiedFilter(null); setPage(1); }}
                                                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${verifiedFilter === null
-                                                        ? 'bg-purple-600 text-white'
-                                                        : 'bg-white/5 text-gray-400 hover:text-white'
+                                                    ? 'bg-purple-600 text-white'
+                                                    : 'bg-white/5 text-gray-400 hover:text-white'
                                                     }`}
                                             >
                                                 全部
@@ -246,8 +244,8 @@ export function AdminDashboard() {
                                             <button
                                                 onClick={() => { setVerifiedFilter(true); setPage(1); }}
                                                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${verifiedFilter === true
-                                                        ? 'bg-green-600 text-white'
-                                                        : 'bg-white/5 text-gray-400 hover:text-white'
+                                                    ? 'bg-green-600 text-white'
+                                                    : 'bg-white/5 text-gray-400 hover:text-white'
                                                     }`}
                                             >
                                                 已认证
@@ -255,8 +253,8 @@ export function AdminDashboard() {
                                             <button
                                                 onClick={() => { setVerifiedFilter(false); setPage(1); }}
                                                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${verifiedFilter === false
-                                                        ? 'bg-yellow-600 text-white'
-                                                        : 'bg-white/5 text-gray-400 hover:text-white'
+                                                    ? 'bg-yellow-600 text-white'
+                                                    : 'bg-white/5 text-gray-400 hover:text-white'
                                                     }`}
                                             >
                                                 待认证

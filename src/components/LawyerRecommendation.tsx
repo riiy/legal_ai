@@ -97,7 +97,7 @@ export function LawyerRecommendation({
 
         let legal_field = '民事诉讼';
         if (caseData.analysis?.legalField) {
-           legal_field = caseData.analysis.legalField;
+          legal_field = caseData.analysis.legalField;
         } else if (conversationText.includes('健身房') || conversationText.includes('摔伤')) {
           legal_field = '人身损害赔偿';
         } else if (conversationText.includes('房东') || conversationText.includes('押金')) {
@@ -107,16 +107,16 @@ export function LawyerRecommendation({
         }
 
         const requestBody: RecommendRequest = {
-            legal_field,
-            case_id: caseData.id || undefined
+          legal_field,
+          case_id: caseData.id || undefined
         };
         // Use legacy simple object for now to match current state of refactor,
         // but we are preparing the interface. 
         // Actually, let's keep the fetch logic compatible with the NEW interface requirements
         // even if the backend might need the 'specialty' param? 
         // No, the backend IS updated (previous track). So we MUST send `legal_field`.
-        
-        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/lawyer/recommend`, {
+
+        const response = await fetch(`${API_BASE}/api/lawyer/recommend`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -320,11 +320,10 @@ export function LawyerRecommendation({
                   <button
                     onClick={() => handleContact(lawyer)}
                     disabled={contactedLawyers.has(lawyer.id)}
-                    className={`flex-1 px-4 py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 font-medium ${
-                      contactedLawyers.has(lawyer.id)
+                    className={`flex-1 px-4 py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 font-medium ${contactedLawyers.has(lawyer.id)
                         ? 'bg-green-100 text-green-700 cursor-default'
                         : 'bg-blue-600 text-white hover:bg-blue-700'
-                    }`}
+                      }`}
                   >
                     {contactedLawyers.has(lawyer.id) ? (
                       <>

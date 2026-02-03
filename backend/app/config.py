@@ -1,22 +1,32 @@
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from typing import Optional
 
 class Settings(BaseSettings):
     DATABASE_URL: str
-    ECHO_SQL: bool = True
-    SECRET_KEY: str = "secret"
-    OPENAI_API_KEY: str | None = None
-    OPENAI_BASE_URL: str | None = None
-    OPENAI_MODEL: str | None = None
+    ECHO_SQL: bool = False  # 生产环境应为 False
+    SECRET_KEY: str  # 必须通过环境变量设置，无默认值
+    OPENAI_API_KEY: Optional[str] = None
+    OPENAI_BASE_URL: Optional[str] = None
+    OPENAI_MODEL: Optional[str] = None
+    
+    # 数据库连接池配置
+    DB_POOL_SIZE: int = 10
+    DB_MAX_OVERFLOW: int = 20
+    DB_POOL_TIMEOUT: int = 30
     
     # SMTP Settings
     SMTP_HOST: str = "smtp.gmail.com"
     SMTP_PORT: int = 587
-    SMTP_USER: str | None = None
-    SMTP_PASSWORD: str | None = None
-    SMTP_FROM_EMAIL: str | None = None
+    SMTP_USER: Optional[str] = None
+    SMTP_PASSWORD: Optional[str] = None
+    SMTP_FROM_EMAIL: Optional[str] = None
     SMTP_TLS: bool = True
+    
+    # 环境配置
+    ENVIRONMENT: str = "development"  # development | production
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 settings = Settings()
+

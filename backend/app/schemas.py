@@ -1,5 +1,5 @@
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, ConfigDict
 from typing import List, Optional, Any
 from datetime import datetime
 
@@ -20,9 +20,7 @@ class UserResponse(UserBase):
     is_email_verified: bool = Field(alias="isEmailVerified")
     created_at: datetime
 
-    class Config:
-        from_attributes = True
-        populate_by_name = True
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
 # Verification Schemas
 class VerificationRequest(BaseModel):
@@ -88,9 +86,7 @@ class LawyerResponse(LawyerBase):
     case_count: int
     created_at: datetime
 
-    class Config:
-        from_attributes = True
-        populate_by_name = True
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
 
 # Chat Schemas
@@ -116,9 +112,7 @@ class CaseBase(BaseModel):
     total_points_cost: Optional[int] = Field(0)
     status: str = "draft"
 
-    class Config:
-        from_attributes = True
-        populate_by_name = True
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
     @field_validator('evidence_checklist', mode='before')
     @classmethod
@@ -134,8 +128,7 @@ class CaseResponse(CaseBase):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class CaseListResponse(BaseModel):
     cases: List[CaseResponse]
@@ -161,8 +154,7 @@ class AdminResponse(BaseModel):
     name: str
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class AdminAuthResponse(BaseModel):
     admin: AdminResponse
@@ -188,6 +180,4 @@ class LawyerLeadResponse(BaseModel):
     updated_at: datetime
     case: Optional[CaseResponse] = None
 
-    class Config:
-        from_attributes = True
-        populate_by_name = True
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)

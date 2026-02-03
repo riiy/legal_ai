@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
+import { API_BASE } from '../utils/api';
 import { Send, MessageCircle, Sparkles, Mic, MicOff, Square, X, RotateCcw, Check } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useVoiceInput } from '../hooks/useVoiceInput';
 import { VoiceInputModal } from './VoiceInputModal';
 
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+
 
 interface Message {
   role: 'user' | 'assistant';

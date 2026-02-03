@@ -1,8 +1,0 @@
-{
-  "track_id": "smtp_mail_service_20260129",
-  "type": "feature",
-  "status": "new",
-  "created_at": "2026-01-29T14:45:00Z",
-  "updated_at": "2026-01-29T14:45:00Z",
-  "description": "implement a mail service that use smtp protocal @backend/app/services/email_service.py"
-}

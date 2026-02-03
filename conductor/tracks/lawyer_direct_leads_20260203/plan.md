@@ -28,7 +28,7 @@ This phase establishes the data model and core business logic for handling direc
 
 - [ ] Task: Conductor - User Manual Verification 'Backend Model and Service Implementation' (Protocol in workflow.md)
 
-## Phase 2: Frontend Integration
+## Phase 2: Frontend Integration [checkpoint: fca4ee2]
 This phase updates the Lawyer Dashboard to display and interact with direct leads.
 
 - [x] Task: Update Frontend Types and API Client e2d7a92

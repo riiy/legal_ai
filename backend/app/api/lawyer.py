@@ -44,17 +44,30 @@ async def register_lawyer(
     # 创建积分账户并赠送初始积分
     await point_service.create_lawyer_account(new_lawyer.id, db, initial_points=0)
     reg_points = await point_service.get_lawyer_register_points(db)
-    await point_service.add_points(
-        "lawyer", new_lawyer.id,
-        reg_points,
-        "register", new_lawyer.id,
-        "新律师注册赠送",
-        db
-    )
+    
+    try:
+        await point_service.add_points(
+            "lawyer", new_lawyer.id,
+            reg_points,
+            "register", new_lawyer.id,
+            "新律师注册赠送",
+            db
+        )
+    except Exception as e:
+        # If points operation fails, still allow registration but log the error
+        import logging
+        logging.error(f"Failed to add registration points for lawyer {new_lawyer.id}: {str(e)}")
+        # Continue with registration - points can be added later if needed
 
     # 如果有邀请码，处理邀请奖励
     if invitation_code:
-        await point_service.use_invitation_code(invitation_code, new_lawyer.id, "lawyer", db)
+        try:
+            await point_service.use_invitation_code(invitation_code, new_lawyer.id, "lawyer", db)
+        except Exception as e:
+            # If invitation code processing fails, log but don't fail registration
+            import logging
+            logging.error(f"Failed to process invitation code {invitation_code} for lawyer {new_lawyer.id}: {str(e)}")
+            # Continue with registration - invitation rewards can be processed later if needed
 
     await db.commit()
     await db.refresh(new_lawyer)

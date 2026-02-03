@@ -108,15 +108,24 @@ async def unlock_case_detail(
     if not case:
         raise HTTPException(status_code=404, detail="案件不存在")
 
-    # 解锁详情
-    unlock_result = await point_service.unlock_case_detail(
-        current_lawyer.id, case_id, db
-    )
-    
-    if unlock_result["success"]:
-        await db.commit()
-    
-    return unlock_result
+    try:
+        # 解锁详情
+        unlock_result = await point_service.unlock_case_detail(
+            current_lawyer.id, case_id, db
+        )
+        
+        if unlock_result["success"]:
+            await db.commit()
+        else:
+            await db.rollback()
+        
+        return unlock_result
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(
+            status_code=400, 
+            detail=f"解锁失败: {str(e)}"
+        )
 
 
 @router.post("/{case_id}/unlock-contact", response_model=UnlockCaseResponse)
@@ -132,15 +141,24 @@ async def unlock_case_contact(
     if not case:
         raise HTTPException(status_code=404, detail="案件不存在")
 
-    # 解锁联系方式
-    unlock_result = await point_service.unlock_case_contact(
-        current_lawyer.id, case_id, db
-    )
-    
-    if unlock_result["success"]:
-        await db.commit()
-    
-    return unlock_result
+    try:
+        # 解锁联系方式
+        unlock_result = await point_service.unlock_case_contact(
+            current_lawyer.id, case_id, db
+        )
+        
+        if unlock_result["success"]:
+            await db.commit()
+        else:
+            await db.rollback()
+        
+        return unlock_result
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(
+            status_code=400, 
+            detail=f"解锁失败: {str(e)}"
+        )
 
 
 @router.get("/{case_id}", response_model=CaseDetailForLawyer)

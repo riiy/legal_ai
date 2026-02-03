@@ -93,25 +93,31 @@ class LeadService:
 
         # 执行免费解锁（0积分消耗）
         # 创建交易记录用于审计
-        await point_service.consume_points(
-            account_type="lawyer",
-            account_id=lawyer_id,
-            amount=0,
-            transaction_type="case_view",
-            reference_id=lead.case_id,
-            description="免费解锁定向案源详情",
-            db=db
-        )
+        try:
+            await point_service.consume_points(
+                account_type="lawyer",
+                account_id=lawyer_id,
+                amount=0,
+                transaction_type="case_view",
+                reference_id=lead.case_id,
+                description="免费解锁定向案源详情",
+                db=db
+            )
 
-        await point_service.consume_points(
-            account_type="lawyer",
-            account_id=lawyer_id,
-            amount=0,
-            transaction_type="case_contact",
-            reference_id=lead.case_id,
-            description="免费解锁定向案源联系方式",
-            db=db
-        )
+            await point_service.consume_points(
+                account_type="lawyer",
+                account_id=lawyer_id,
+                amount=0,
+                transaction_type="case_contact",
+                reference_id=lead.case_id,
+                description="免费解锁定向案源联系方式",
+                db=db
+            )
+        except Exception as e:
+            # Log the error but continue with unlock since it's free
+            import logging
+            logging.error(f"Failed to create audit records for free unlock by lawyer {lawyer_id} for case {lead.case_id}: {str(e)}")
+            # Continue with unlock process
 
         # 更新或创建访问记录
         if not access:

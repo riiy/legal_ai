@@ -153,6 +153,11 @@ async def chat_with_case(
             points_deduction_failed = True
             import logging
             logging.warning(f"积分扣除失败 user_id={current_user.id}: {e}")
+        except Exception as e:
+            # 其他错误也记录但继续处理
+            points_deduction_failed = True
+            import logging
+            logging.error(f"积分扣除处理异常 user_id={current_user.id}: {e}")
     
     new_ai_msg = {"role": "assistant", "content": ai_response_text}
     current_conversation.append(new_ai_msg)
@@ -162,7 +167,13 @@ async def chat_with_case(
     await db.commit()
     
     # 获取最新余额
-    new_balance = await point_service.get_user_balance(current_user.id, db)
+    try:
+        new_balance = await point_service.get_user_balance(current_user.id, db)
+    except Exception as e:
+        # 如果获取余额失败，使用默认值
+        import logging
+        logging.error(f"获取用户余额失败 user_id={current_user.id}: {e}")
+        new_balance = 0
     
     return {
         "response": ai_response_text,

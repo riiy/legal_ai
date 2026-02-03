@@ -58,9 +58,16 @@ async def user_checkin(
     db: AsyncSession = Depends(get_db)
 ):
     """用户每日打卡"""
-    result = await point_service.daily_checkin("user", current_user.id, db)
-    await db.commit()
-    return result
+    try:
+        result = await point_service.daily_checkin("user", current_user.id, db)
+        await db.commit()
+        return result
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(
+            status_code=400, 
+            detail=f"打卡失败: {str(e)}"
+        )
 
 
 @router.post("/user/invite", response_model=InvitationCodeResponse)
@@ -141,9 +148,16 @@ async def lawyer_checkin(
     db: AsyncSession = Depends(get_db)
 ):
     """律师每日打卡"""
-    result = await point_service.daily_checkin("lawyer", current_lawyer.id, db)
-    await db.commit()
-    return result
+    try:
+        result = await point_service.daily_checkin("lawyer", current_lawyer.id, db)
+        await db.commit()
+        return result
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(
+            status_code=400, 
+            detail=f"打卡失败: {str(e)}"
+        )
 
 
 @router.post("/lawyer/invite", response_model=InvitationCodeResponse)
@@ -208,7 +222,14 @@ async def lawyer_recharge(
         await db.commit()
         return result
     except ValueError as e:
+        await db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(
+            status_code=500, 
+            detail=f"充值处理失败: {str(e)}"
+        )
 
 
 # ==================== 公共端点（邀请码验证）====================

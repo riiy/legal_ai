@@ -138,17 +138,30 @@ async def register(
     # 创建积分账户并赠送初始积分
     await point_service.create_user_account(new_user.id, db, initial_points=0)
     reg_points = await point_service.get_user_register_points(db)
-    await point_service.add_points(
-        "user", new_user.id,
-        reg_points,
-        "register", new_user.id,
-        "新用户注册赠送",
-        db
-    )
+    
+    try:
+        await point_service.add_points(
+            "user", new_user.id,
+            reg_points,
+            "register", new_user.id,
+            "新用户注册赠送",
+            db
+        )
+    except Exception as e:
+        # If points operation fails, still allow registration but log the error
+        import logging
+        logging.error(f"Failed to add registration points for user {new_user.id}: {str(e)}")
+        # Continue with registration - points can be added later if needed
 
     # 如果有邀请码，处理邀请奖励
     if invitation_code:
-        await point_service.use_invitation_code(invitation_code, new_user.id, "user", db)
+        try:
+            await point_service.use_invitation_code(invitation_code, new_user.id, "user", db)
+        except Exception as e:
+            # If invitation code processing fails, log but don't fail registration
+            import logging
+            logging.error(f"Failed to process invitation code {invitation_code} for user {new_user.id}: {str(e)}")
+            # Continue with registration - invitation rewards can be processed later if needed
 
     await db.commit()
     await db.refresh(new_user)

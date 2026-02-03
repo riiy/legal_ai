@@ -4,7 +4,7 @@
 包含用户/律师积分账户、交易记录、邀请码、打卡记录等模型
 """
 
-from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, Date, Float, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, Date, Float, UniqueConstraint, CheckConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.database import Base
@@ -29,10 +29,15 @@ class UserPointAccount(Base):
     balance = Column(Integer, default=0, nullable=False)  # 当前余额
     total_earned = Column(Integer, default=0, nullable=False)  # 累计获得
     total_spent = Column(Integer, default=0, nullable=False)  # 累计消耗
+    version = Column(Integer, default=1, nullable=False)  # 版本号用于乐观锁
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 
     user = relationship("User", backref="point_account")
+    
+    __table_args__ = (
+        CheckConstraint('balance >= 0', name='ck_user_point_accounts_positive_balance'),
+    )
 
 
 class LawyerPointAccount(Base):
@@ -45,10 +50,15 @@ class LawyerPointAccount(Base):
     total_earned = Column(Integer, default=0, nullable=False)  # 累计获得
     total_spent = Column(Integer, default=0, nullable=False)  # 累计消耗
     total_recharged = Column(Integer, default=0, nullable=False)  # 累计充值金额（元）
+    version = Column(Integer, default=1, nullable=False)  # 版本号用于乐观锁
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 
     lawyer = relationship("Lawyer", backref="point_account")
+    
+    __table_args__ = (
+        CheckConstraint('balance >= 0', name='ck_lawyer_point_accounts_positive_balance'),
+    )
 
 
 class PointTransaction(Base):
@@ -59,10 +69,12 @@ class PointTransaction(Base):
     account_type = Column(String, nullable=False)  # 'user' | 'lawyer'
     account_id = Column(String, nullable=False, index=True)  # user_id 或 lawyer_id
     amount = Column(Integer, nullable=False)  # 正数收入，负数支出
+    balance_before = Column(Integer, nullable=True)  # 交易前余额
     balance_after = Column(Integer, nullable=False)  # 交易后余额
     transaction_type = Column(String, nullable=False)  # register/invite/checkin/case_chat/case_view/recharge
     reference_id = Column(String, nullable=True)  # 关联ID（案件ID、邀请码等）
     description = Column(String, nullable=False)
+    operation_id = Column(String(36), nullable=True, index=True)  # 操作ID用于追踪和去重
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 

@@ -1,10 +1,10 @@
 # Implementation Plan - Refine Point System Robustness
 
-## Phase 1: Database Migration & Schema Updates
-- [ ] Task: Create Alembic migration to add `operation_id` to `point_transactions`.
-    - [ ] Create migration script `add_operation_id_to_point_transactions`.
-    - [ ] Apply migration.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md)
+## Phase 1: Database Migration & Schema Updates [checkpoint: b3c3d89]
+- [x] Task: Create Alembic migration to add `operation_id` to `point_transactions`.
+    - [x] Create migration script `add_operation_id_to_point_transactions`.
+    - [x] Apply migration.
+- [x] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md)
 
 ## Phase 2: Service Layer Hardening (TDD)
 - [ ] Task: Create reproduction test case for race conditions.

@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     SECRET_KEY: str  # 必须通过环境变量设置，无默认值
     OPENAI_API_KEY: Optional[str] = None
     OPENAI_BASE_URL: Optional[str] = None
-    OPENAI_MODEL: Optional[str] = None
+    OPENAI_MODEL: str = ""
     
     # 数据库连接池配置
     DB_POOL_SIZE: int = 10

@@ -1,6 +1,6 @@
 # Implementation Plan - Refactor Lawyer Recommendation Frontend
 
-## Phase 1: Refactor Recommendation Logic and UI
+## Phase 1: Refactor Recommendation Logic and UI [checkpoint: a7863ea]
 This phase focuses on updating the `LawyerRecommendation` component to correctly interface with the backend API and display data-driven results.
 
 - [x] Task: Define TypeScript Interfaces

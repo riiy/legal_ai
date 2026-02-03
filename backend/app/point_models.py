@@ -69,12 +69,12 @@ class PointTransaction(Base):
     account_type = Column(String, nullable=False)  # 'user' | 'lawyer'
     account_id = Column(String, nullable=False, index=True)  # user_id 或 lawyer_id
     amount = Column(Integer, nullable=False)  # 正数收入，负数支出
-    balance_before = Column(Integer, nullable=True)  # 交易前余额
+    balance_before = Column(Integer, nullable=False)  # 交易前余额
     balance_after = Column(Integer, nullable=False)  # 交易后余额
     transaction_type = Column(String, nullable=False)  # register/invite/checkin/case_chat/case_view/recharge
     reference_id = Column(String, nullable=True)  # 关联ID（案件ID、邀请码等）
     description = Column(String, nullable=False)
-    operation_id = Column(String(36), nullable=True, index=True)  # 操作ID用于追踪和去重
+    operation_id = Column(String(36), nullable=True, unique=True, index=True)  # 操作ID用于追踪和去重
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 

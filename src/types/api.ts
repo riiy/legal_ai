@@ -145,6 +145,16 @@ export interface CheckinResponse {
     today_checked: boolean;
 }
 
+export interface LawyerLead {
+    id: string;
+    case_id: string;
+    lawyer_id: string;
+    user_id: string;
+    status: 'new' | 'viewed' | 'unlocked';
+    created_at: string;
+    updated_at: string;
+}
+
 // Common Responses
 export interface Session {
     access_token: string;

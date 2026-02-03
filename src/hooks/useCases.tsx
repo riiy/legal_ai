@@ -139,6 +139,35 @@ export function useCases() {
     }
   };
 
+  const contactLawyer = async (caseId: string, lawyerId: string) => {
+    if (!session) {
+      throw new Error('未登录');
+    }
+
+    try {
+      const response = await fetch(`${API_BASE}/api/lawyer/leads/create`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          case_id: caseId,
+          lawyer_id: lawyerId
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('提交联系请求失败');
+      }
+
+      return await response.json();
+    } catch (err) {
+      console.error('Failed to contact lawyer:', err);
+      throw err;
+    }
+  };
+
   useEffect(() => {
     if (session) {
       fetchCases();
@@ -152,5 +181,6 @@ export function useCases() {
     fetchCases,
     saveCase,
     deleteCase,
+    contactLawyer,
   };
 }

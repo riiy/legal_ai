@@ -14,7 +14,7 @@ This phase establishes the data model and core business logic for handling direc
     - [ ] Implement `get_lawyer_leads` method.
     - [ ] Implement `process_free_unlock` method (integrating with `point_service` for 0-point transaction).
 
-- [ ] Task: Create/Update API Endpoints
+- [x] Task: Create/Update API Endpoints 6cb09dc
     - [ ] Create `backend/app/api/leads.py`.
     - [ ] Implement `POST /create` (User action).
     - [ ] Implement `GET /` (Lawyer action).

@@ -6,18 +6,18 @@
     - [x] Apply migration.
 - [x] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md)
 
-## Phase 2: Service Layer Hardening (TDD)
-- [ ] Task: Create reproduction test case for race conditions.
-    - [ ] Write a test `tests/test_points_race_condition.py` that simulates concurrent point updates.
-    - [ ] Verify it fails or produces inconsistent results with current implementation.
-- [ ] Task: Implement Idempotency and Locking in `PointService`.
-    - [ ] Update `PointService.add_points` to accept `operation_id`.
-    - [ ] Implement `SELECT FOR UPDATE` logic in `get_user_account` and `get_lawyer_account`.
-    - [ ] Add check for existing `operation_id` at the start of transaction.
-    - [ ] Ensure `balance_before` and `balance_after` are correctly recorded.
-- [ ] Task: Fix race condition test.
-    - [ ] Run `tests/test_points_race_condition.py` and ensure it passes.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
+## Phase 2: Service Layer Hardening (TDD) [checkpoint: 271dff8]
+- [x] Task: Create reproduction test case for race conditions.
+    - [x] Write a test `tests/test_points_race_condition.py` that simulates concurrent point updates.
+    - [x] Verify it fails or produces inconsistent results with current implementation.
+- [x] Task: Implement Idempotency and Locking in `PointService`.
+    - [x] Update `PointService.add_points` to accept `operation_id`.
+    - [x] Implement `SELECT FOR UPDATE` logic in `get_user_account` and `get_lawyer_account`.
+    - [x] Add check for existing `operation_id` at the start of transaction.
+    - [x] Ensure `balance_before` and `balance_after` are correctly recorded.
+- [x] Task: Fix race condition test.
+    - [x] Run `tests/test_points_race_condition.py` and ensure it passes.
+- [x] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
 
 ## Phase 3: API Integration & Verification
 - [ ] Task: Update API endpoints to support/pass `operation_id`.

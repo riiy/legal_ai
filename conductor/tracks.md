@@ -58,5 +58,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: update frontend page of recommand lawyer base on backend api**
+- [x] **Track: update frontend page of recommand lawyer base on backend api**
 *Link: [./tracks/refactor_lawyer_recommendation_frontend_20260203/](./tracks/refactor_lawyer_recommendation_frontend_20260203/)*

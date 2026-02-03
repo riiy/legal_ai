@@ -28,7 +28,10 @@ An AI-powered legal consultation platform that simplifies access to legal advice
 
 ### Lawyer Portal
 - **Case Marketplace**: Access to a "public pool" of analyzed cases.
+- **Direct Leads**: Receive direct inquiries from users who chose to contact the lawyer from their recommendations.
 - **Case Unlocking**: Lawyers use points to unlock detailed case analysis and user contact information.
+    - **Public Pool**: Standard point-based unlock.
+    - **Direct Leads**: Free unlock (0-point transaction recorded for audit) to incentivize direct user engagement.
 - **Professional Verification**: License and identity verification system via email.
 - **Point Management**: Daily check-ins to earn points and a recharge system.
 

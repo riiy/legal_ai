@@ -4,5 +4,3 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [x] **Track: Refine Point System Robustness**
-  *Link: [./tracks/refine_points_20260203/](./tracks/refine_points_20260203/)*

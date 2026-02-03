@@ -19,10 +19,10 @@
     - [x] Run `tests/test_points_race_condition.py` and ensure it passes.
 - [x] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
 
-## Phase 3: API Integration & Verification
-- [ ] Task: Update API endpoints to support/pass `operation_id`.
-    - [ ] Update `app/api/points.py` to accept `X-Operation-ID` header or request body field (optional, for clients utilizing idempotency).
-    - [ ] Ensure internal calls (like check-in) generate deterministic operation IDs (e.g., `checkin_{user_id}_{date}`).
-- [ ] Task: Verify Check-in Idempotency.
-    - [ ] Write test to ensure calling check-in multiple times for same day/user returns success but doesn't add points multiple times.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3' (Protocol in workflow.md)
+## Phase 3: API Integration & Verification [checkpoint: e8b95b8]
+- [x] Task: Update API endpoints to support/pass `operation_id`.
+    - [x] Update `app/api/points.py` to accept `X-Operation-ID` header or request body field (optional, for clients utilizing idempotency).
+    - [x] Ensure internal calls (like check-in) generate deterministic operation IDs (e.g., `checkin_{user_id}_{date}`).
+- [x] Task: Verify Check-in Idempotency.
+    - [x] Write test to ensure calling check-in multiple times for same day/user returns success but doesn't add points multiple times.
+- [x] Task: Conductor - User Manual Verification 'Phase 3' (Protocol in workflow.md)

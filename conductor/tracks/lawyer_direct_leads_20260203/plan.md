@@ -1,6 +1,6 @@
 # Implementation Plan - Lawyer Direct Leads (Case Source)
 
-## Phase 1: Backend Model and Service Implementation
+## Phase 1: Backend Model and Service Implementation [checkpoint: cf20cfb]
 This phase establishes the data model and core business logic for handling direct leads.
 
 - [x] Task: Create `LawyerLead` Model f3a9e9a
@@ -21,7 +21,7 @@ This phase establishes the data model and core business logic for handling direc
     - [ ] Implement `POST /{lead_id}/unlock` (Lawyer action).
     - [ ] Register new router in `main.py`.
 
-- [ ] Task: Write Backend Tests (TDD)
+- [x] Task: Write Backend Tests (TDD) 87de7dd
     - [ ] Test lead creation.
     - [ ] Test lead retrieval.
     - [ ] Test 0-point unlock logic and transaction recording.

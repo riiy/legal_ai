@@ -41,6 +41,7 @@ class RetryConfig:
     backoff_factor: float = 2.0
     max_delay: float = 5.0
     jitter: bool = True  # Add randomization to prevent thundering herd
+    retry_on_integrity_error: bool = False  # Whether to retry on integrity errors
     
     def calculate_delay(self, attempt: int) -> float:
         """Calculate delay for given attempt with exponential backoff"""
@@ -162,9 +163,9 @@ class TransactionManager:
         
         return RetryReason.UNKNOWN_ERROR
     
-    def _should_retry(self, error: Exception, attempt: int, max_retries: int) -> bool:
+    def _should_retry(self, error: Exception, attempt: int, config: RetryConfig) -> bool:
         """Determine if an operation should be retried based on error type"""
-        if attempt >= max_retries:
+        if attempt >= config.max_retries:
             return False
         
         retry_reason = self._classify_error(error)
@@ -177,9 +178,9 @@ class TransactionManager:
         if retry_reason == RetryReason.CONNECTION_ERROR:
             return True
         
-        # Don't retry integrity errors (they indicate business logic issues)
+        # Check integrity errors based on config
         if retry_reason == RetryReason.INTEGRITY_ERROR:
-            return False
+            return config.retry_on_integrity_error
         
         # For unknown errors, don't retry (changed from retry once)
         return False
@@ -260,7 +261,7 @@ class TransactionManager:
                     f"{error} (reason: {retry_reason.value})"
                 )
                 
-                if not self._should_retry(error, attempt, config.max_retries):
+                if not self._should_retry(error, attempt, config):
                     # Don't retry, exit immediately
                     total_duration = asyncio.get_event_loop().time() - start_time
                     logger.error(

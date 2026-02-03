@@ -559,37 +559,6 @@ class PointService:
         )
 
         try:
-            # Check for duplicate operation_id to prevent duplicate transactions
-            existing_transaction = await self._check_duplicate_operation(operation_id, db)
-            if existing_transaction:
-                # Log successful completion of duplicate operation
-                await points_audit_logger.log_operation_success(
-                    operation_id=operation_id,
-                    user_id=account_id,
-                    operation="add_points",
-                    amount=amount,
-                    balance_before=existing_transaction.balance_before,
-                    balance_after=existing_transaction.balance_after,
-                    transaction_id=str(existing_transaction.id),
-                    transaction_type=transaction_type,
-                    reference_id=reference_id,
-                    description=description,
-                    retry_count=0,
-                    execution_time_ms=(time.time() - start_time) * 1000
-                )
-                
-                points_metrics_collector.record_operation_success(
-                    operation_id=operation_id,
-                    user_id=account_id,
-                    operation="add_points",
-                    amount=amount,
-                    transaction_type=transaction_type,
-                    start_time=start_time,
-                    retry_count=0
-                )
-                
-                return existing_transaction
-
             # Validate operation constraints before proceeding
             validation_result = await self.validate_operation_constraints(
                 account_type=account_type,
@@ -634,80 +603,88 @@ class PointService:
             async def atomic_add_operation() -> PointTransaction:
                 # 使用信号量确保同一时间只有一个操作在执行
                 async with self._operation_semaphore:
-                    # 使用 SELECT FOR UPDATE 获取账户并加锁
-                    if account_type == "user":
-                        account = await self.get_user_account(account_id, db, for_update=True)
-                        if not account:
-                            raise ValueError("用户积分账户不存在")
-                        balance_before = account.balance
-                        new_balance = account.balance + amount
-                        
-                        # Validate final balance constraints
-                        final_validation = await self.validate_balance_non_negative(
-                            account_type=account_type,
-                            account_id=account_id,
-                            proposed_balance=new_balance,
-                            db=db,
-                            allow_overdraft=False,  # Add operations should never create negative balances
-                            overdraft_limit=0
-                        )
-                        
-                        if not final_validation["valid"]:
-                            raise ValueError(f"Balance constraint violation: {final_validation['message']}")
-                        
-                        # Update account atomically
-                        account.balance = new_balance
-                        account.total_earned += amount
-                        account.version += 1
-                    else:
-                        account = await self.get_lawyer_account(account_id, db, for_update=True)
-                        if not account:
-                            raise ValueError("律师积分账户不存在")
-                        balance_before = account.balance
-                        new_balance = account.balance + amount
-                        
-                        # Validate final balance constraints
-                        final_validation = await self.validate_balance_non_negative(
-                            account_type=account_type,
-                            account_id=account_id,
-                            proposed_balance=new_balance,
-                            db=db,
-                            allow_overdraft=False,  # Add operations should never create negative balances
-                            overdraft_limit=0
-                        )
-                        
-                        if not final_validation["valid"]:
-                            raise ValueError(f"Balance constraint violation: {final_validation['message']}")
-                        
-                        # Update account atomically
-                        account.balance = new_balance
-                        account.total_earned += amount
-                        account.version += 1
+                    # Create savepoint for retry safety
+                    async with db.begin_nested():
+                        # Check for duplicate operation_id to prevent duplicate transactions
+                        # Moved inside retry loop to handle concurrency races
+                        existing_transaction = await self._check_duplicate_operation(operation_id, db)
+                        if existing_transaction:
+                            return existing_transaction
 
-                    # 创建交易记录 - must be created in same transaction as balance update
-                    transaction = PointTransaction(
-                        account_type=account_type,
-                        account_id=account_id,
-                        amount=amount,
-                        balance_before=balance_before,
-                        balance_after=new_balance,
-                        transaction_type=transaction_type,
-                        reference_id=reference_id,
-                        description=description,
-                        operation_id=operation_id
-                    )
-                    db.add(transaction)
-                    
-                    # Flush to ensure both operations are in same transaction
-                    # If either fails, both will be rolled back
-                    await db.flush()
-                    return transaction
+                        # 使用 SELECT FOR UPDATE 获取账户并加锁
+                        if account_type == "user":
+                            account = await self.get_user_account(account_id, db, for_update=True)
+                            if not account:
+                                raise ValueError("用户积分账户不存在")
+                            balance_before = account.balance
+                            new_balance = account.balance + amount
+                            
+                            # Validate final balance constraints
+                            final_validation = await self.validate_balance_non_negative(
+                                account_type=account_type,
+                                account_id=account_id,
+                                proposed_balance=new_balance,
+                                db=db,
+                                allow_overdraft=False,  # Add operations should never create negative balances
+                                overdraft_limit=0
+                            )
+                            
+                            if not final_validation["valid"]:
+                                raise ValueError(f"Balance constraint violation: {final_validation['message']}")
+                            
+                            # Update account atomically
+                            account.balance = new_balance
+                            account.total_earned += amount
+                            account.version += 1
+                        else:
+                            account = await self.get_lawyer_account(account_id, db, for_update=True)
+                            if not account:
+                                raise ValueError("律师积分账户不存在")
+                            balance_before = account.balance
+                            new_balance = account.balance + amount
+                            
+                            # Validate final balance constraints
+                            final_validation = await self.validate_balance_non_negative(
+                                account_type=account_type,
+                                account_id=account_id,
+                                proposed_balance=new_balance,
+                                db=db,
+                                allow_overdraft=False,  # Add operations should never create negative balances
+                                overdraft_limit=0
+                            )
+                            
+                            if not final_validation["valid"]:
+                                raise ValueError(f"Balance constraint violation: {final_validation['message']}")
+                            
+                            # Update account atomically
+                            account.balance = new_balance
+                            account.total_earned += amount
+                            account.version += 1
+
+                        # 创建交易记录 - must be created in same transaction as balance update
+                        transaction = PointTransaction(
+                            account_type=account_type,
+                            account_id=account_id,
+                            amount=amount,
+                            balance_before=balance_before,
+                            balance_after=new_balance,
+                            transaction_type=transaction_type,
+                            reference_id=reference_id,
+                            description=description,
+                            operation_id=operation_id
+                        )
+                        db.add(transaction)
+                        
+                        # Flush to ensure both operations are in same transaction
+                        # If either fails, both will be rolled back (to savepoint)
+                        await db.flush()
+                        return transaction
 
             # Execute with retry logic
             result = await transaction_manager.execute_with_retry(
                 atomic_add_operation,
                 operation_name=f"add_points_{account_type}_{account_id}_{amount}",
-                config=RetryConfig(max_retries=3)
+                config=RetryConfig(max_retries=3, retry_on_integrity_error=True)
             )
 
             if not result.success:
@@ -844,37 +821,6 @@ class PointService:
         )
 
         try:
-            # Check for duplicate operation_id to prevent duplicate transactions
-            existing_transaction = await self._check_duplicate_operation(operation_id, db)
-            if existing_transaction:
-                # Log successful completion of duplicate operation
-                await points_audit_logger.log_operation_success(
-                    operation_id=operation_id,
-                    user_id=account_id,
-                    operation="consume_points",
-                    amount=amount,
-                    balance_before=existing_transaction.balance_before,
-                    balance_after=existing_transaction.balance_after,
-                    transaction_id=str(existing_transaction.id),
-                    transaction_type=transaction_type,
-                    reference_id=reference_id,
-                    description=description,
-                    retry_count=0,
-                    execution_time_ms=(time.time() - start_time) * 1000
-                )
-                
-                points_metrics_collector.record_operation_success(
-                    operation_id=operation_id,
-                    user_id=account_id,
-                    operation="consume_points",
-                    amount=amount,
-                    transaction_type=transaction_type,
-                    start_time=start_time,
-                    retry_count=0
-                )
-                
-                return existing_transaction
-
             # Validate operation constraints before proceeding
             validation_result = await self.validate_operation_constraints(
                 account_type=account_type,
@@ -919,86 +865,94 @@ class PointService:
             async def atomic_consume_operation() -> PointTransaction:
                 # 使用信号量确保同一时间只有一个操作在执行
                 async with self._operation_semaphore:
-                    # 使用 SELECT FOR UPDATE 获取账户并加锁
-                    if account_type == "user":
-                        account = await self.get_user_account(account_id, db, for_update=True)
-                        if not account:
-                            raise ValueError("用户积分账户不存在")
-                        
-                        # Get overdraft settings and validate balance constraints
-                        overdraft_settings = await self.get_overdraft_settings(account_type, db)
-                        balance_before = account.balance
-                        new_balance = account.balance - amount
-                        
-                        # Validate balance constraints with overdraft settings
-                        balance_validation = await self.validate_balance_non_negative(
-                            account_type=account_type,
-                            account_id=account_id,
-                            proposed_balance=new_balance,
-                            db=db,
-                            allow_overdraft=overdraft_settings["allow_overdraft"],
-                            overdraft_limit=overdraft_settings["overdraft_limit"]
-                        )
-                        
-                        if not balance_validation["valid"]:
-                            raise ValueError(f"Insufficient points: {balance_validation['message']}")
-                        
-                        # Update account atomically
-                        account.balance = new_balance
-                        account.total_spent += amount
-                        account.version += 1
-                    else:
-                        account = await self.get_lawyer_account(account_id, db, for_update=True)
-                        if not account:
-                            raise ValueError("律师积分账户不存在")
-                        
-                        # Get overdraft settings and validate balance constraints
-                        overdraft_settings = await self.get_overdraft_settings(account_type, db)
-                        balance_before = account.balance
-                        new_balance = account.balance - amount
-                        
-                        # Validate balance constraints with overdraft settings
-                        balance_validation = await self.validate_balance_non_negative(
-                            account_type=account_type,
-                            account_id=account_id,
-                            proposed_balance=new_balance,
-                            db=db,
-                            allow_overdraft=overdraft_settings["allow_overdraft"],
-                            overdraft_limit=overdraft_settings["overdraft_limit"]
-                        )
-                        
-                        if not balance_validation["valid"]:
-                            raise ValueError(f"Insufficient points: {balance_validation['message']}")
-                        
-                        # Update account atomically
-                        account.balance = new_balance
-                        account.total_spent += amount
-                        account.version += 1
+                    # Create savepoint for retry safety
+                    async with db.begin_nested():
+                        # Check for duplicate operation_id to prevent duplicate transactions
+                        # Moved inside retry loop
+                        existing_transaction = await self._check_duplicate_operation(operation_id, db)
+                        if existing_transaction:
+                            return existing_transaction
 
-                    # 创建交易记录（负数表示支出）- must be created in same transaction as balance update
-                    transaction = PointTransaction(
-                        account_type=account_type,
-                        account_id=account_id,
-                        amount=-amount,
-                        balance_before=balance_before,
-                        balance_after=new_balance,
-                        transaction_type=transaction_type,
-                        reference_id=reference_id,
-                        description=description,
-                        operation_id=operation_id
-                    )
-                    db.add(transaction)
-                    
-                    # Flush to ensure both operations are in same transaction
-                    # If either fails, both will be rolled back
-                    await db.flush()
-                    return transaction
+                        # 使用 SELECT FOR UPDATE 获取账户并加锁
+                        if account_type == "user":
+                            account = await self.get_user_account(account_id, db, for_update=True)
+                            if not account:
+                                raise ValueError("用户积分账户不存在")
+                            
+                            # Get overdraft settings and validate balance constraints
+                            overdraft_settings = await self.get_overdraft_settings(account_type, db)
+                            balance_before = account.balance
+                            new_balance = account.balance - amount
+                            
+                            # Validate balance constraints with overdraft settings
+                            balance_validation = await self.validate_balance_non_negative(
+                                account_type=account_type,
+                                account_id=account_id,
+                                proposed_balance=new_balance,
+                                db=db,
+                                allow_overdraft=overdraft_settings["allow_overdraft"],
+                                overdraft_limit=overdraft_settings["overdraft_limit"]
+                            )
+                            
+                            if not balance_validation["valid"]:
+                                raise ValueError(f"Insufficient points: {balance_validation['message']}")
+                            
+                            # Update account atomically
+                            account.balance = new_balance
+                            account.total_spent += amount
+                            account.version += 1
+                        else:
+                            account = await self.get_lawyer_account(account_id, db, for_update=True)
+                            if not account:
+                                raise ValueError("律师积分账户不存在")
+                            
+                            # Get overdraft settings and validate balance constraints
+                            overdraft_settings = await self.get_overdraft_settings(account_type, db)
+                            balance_before = account.balance
+                            new_balance = account.balance - amount
+                            
+                            # Validate balance constraints with overdraft settings
+                            balance_validation = await self.validate_balance_non_negative(
+                                account_type=account_type,
+                                account_id=account_id,
+                                proposed_balance=new_balance,
+                                db=db,
+                                allow_overdraft=overdraft_settings["allow_overdraft"],
+                                overdraft_limit=overdraft_settings["overdraft_limit"]
+                            )
+                            
+                            if not balance_validation["valid"]:
+                                raise ValueError(f"Insufficient points: {balance_validation['message']}")
+                            
+                            # Update account atomically
+                            account.balance = new_balance
+                            account.total_spent += amount
+                            account.version += 1
+
+                        # 创建交易记录（负数表示支出）- must be created in same transaction as balance update
+                        transaction = PointTransaction(
+                            account_type=account_type,
+                            account_id=account_id,
+                            amount=-amount,
+                            balance_before=balance_before,
+                            balance_after=new_balance,
+                            transaction_type=transaction_type,
+                            reference_id=reference_id,
+                            description=description,
+                            operation_id=operation_id
+                        )
+                        db.add(transaction)
+                        
+                        # Flush to ensure both operations are in same transaction
+                        # If either fails, both will be rolled back
+                        await db.flush()
+                        return transaction
 
             # Execute with retry logic
             result = await transaction_manager.execute_with_retry(
                 atomic_consume_operation,
                 operation_name=f"consume_points_{account_type}_{account_id}_{amount}",
-                config=RetryConfig(max_retries=3)
+                config=RetryConfig(max_retries=3, retry_on_integrity_error=True)
             )
 
             if not result.success:

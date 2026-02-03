@@ -35,7 +35,7 @@ This phase updates the Lawyer Dashboard to display and interact with direct lead
     - [ ] Define `LawyerLead` interface in `src/types/index.ts` (or relevant file).
     - [ ] Add API calls to `src/services/api.ts` (or `useLawyerCases` hook).
 
-- [ ] Task: Implement "Contact Lawyer" Action (User Side)
+- [x] Task: Implement "Contact Lawyer" Action (User Side) 3dc8340
     - [ ] Update `LawyerRecommendation` component to call the `create_lead` API when "Contact" is clicked.
 
 - [ ] Task: Update Lawyer Dashboard (Lawyer Side)

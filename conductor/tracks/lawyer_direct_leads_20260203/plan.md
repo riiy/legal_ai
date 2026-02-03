@@ -31,7 +31,7 @@ This phase establishes the data model and core business logic for handling direc
 ## Phase 2: Frontend Integration
 This phase updates the Lawyer Dashboard to display and interact with direct leads.
 
-- [ ] Task: Update Frontend Types and API Client
+- [x] Task: Update Frontend Types and API Client e2d7a92
     - [ ] Define `LawyerLead` interface in `src/types/index.ts` (or relevant file).
     - [ ] Add API calls to `src/services/api.ts` (or `useLawyerCases` hook).
 

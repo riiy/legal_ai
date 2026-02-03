@@ -38,7 +38,7 @@ This phase updates the Lawyer Dashboard to display and interact with direct lead
 - [x] Task: Implement "Contact Lawyer" Action (User Side) 3dc8340
     - [ ] Update `LawyerRecommendation` component to call the `create_lead` API when "Contact" is clicked.
 
-- [ ] Task: Update Lawyer Dashboard (Lawyer Side)
+- [x] Task: Update Lawyer Dashboard (Lawyer Side) 8279315
     - [ ] Add "Direct Leads" section to `LawyerDashboard.tsx`.
     - [ ] Implement list view for leads.
     - [ ] Implement "Free Unlock" button and integration.

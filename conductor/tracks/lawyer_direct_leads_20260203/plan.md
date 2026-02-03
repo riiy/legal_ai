@@ -1,0 +1,46 @@
+# Implementation Plan - Lawyer Direct Leads (Case Source)
+
+## Phase 1: Backend Model and Service Implementation
+This phase establishes the data model and core business logic for handling direct leads.
+
+- [x] Task: Create `LawyerLead` Model f3a9e9a
+    - [ ] Define the model in `backend/app/models.py`.
+    - [ ] Generate database migration using Alembic.
+    - [ ] Apply migration to update the database schema.
+
+- [ ] Task: Implement Lead Service Logic
+    - [ ] Create `backend/app/services/lead_service.py`.
+    - [ ] Implement `create_lead` method.
+    - [ ] Implement `get_lawyer_leads` method.
+    - [ ] Implement `process_free_unlock` method (integrating with `point_service` for 0-point transaction).
+
+- [ ] Task: Create/Update API Endpoints
+    - [ ] Create `backend/app/api/leads.py`.
+    - [ ] Implement `POST /create` (User action).
+    - [ ] Implement `GET /` (Lawyer action).
+    - [ ] Implement `POST /{lead_id}/unlock` (Lawyer action).
+    - [ ] Register new router in `main.py`.
+
+- [ ] Task: Write Backend Tests (TDD)
+    - [ ] Test lead creation.
+    - [ ] Test lead retrieval.
+    - [ ] Test 0-point unlock logic and transaction recording.
+
+- [ ] Task: Conductor - User Manual Verification 'Backend Model and Service Implementation' (Protocol in workflow.md)
+
+## Phase 2: Frontend Integration
+This phase updates the Lawyer Dashboard to display and interact with direct leads.
+
+- [ ] Task: Update Frontend Types and API Client
+    - [ ] Define `LawyerLead` interface in `src/types/index.ts` (or relevant file).
+    - [ ] Add API calls to `src/services/api.ts` (or `useLawyerCases` hook).
+
+- [ ] Task: Implement "Contact Lawyer" Action (User Side)
+    - [ ] Update `LawyerRecommendation` component to call the `create_lead` API when "Contact" is clicked.
+
+- [ ] Task: Update Lawyer Dashboard (Lawyer Side)
+    - [ ] Add "Direct Leads" section to `LawyerDashboard.tsx`.
+    - [ ] Implement list view for leads.
+    - [ ] Implement "Free Unlock" button and integration.
+
+- [ ] Task: Conductor - User Manual Verification 'Frontend Integration' (Protocol in workflow.md)

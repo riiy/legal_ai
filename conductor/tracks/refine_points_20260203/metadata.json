@@ -1,8 +1,0 @@
-{
-  "track_id": "refine_points_20260203",
-  "type": "feature",
-  "status": "new",
-  "created_at": "2026-02-03T00:00:00Z",
-  "updated_at": "2026-02-03T00:00:00Z",
-  "description": "Refine Point System Robustness: Implement transaction logging and balance snapshots to ensure the points system is race-condition safe and auditable."
-}

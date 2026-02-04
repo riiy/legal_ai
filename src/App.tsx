@@ -42,7 +42,7 @@ interface CaseData {
 
 function MainApp() {
   const { user, logout } = useAuth();
-  const { cases, saveCase, deleteCase, fetchCases, isLoading } = useCases();
+  const { cases, saveCase, deleteCase, isLoading } = useCases();
   const [currentStep, setCurrentStep] = useState(1);
   const [showProfile, setShowProfile] = useState(false);
   const [caseData, setCaseData] = useState<CaseData>({
@@ -50,7 +50,7 @@ function MainApp() {
     evidence: [],
     evidenceChecklist: [],
   });
-  const [isSaving, setIsSaving] = useState(false);
+
 
   const steps = [
     { number: 1, title: '描述问题' },
@@ -79,7 +79,7 @@ function MainApp() {
   const saveCaseToCloud = async () => {
     if (!user) return;
 
-    setIsSaving(true);
+
     try {
       const caseToSave: CaseData = {
         ...caseData,
@@ -94,7 +94,7 @@ function MainApp() {
     } catch (error) {
       console.error('Failed to save case:', error);
     } finally {
-      setIsSaving(false);
+
     }
   };
 
@@ -233,7 +233,7 @@ function MainApp() {
             caseId={caseData.id}
             evidence={caseData.evidence}
             evidenceChecklist={caseData.evidenceChecklist || []}
-            conversation={caseData.conversation}
+
             onUpdateEvidence={(evidence) => updateCaseData({ evidence })}
             onUpdateChecklist={(evidenceChecklist) => updateCaseData({ evidenceChecklist })}
             onNext={handleNextStep}

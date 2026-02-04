@@ -27,16 +27,13 @@ interface EvidenceItem {
   status: 'available' | 'missing';
 }
 
-interface Message {
-  role: 'user' | 'assistant';
-  content: string;
-}
+
 
 interface EvidenceSubmissionProps {
   caseId?: string;
   evidence: Evidence[];
   evidenceChecklist: EvidenceItem[];
-  conversation: Message[];
+
   onUpdateEvidence: (evidence: Evidence[]) => void;
   onUpdateChecklist: (checklist: EvidenceItem[]) => void;
   onNext: () => void;
@@ -47,7 +44,7 @@ export function EvidenceSubmission({
   caseId,
   evidence,
   evidenceChecklist,
-  conversation,
+
   onUpdateEvidence,
   onUpdateChecklist,
   onNext,

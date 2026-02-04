@@ -20,29 +20,13 @@ import { InvitePage } from './InvitePage';
 import { Skeleton } from './ui/skeleton';
 import { CaseComments } from './CaseComments';
 
-interface SavedCase {
-  id: string;
-  userId: string;
-  conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
-  evidence: Array<{ id: string; name: string; type: string }>;
-  winRate?: number | null;
-  totalPointsCost?: number;
-  analysis?: {
-    winRate: number;
-    summary: string;
-    verdict: string;
-    legalField?: string;
-  };
-  createdAt: string;
-  updatedAt: string;
-  status: 'draft' | 'completed';
-}
+import { CaseData } from '../hooks/useCases';
 
 interface UserProfileProps {
   onLoadCase: (caseData: any) => void;
   onNewCase: () => void;
   onDeleteCase: (caseId: string) => void;
-  cases: SavedCase[];
+  cases: CaseData[];
   isLoading?: boolean;
 }
 
@@ -50,11 +34,11 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'cases' | 'points'>('cases');
   const [filter, setFilter] = useState<'all' | 'draft' | 'completed'>('all');
-  const [selectedCaseForComments, setSelectedCaseForComments] = useState<SavedCase | null>(null);
+  const [selectedCaseForComments, setSelectedCaseForComments] = useState<CaseData | null>(null);
 
-  const getCaseTitle = (caseItem: SavedCase) => {
+  const getCaseTitle = (caseItem: CaseData) => {
     const firstUserMessage = caseItem.conversation.find(
-      (m) => m.role === 'user'
+      (m: any) => m.role === 'user'
     );
     if (firstUserMessage) {
       return firstUserMessage.content.slice(0, 50) + '...';
@@ -62,7 +46,7 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
     return '未命名案件';
   };
 
-  const getCaseType = (caseItem: SavedCase) => {
+  const getCaseType = (caseItem: CaseData) => {
     // Priority 1: AI Analysis Legal Field
     if (caseItem.analysis?.legalField) {
       return caseItem.analysis.legalField;
@@ -271,14 +255,14 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
                         <div className="flex items-center gap-1">
                           <Calendar className="w-4 h-4" />
                           创建于{' '}
-                          {new Date(caseItem.createdAt).toLocaleDateString(
+                          {caseItem.createdAt && new Date(caseItem.createdAt).toLocaleDateString(
                             'zh-CN'
                           )}
                         </div>
                         <div className="flex items-center gap-1">
                           <Clock className="w-4 h-4" />
                           更新于{' '}
-                          {new Date(caseItem.updatedAt).toLocaleDateString(
+                          {caseItem.updatedAt && new Date(caseItem.updatedAt).toLocaleDateString(
                             'zh-CN'
                           )}
                         </div>
@@ -330,7 +314,7 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
                         查看
                       </button>
                       <button
-                        onClick={() => onDeleteCase(caseItem.id)}
+                        onClick={() => caseItem.id && onDeleteCase(caseItem.id)}
                         className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -387,12 +371,12 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
               <div className="mb-6 p-4 bg-gray-50 rounded-lg">
                 <h4 className="font-medium text-gray-900 mb-2">案件摘要</h4>
                 <p className="text-sm text-gray-600">
-                  {selectedCaseForComments.conversation.find(m => m.role === 'user')?.content.slice(0, 200) || '无描述'}...
+                  {selectedCaseForComments.conversation.find((m: any) => m.role === 'user')?.content.slice(0, 200) || '无描述'}...
                 </p>
               </div>
 
               {/* Comments Section */}
-              <CaseComments caseId={selectedCaseForComments.id} role="user" />
+              {selectedCaseForComments.id && <CaseComments caseId={selectedCaseForComments.id} role="user" />}
             </div>
           </div>
         </div>

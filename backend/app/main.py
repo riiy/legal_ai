@@ -26,7 +26,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 # CORS 配置 - 从环境变量读取允许的域名
-cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000").split(",")
 # 生产环境不应使用 "*"
 if os.getenv("ENVIRONMENT") == "production" and "*" in cors_origins:
     logger.warning("CORS 配置为允许所有来源，生产环境不推荐！")

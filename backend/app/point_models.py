@@ -74,7 +74,7 @@ class PointTransaction(Base):
     transaction_type = Column(String, nullable=False)  # register/invite/checkin/case_chat/case_view/recharge
     reference_id = Column(String, nullable=True)  # 关联ID（案件ID、邀请码等）
     description = Column(String, nullable=False)
-    operation_id = Column(String(36), nullable=True, unique=True, index=True)  # 操作ID用于追踪和去重
+    operation_id = Column(String(255), nullable=True, unique=True, index=True)  # 操作ID用于追踪和去重
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 

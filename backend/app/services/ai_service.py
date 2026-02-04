@@ -15,6 +15,9 @@ class AIService:
             self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY, base_url=settings.OPENAI_BASE_URL)
 
     async def chat(self, history: list, context: str = "") -> str:
+        # Trim history to avoid context overflow (keep last 10 messages)
+        if len(history) > 10:
+            history = history[-10:]
         """
         Conducts a guided conversation with the user to understand their legal problem.
         history: List of dicts [{"role": "user", "content": "..."}, {"role": "assistant", "content": "..."}]
@@ -41,6 +44,7 @@ class AIService:
         4. 保持中立客观，不承诺具体法律结果，可以说"这有助于我们更好地理解您的情况"
         5. 适当引用相关法律法规名称（如《民法典》《劳动合同法》等）帮助用户理解
         6. 注意识别潜在的法律风险和时效问题
+        7. 【合规与伦理】：严禁提供任何规避法律、逃税漏税、从事 illegal activities 的建议。对于此类咨询，必须明确拒绝并说明理由。
 
         示例对话：
         用户：公司拖欠我三个月工资不发
@@ -119,15 +123,16 @@ class AIService:
                 response_format={"type": "json_object"}
             )
             content = response.choices[0].message.content
-            data = json.loads(content)
+            data = self._parse_json(content)
             
             if isinstance(data, list):
                 return data
             
             # If wrapped in a key (common with json_object mode)
-            first_key = list(data.keys())[0]
-            if isinstance(data[first_key], list):
-                return data[first_key]
+            if isinstance(data, dict) and data:
+                first_key = list(data.keys())[0]
+                if isinstance(data[first_key], list):
+                    return data[first_key]
                 
             return []
         except Exception as e:
@@ -180,13 +185,17 @@ class AIService:
           * 法律关系定性
           * 举证责任分析
           * 案件优势点与风险点评估
+          * 【法律三段论推理】：大前提（法律规定）-> 小前提（案件事实）-> 结论
         
         - "win_rate": 胜诉概率评估（如"75%"），需综合考虑：
           * 证据完整性和证明力
           * 法律适用的明确性
           * 类案判决倾向
         
-        - "verdict_prediction": 预判结论（模拟法院判决书的表述风格，简洁专业）
+        - "verdict_prediction": 预判结论（必须严格模拟法院民事判决书"判决主文"格式，分项书写）。格式要求：
+          * 判决主文应明确、具体、可执行
+          * 涉及金钱给付的，需明确金额和计算方式
+          * 示例格式："一、被告...于本判决生效之日起十日内支付原告...；二、驳回原告的其他诉讼请求。"
         
         - "next_steps": 建议措施列表（按优先级排序，注意提醒重要时效，如诉讼时效、仲裁时效等）
         
@@ -194,32 +203,38 @@ class AIService:
         
         - "success_justification": 胜诉概率依据说明列表（每条简短，需引用具体法律规定或司法实践）
 
+        - "disclaimer": "本报告由AI辅助生成，仅供参考，不构成正式法律意见。具体案情请咨询专业律师。"
+
         【示例输出 1：劳动纠纷】
         {{
             "summary": "申请人张某于2023年3月入职某科技公司，担任软件工程师，双方签订三年期劳动合同。2024年1月起，公司以经营困难为由连续三个月未支付工资共计4.5万元。",
-            "analysis": "本案系劳动报酬争议。根据《中华人民共和国劳动合同法》第三十条，用人单位应当按照劳动合同约定和国家规定，向劳动者及时足额支付劳动报酬。\\n\\n法律关系定性：劳动合同关系明确，双方存在合法有效的劳动关系。\\n\\n举证责任：根据《劳动争议调解仲裁法》第六条，用人单位需对工资发放情况承担举证责任。\\n\\n优势点：(1)劳动合同明确约定工资标准；(2)银行流水可证明此前正常发放记录。\\n风险点：需注意仲裁时效，劳动争议仲裁时效为一年。",
+            "analysis": "本案系劳动报酬争议。根据《中华人民共和国劳动合同法》第三十条，用人单位应当按照劳动合同约定和国家规定，向劳动者及时足额支付劳动报酬。\\n\\n法律关系定性：劳动合同关系明确，双方存在合法有效的劳动关系。\\n\\n举证责任：根据《劳动争议调解仲裁法》第六条，用人单位需对工资发放情况承担举证责任。\\n\\n逻辑推理：大前提是《劳动合同法》规定必须足额支付报酬；小前提是公司承认欠薪事实且无免责事由；结论是公司行为违法。\\n\\n优势点：(1)劳动合同明确约定工资标准；(2)银行流水可证明此前正常发放记录。\\n风险点：需注意仲裁时效，劳动争议仲裁时效为一年。",
             "win_rate": "85%",
-            "verdict_prediction": "根据现有证据材料，被申请人未按劳动合同约定支付劳动报酬的事实清楚，依法应当支付拖欠工资及相应经济补偿金。",
+            "verdict_prediction": "一、被申请人某科技公司于本裁决书生效之日起五日内支付申请人张某2024年1月至3月工资共计人民币45,000元；\\n二、被申请人某科技公司于本裁决书生效之日起五日内支付申请人张某拖欠工资的经济补偿金（以未付工资的25%计算）11,250元。",
             "next_steps": ["1. 【紧急】收集工资条、银行流水等工资发放凭证", "2. 向当地劳动监察大队投诉（时效：2年内）", "3. 申请劳动仲裁（时效：知道权利被侵害之日起1年内）", "4. 如公司仍有经营，可同时主张经济补偿金"],
             "legal_field": "劳动纠纷",
-            "success_justification": ["劳动合同明确约定工资标准，举证责任在用人单位一方", "《劳动合同法》第三十条明确规定按时足额支付工资的法定义务", "类案判决中，用人单位无正当理由拖欠工资的败诉率超过90%"]
+            "success_justification": ["劳动合同明确约定工资标准，举证责任在用人单位一方", "《劳动合同法》第三十条明确规定按时足额支付工资的法定义务", "类案判决中，用人单位无正当理由拖欠工资的败诉率超过90%"],
+            "disclaimer": "本报告由AI辅助生成，仅供参考，不构成正式法律意见。具体案情请咨询专业律师。"
         }}
 
         【示例输出 2：民间借贷】
         {{
             "summary": "申请人李某于2023年6月1日通过微信转账借给朋友王某人民币5万元，王某承诺一个月内还款并出具了电子借条。到期后王某以各种理由推脱，至今未还。",
-            "analysis": "本案系民间借贷纠纷。根据《中华人民共和国民法典》第六百六十七条，借款合同是借款人向贷款人借款，到期返还借款并支付利息的合同。\\n\\n法律关系定性：双方之间存在合法有效的民间借贷关系。\\n\\n举证责任：原告需承担借贷合意及款项交付的举证责任。\\n\\n优势点：(1)有微信转账记录证明款项交付；(2)有电子借条证明借贷合意。\\n风险点：需确认诉讼时效及债务人偿债能力。",
+            "analysis": "本案系民间借贷纠纷。根据《中华人民共和国民法典》第六百六十七条，借款合同是借款人向贷款人借款，到期返还借款并支付利息的合同。\\n\\n法律关系定性：双方之间存在合法有效的民间借贷关系。\\n\\n举证责任：原告需承担借贷合意及款项交付的举证责任。\\n\\n逻辑推理：大前提是借贷关系成立必须还款；小前提是王某借款到期未还；结论是王某构成违约。\\n\\n优势点：(1)有微信转账记录证明款项交付；(2)有电子借条证明借贷合意。\\n风险点：需确认诉讼时效及债务人偿债能力。",
             "win_rate": "90%",
-            "verdict_prediction": "事实清楚，证据充分，法院判决支持偿还本金及法定利息的可能性极大。",
+            "verdict_prediction": "一、被告王某于本判决生效之日起十日内偿还原告李某借款本金人民币50,000元；\\n二、被告王某于本判决生效之日起十日内支付原告李某逾期还款利息（以50,000元为基数，自2023年7月1日起按全国银行间同业拆借中心公布的贷款市场报价利率计算至实际还清之日止）。",
             "next_steps": ["1. 保存微信聊天记录、转账记录截图", "2. 发送律师函催告", "3. 向法院提起民事诉讼", "4. 申请财产保全"],
             "legal_field": "民间借贷",
-            "success_justification": ["转账记录与借条形成完整的证据链", "借贷关系事实清楚，法律关系简单"]
+            "success_justification": ["转账记录与借条形成完整的证据链", "借贷关系事实清楚，法律关系简单"],
+            "disclaimer": "本报告由AI辅助生成，仅供参考，不构成正式法律意见。具体案情请咨询专业律师。"
         }}
 
         注意事项：
-        1. 分析应体现法律思维的严谨性和专业性
-        2. 风险提示应具体明确，便于当事人理解
-        3. 避免绝对化表述，适当使用"根据现有材料"等限定语
+        1. "verdict_prediction" 必须使用标准判决主文格式（"一、...；二、..."）
+        2. 分析应体现法律思维的严谨性和专业性
+        3. 风险提示应具体明确，便于当事人理解
+        4. 避免绝对化表述，适当使用"根据现有材料"等限定语
+        5. JSON中所有键必须存在，不能省略
         """
         
         try:
@@ -229,9 +244,25 @@ class AIService:
                 temperature=0.4,
                 response_format={"type": "json_object"}
             )
-             return json.loads(response.choices[0].message.content)
+             return self._parse_json(response.choices[0].message.content)
         except Exception as e:
             logger.error(f"Report Generation Error: {e}", exc_info=True)
             return {"error": "Failed to generate report"}
 
+    def _parse_json(self, content: str):
+        """
+        Robust JSON parser that handles code blocks and string cleanup.
+        """
+        try:
+            # Try to find JSON in markdown code blocks
+            match = re.search(r'```(?:json)?\s*([\s\S]*?)\s*```', content)
+            if match:
+                content = match.group(1)
+            
+            # Clean up potential leading/trailing whitespace
+            content = content.strip()
+            return json.loads(content)
+        except json.JSONDecodeError:
+            logger.error(f"Failed to parse JSON content: {content}")
+            return {}
 ai_service = AIService()

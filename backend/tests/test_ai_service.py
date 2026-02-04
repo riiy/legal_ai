@@ -30,3 +30,72 @@ def test_extract_win_rate():
     assert service.extract_win_rate("High (90%)") == 90
     assert service.extract_win_rate("invalid") is None
     assert service.extract_win_rate("") is None
+
+def test_parse_json_robustness():
+    service = AIService()
+    
+    # Standard JSON
+    assert service._parse_json('{"key": "value"}') == {"key": "value"}
+    
+    # Markdown wrapped JSON
+    markdown_json = """```json
+    {
+        "key": "value"
+    }
+    ```"""
+    assert service._parse_json(markdown_json) == {"key": "value"}
+    
+    # Markdown wrapped without language
+    markdown_plain = """```
+    {
+        "key": "value"
+    }
+    ```"""
+    assert service._parse_json(markdown_plain) == {"key": "value"}
+    
+    # Dirty string
+    dirty_json = """
+    Here is the JSON:
+    ```json
+    {"key": "value"}
+    ```
+    """
+    assert service._parse_json(dirty_json) == {"key": "value"}
+
+@pytest.mark.asyncio
+async def test_generate_report_disclaimer_prompt():
+    mock_client = AsyncMock()
+    mock_completion = MagicMock()
+    mock_completion.choices = [MagicMock(message=MagicMock(content='{}'))]
+    mock_client.chat.completions.create.return_value = mock_completion
+    
+    service = AIService()
+    service.client = mock_client
+    
+    await service.generate_report({"description": "test"})
+    
+    call_args = mock_client.chat.completions.create.call_args
+    messages = call_args.kwargs['messages']
+    prompt = messages[0]['content']
+    
+    assert "disclaimer" in prompt
+
+@pytest.mark.asyncio
+async def test_generate_report_verdict_format():
+    mock_client = AsyncMock()
+    mock_completion = MagicMock()
+    mock_completion.choices = [MagicMock(message=MagicMock(content='{}'))]
+    mock_client.chat.completions.create.return_value = mock_completion
+    
+    service = AIService()
+    service.client = mock_client
+    
+    await service.generate_report({"description": "test"})
+    
+    call_args = mock_client.chat.completions.create.call_args
+    messages = call_args.kwargs['messages']
+    prompt = messages[0]['content']
+    
+    assert "verdict_prediction" in prompt
+    assert "判决主文" in prompt
+    assert "分项书写" in prompt

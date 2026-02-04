@@ -16,7 +16,8 @@ import { LawyerRecommendation } from './components/LawyerRecommendation';
 import { UserProfile } from './components/UserProfile';
 import { EmailVerificationModal } from './components/EmailVerificationModal';
 import { useCases } from './hooks/useCases';
-import { Scale, User, LogOut, History, Briefcase, Shield } from 'lucide-react';
+import { User, LogOut, History, Briefcase, Shield } from 'lucide-react';
+import logoImg from './assets/logo.png';
 import { toast } from 'sonner';
 import { Toaster } from './components/ui/sonner';
 
@@ -139,8 +140,8 @@ function MainApp() {
           <div className="max-w-6xl mx-auto px-6 py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                  <Scale className="w-6 h-6 text-white" />
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden">
+                  <img src={logoImg} alt="AI法律助手" className="w-full h-full object-cover" />
                 </div>
                 <div>
                   <h1 className="font-semibold text-gray-900">AI法律助手</h1>
@@ -176,8 +177,8 @@ function MainApp() {
         <div className="max-w-6xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                <Scale className="w-6 h-6 text-white" />
+              <div className="w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden">
+                <img src={logoImg} alt="AI法律助手" className="w-full h-full object-cover" />
               </div>
               <div>
                 <h1 className="font-semibold text-gray-900">AI法律助手</h1>
@@ -262,7 +263,7 @@ function MainApp() {
 function UserAppWithAuth({ onSwitchToLawyer }: { onSwitchToLawyer: () => void }) {
   const { user, isLoading, login, register, requestCode, verifyCode } = useAuth();
   const [error, setError] = useState('');
-  const [verificationNeeded, setVerificationNeeded] = useState<{email: string, role: 'user' | 'lawyer'} | null>(null);
+  const [verificationNeeded, setVerificationNeeded] = useState<{ email: string, role: 'user' | 'lawyer' } | null>(null);
   const [showAuth, setShowAuth] = useState(false);
 
   const handleLogin = async (email: string, password: string) => {
@@ -309,7 +310,7 @@ function UserAppWithAuth({ onSwitchToLawyer }: { onSwitchToLawyer: () => void })
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <Scale className="w-12 h-12 text-blue-600 animate-pulse mx-auto mb-4" />
+          <img src={logoImg} alt="AI法律助手" className="w-12 h-12 rounded-lg animate-pulse mx-auto mb-4" />
           <p className="text-gray-600">加载中...</p>
         </div>
       </div>
@@ -362,7 +363,7 @@ function UserAppWithAuth({ onSwitchToLawyer }: { onSwitchToLawyer: () => void })
 function LawyerAppWithAuth() {
   const { lawyer, isLoading, login, register, requestCode, verifyCode } = useLawyerAuth();
   const [error, setError] = useState('');
-  const [verificationNeeded, setVerificationNeeded] = useState<{email: string, role: 'user' | 'lawyer'} | null>(null);
+  const [verificationNeeded, setVerificationNeeded] = useState<{ email: string, role: 'user' | 'lawyer' } | null>(null);
 
   const handleLogin = async (email: string, password: string) => {
     try {

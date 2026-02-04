@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from './ui/button';
-import { Scale, Menu, BookOpen, Zap, Briefcase, LogIn, Sparkles } from 'lucide-react';
+import { Menu, BookOpen, Zap, Briefcase, LogIn, Sparkles } from 'lucide-react';
+import logoImg from '../assets/logo.png';
 import {
   Sheet,
   SheetContent,
@@ -19,7 +20,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onGetStarted }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
           <div className="flex items-center gap-2">
-            <Scale className="w-6 h-6 text-blue-600" />
+            <img src={logoImg} alt="AI Legal" className="w-6 h-6 rounded" />
             <span className="text-xl font-bold text-blue-600">
               AI Legal
             </span>
@@ -65,8 +66,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onGetStarted }) => {
                   <div className="flex flex-col h-full">
                     {/* Header */}
                     <div className="p-6 border-b border-gray-100 flex items-center gap-2 bg-white/50 backdrop-blur-sm">
-                      <div className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
-                        <Scale className="w-5 h-5 text-blue-600" />
+                      <div className="w-8 h-8 rounded-lg flex items-center justify-center overflow-hidden">
+                        <img src={logoImg} alt="AI Legal" className="w-full h-full object-cover" />
                       </div>
                       <span className="text-lg font-bold text-gray-900">AI Legal</span>
                     </div>

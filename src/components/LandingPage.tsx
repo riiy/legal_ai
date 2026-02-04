@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/
 import { Badge } from './ui/badge';
 import { Progress } from './ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { Bot, Shield, Zap, CheckCircle2, MessageSquare, ClipboardList, Search, UserCheck, Scale, Mail, Phone, MapPin, Github, Twitter, Linkedin } from 'lucide-react';
+import { Bot, Shield, Zap, CheckCircle2, MessageSquare, ClipboardList, Search, UserCheck, Mail, Phone, MapPin, Github, Twitter, Linkedin } from 'lucide-react';
+import logoImg from '../assets/logo.png';
 
 interface LandingPageProps {
   onGetStarted: () => void;
@@ -44,7 +45,7 @@ const AIPreviewMockup = () => {
                 </div>
                 <Progress value={85} className="h-2" />
               </div>
-              
+
               <div className="p-4 bg-blue-50/50 rounded-xl border border-blue-100">
                 <h4 className="text-xs font-semibold text-blue-900 mb-2 flex items-center gap-1">
                   <MessageSquare className="w-3 h-3" />
@@ -103,15 +104,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
               我们的 AI 驱动平台让您的法律维权之路更精准、更高效。
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
-              <Button 
-                size="lg" 
+              <Button
+                size="lg"
                 onClick={onGetStarted}
                 className="text-lg px-8 py-6 rounded-xl shadow-lg shadow-blue-600/20 hover:scale-105 transition-all"
               >
                 免费获取 AI 分析
               </Button>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 size="lg"
                 className="text-lg px-8 py-6 rounded-xl hover:bg-gray-50 transition-all"
                 onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
@@ -270,7 +271,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
             <path d="M0 100 C 20 0 50 0 100 100 Z" fill="white" />
           </svg>
         </div>
-        
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid md:grid-cols-3 gap-12 text-center">
             <div>
@@ -286,78 +287,77 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
               <div className="text-blue-100 font-medium uppercase tracking-wider text-sm">AI 评估准确率</div>
             </div>
           </div>
-                </div>
-              </section>
-        
-              {/* Footer */}
-              <footer className="bg-gray-900 text-gray-300 pt-16 pb-8">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                  <div className="grid md:grid-cols-4 gap-12 mb-12">
-                    <div className="col-span-1 md:col-span-1">
-                      <div className="flex items-center gap-2 mb-6">
-                        <Scale className="w-8 h-8 text-blue-500" />
-                        <span className="text-xl font-bold text-white">AI Legal</span>
-                      </div>
-                      <p className="text-sm leading-relaxed mb-6">
-                        利用先进的 AI 技术，为您提供即时、专业、可负担的法律初步评估，连接人与正义。
-                      </p>
-                      <div className="flex gap-4">
-                        <a href="#" className="hover:text-blue-500 transition-colors"><Twitter className="w-5 h-5" /></a>
-                        <a href="#" className="hover:text-blue-500 transition-colors"><Linkedin className="w-5 h-5" /></a>
-                        <a href="#" className="hover:text-blue-500 transition-colors"><Github className="w-5 h-5" /></a>
-                      </div>
-                    </div>
-        
-                    <div>
-                      <h4 className="text-white font-semibold mb-6">快速链接</h4>
-                      <ul className="space-y-4 text-sm">
-                        <li><a href="#how-it-works" className="hover:text-blue-500 transition-colors">如何运作</a></li>
-                        <li><a href="#features" className="hover:text-blue-500 transition-colors">核心功能</a></li>
-                        <li><button onClick={onGetStarted} className="hover:text-blue-500 transition-colors">开始咨询</button></li>
-                        <li><a href="#lawyer-portal" className="hover:text-blue-500 transition-colors">律师入驻</a></li>
-                      </ul>
-                    </div>
-        
-                    <div>
-                      <h4 className="text-white font-semibold mb-6">法律条款</h4>
-                      <ul className="space-y-4 text-sm">
-                        <li><a href="#" className="hover:text-blue-500 transition-colors">使用协议</a></li>
-                        <li><a href="#" className="hover:text-blue-500 transition-colors">隐私政策</a></li>
-                        <li><a href="#" className="hover:text-blue-500 transition-colors">免责声明</a></li>
-                        <li><a href="#" className="hover:text-blue-500 transition-colors">退款规则</a></li>
-                      </ul>
-                    </div>
-        
-                    <div>
-                      <h4 className="text-white font-semibold mb-6">联系我们</h4>
-                      <ul className="space-y-4 text-sm">
-                        <li className="flex items-center gap-3">
-                          <Mail className="w-4 h-4 text-blue-500" />
-                          support@ailegal.com
-                        </li>
-                        <li className="flex items-center gap-3">
-                          <Phone className="w-4 h-4 text-blue-500" />
-                          400-123-4567
-                        </li>
-                        <li className="flex items-start gap-3">
-                          <MapPin className="w-4 h-4 text-blue-500 mt-0.5" />
-                          北京市朝阳区法律科技大厦 88 层
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-        
-                  <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-                    <p className="text-xs">
-                      © 2026 AI法律助手 版权所有 | 京ICP备12345678号
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      提示：AI 评估仅供参考，不构成正式法律意见。
-                    </p>
-                  </div>
-                </div>
-              </footer>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-gray-900 text-gray-300 pt-16 pb-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-4 gap-12 mb-12">
+            <div className="col-span-1 md:col-span-1">
+              <div className="flex items-center gap-2 mb-6">
+                <img src={logoImg} alt="AI Legal" className="w-8 h-8 rounded" />
+                <span className="text-xl font-bold text-white">AI Legal</span>
+              </div>
+              <p className="text-sm leading-relaxed mb-6">
+                利用先进的 AI 技术，为您提供即时、专业、可负担的法律初步评估，连接人与正义。
+              </p>
+              <div className="flex gap-4">
+                <a href="#" className="hover:text-blue-500 transition-colors"><Twitter className="w-5 h-5" /></a>
+                <a href="#" className="hover:text-blue-500 transition-colors"><Linkedin className="w-5 h-5" /></a>
+                <a href="#" className="hover:text-blue-500 transition-colors"><Github className="w-5 h-5" /></a>
+              </div>
             </div>
-          );
-        };
-        
+
+            <div>
+              <h4 className="text-white font-semibold mb-6">快速链接</h4>
+              <ul className="space-y-4 text-sm">
+                <li><a href="#how-it-works" className="hover:text-blue-500 transition-colors">如何运作</a></li>
+                <li><a href="#features" className="hover:text-blue-500 transition-colors">核心功能</a></li>
+                <li><button onClick={onGetStarted} className="hover:text-blue-500 transition-colors">开始咨询</button></li>
+                <li><a href="#lawyer-portal" className="hover:text-blue-500 transition-colors">律师入驻</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-white font-semibold mb-6">法律条款</h4>
+              <ul className="space-y-4 text-sm">
+                <li><a href="#" className="hover:text-blue-500 transition-colors">使用协议</a></li>
+                <li><a href="#" className="hover:text-blue-500 transition-colors">隐私政策</a></li>
+                <li><a href="#" className="hover:text-blue-500 transition-colors">免责声明</a></li>
+                <li><a href="#" className="hover:text-blue-500 transition-colors">退款规则</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-white font-semibold mb-6">联系我们</h4>
+              <ul className="space-y-4 text-sm">
+                <li className="flex items-center gap-3">
+                  <Mail className="w-4 h-4 text-blue-500" />
+                  support@ailegal.com
+                </li>
+                <li className="flex items-center gap-3">
+                  <Phone className="w-4 h-4 text-blue-500" />
+                  400-123-4567
+                </li>
+                <li className="flex items-start gap-3">
+                  <MapPin className="w-4 h-4 text-blue-500 mt-0.5" />
+                  北京市朝阳区法律科技大厦 88 层
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p className="text-xs">
+              © 2026 AI法律助手 版权所有 | 京ICP备12345678号
+            </p>
+            <p className="text-xs text-gray-500">
+              提示：AI 评估仅供参考，不构成正式法律意见。
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};

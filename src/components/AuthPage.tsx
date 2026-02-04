@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Scale, Mail, Lock, User, Eye, EyeOff, Shield } from 'lucide-react';
+import { Mail, Lock, User, Eye, EyeOff, Shield } from 'lucide-react';
+import logoImg from '../assets/logo.png';
 
 interface AuthPageProps {
   onLogin: (email: string, password: string) => void;
@@ -91,8 +92,8 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
       <div className="w-full max-w-md">
         {/* Logo and Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-2xl mb-4 shadow-lg">
-            <Scale className="w-8 h-8 text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4 shadow-lg overflow-hidden">
+            <img src={logoImg} alt="AI法律助手" className="w-full h-full object-cover" />
           </div>
           <h1 className="font-bold text-gray-900 mb-2">AI法律助手</h1>
           <p className="text-gray-600">安全、便捷的法律咨询服务</p>

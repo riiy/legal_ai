@@ -7,9 +7,9 @@ import {
   CheckCircle,
   Clock,
   DollarSign,
-  Scale,
   Loader2,
 } from 'lucide-react';
+import logoImg from '../assets/logo.png';
 
 import { API_BASE } from '../utils/api';
 
@@ -188,7 +188,7 @@ export function CaseAnalysis({
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <Scale className="w-6 h-6" />
+              <img src={logoImg} alt="AI法律助手" className="w-6 h-6 rounded" />
               <h2 className="font-semibold text-lg">案件胜算分析</h2>
               {caseData.analysis?.legalField && (
                 <span className="px-2 py-0.5 bg-white/20 rounded text-xs font-medium border border-white/30 ml-2">

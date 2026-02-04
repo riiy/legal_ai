@@ -169,6 +169,30 @@ export function useCases() {
     }
   };
 
+  const getContactedLawyers = async (caseId: string): Promise<string[]> => {
+    if (!session) {
+      return [];
+    }
+
+    try {
+      const response = await fetch(`${API_BASE}/api/lawyer/leads/contacted/${caseId}`, {
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+      });
+
+      if (!response.ok) {
+        console.error('Failed to fetch contacted lawyers');
+        return [];
+      }
+
+      return await response.json();
+    } catch (err) {
+      console.error('Failed to fetch contacted lawyers:', err);
+      return [];
+    }
+  };
+
   useEffect(() => {
     if (session) {
       fetchCases();
@@ -183,5 +207,6 @@ export function useCases() {
     saveCase,
     deleteCase,
     contactLawyer,
+    getContactedLawyers,
   };
 }

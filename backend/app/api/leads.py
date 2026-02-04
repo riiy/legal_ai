@@ -21,6 +21,24 @@ class LeadCreateRequest(BaseModel):
 
 from sqlalchemy.orm import joinedload
 
+@router.get("/contacted/{case_id}", response_model=List[str])
+async def get_contacted_lawyers(
+    case_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """获取用户已联系的律师ID列表"""
+    result = await db.execute(
+        select(LawyerLead.lawyer_id)
+        .where(
+            LawyerLead.case_id == case_id,
+            LawyerLead.user_id == current_user.id
+        )
+    )
+    lawyer_ids = [row[0] for row in result.fetchall()]
+    return lawyer_ids
+
+
 @router.post("/create", response_model=LawyerLeadResponse)
 async def create_lead(
     req: LeadCreateRequest,

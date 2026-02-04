@@ -95,7 +95,18 @@ export function LawyerRecommendation({
   const [classicCasesLawyer, setClassicCasesLawyer] = useState<Lawyer | null>(null);
   const [classicCases, setClassicCases] = useState<ClassicCase[]>([]);
   const [loadingClassicCases, setLoadingClassicCases] = useState(false);
-  const { contactLawyer } = useCases();
+  const { contactLawyer, getContactedLawyers } = useCases();
+
+  // Load previously contacted lawyers on mount
+  useEffect(() => {
+    const loadContactedLawyers = async () => {
+      if (caseData.id) {
+        const lawyerIds = await getContactedLawyers(caseData.id);
+        setContactedLawyers(new Set(lawyerIds));
+      }
+    };
+    loadContactedLawyers();
+  }, [caseData.id]);
 
   const getWinRateLabel = (rate: number) => {
     if (rate >= 70) return '较高';

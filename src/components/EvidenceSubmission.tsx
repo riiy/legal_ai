@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { API_BASE } from '../utils/api';
 import {
   Upload,
   FileText,
@@ -205,8 +206,8 @@ export function EvidenceSubmission({
 
         <div
           className={`border-2 border-dashed rounded-xl p-12 text-center transition-colors ${dragActive
-              ? 'border-blue-500 bg-blue-50'
-              : 'border-gray-300 bg-gray-50'
+            ? 'border-blue-500 bg-blue-50'
+            : 'border-gray-300 bg-gray-50'
             }`}
           onDragEnter={handleDrag}
           onDragLeave={handleDrag}

@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useAdminAuth } from '../contexts/AdminAuthContext';
+import { API_BASE } from '../utils/api';
 
 export interface SystemSetting {
     key: string;

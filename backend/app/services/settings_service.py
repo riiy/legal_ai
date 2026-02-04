@@ -14,6 +14,7 @@ DEFAULT_SETTINGS = {
     "user_invite_points": 50,
     "lawyer_invite_points": 200,
     "daily_checkin_points": 10,
+    "case_comment_points": 10,    # Points for lawyer's first comment on a case
     "lawyer_recharge_rate": 100,  # 1 RMB = 100 Points
     "token_cost_ratio": 1000,     # 1 Point = 1000 Tokens
     "case_unlock_ratio": 0.5,     # 50% of case value

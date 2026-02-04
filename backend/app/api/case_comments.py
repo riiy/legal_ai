@@ -20,6 +20,7 @@ from app.case_comment_schemas import (
 )
 from app.auth_utils import get_current_lawyer, get_current_user
 from app.services.point_service import point_service
+from app.services.settings_service import SettingsService
 
 router = APIRouter(tags=["case-comments"])
 
@@ -69,8 +70,8 @@ async def lawyer_create_comment(
     points_awarded = 0
     if is_first_comment:
         try:
-            # 奖励律师积分（可配置，默认10分）
-            points_awarded = 10
+            # 奖励律师积分（从系统设置获取）
+            points_awarded = await SettingsService.get_setting("case_comment_points", default=10, db=db)
             await point_service.add_points(
                 account_type="lawyer",
                 account_id=current_lawyer.id,

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { API_BASE } from '../utils/api';
 import {
   UserCheck,
   MapPin,
@@ -321,8 +322,8 @@ export function LawyerRecommendation({
                     onClick={() => handleContact(lawyer)}
                     disabled={contactedLawyers.has(lawyer.id)}
                     className={`flex-1 px-4 py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 font-medium ${contactedLawyers.has(lawyer.id)
-                        ? 'bg-green-100 text-green-700 cursor-default'
-                        : 'bg-blue-600 text-white hover:bg-blue-700'
+                      ? 'bg-green-100 text-green-700 cursor-default'
+                      : 'bg-blue-600 text-white hover:bg-blue-700'
                       }`}
                   >
                     {contactedLawyers.has(lawyer.id) ? (

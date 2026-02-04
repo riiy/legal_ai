@@ -18,6 +18,7 @@ async def seed_settings():
             "user_invite_points": "Points awarded to a user for inviting a new user",
             "lawyer_invite_points": "Points awarded for inviting a new lawyer",
             "daily_checkin_points": "Points awarded for daily check-in",
+            "case_comment_points": "Points awarded to lawyers for first comment on a case",
             "lawyer_recharge_rate": "Points per 1 RMB recharge",
             "token_cost_ratio": "Tokens per 1 Point",
             "case_unlock_ratio": "Ratio of case total points required to unlock details (0.0 - 1.0)",

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAdminAuth } from '../contexts/AdminAuthContext';
+import { API_BASE } from '../utils/api';
 import { Shield, LogOut, Users, CheckCircle, XCircle, Search, ChevronLeft, ChevronRight, RefreshCw, Eye, Building2, Phone, BadgeCheck, Settings } from 'lucide-react';
 import { AdminSettings } from './AdminSettings';
 
@@ -153,8 +154,8 @@ export function AdminDashboard() {
                         <button
                             onClick={() => setActiveTab('lawyers')}
                             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'lawyers'
-                                    ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
-                                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                                : 'text-gray-400 hover:text-white hover:bg-white/5'
                                 }`}
                         >
                             <Users className="w-5 h-5" />
@@ -163,8 +164,8 @@ export function AdminDashboard() {
                         <button
                             onClick={() => setActiveTab('settings')}
                             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'settings'
-                                    ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
-                                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                                : 'text-gray-400 hover:text-white hover:bg-white/5'
                                 }`}
                         >
                             <Settings className="w-5 h-5" />

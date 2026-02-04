@@ -11,11 +11,14 @@ import {
   Eye,
   Plus,
   Coins,
+  MessageSquare,
+  X,
 } from 'lucide-react';
 import { PointsDisplay } from './PointsDisplay';
 import { DailyCheckin } from './DailyCheckin';
 import { InvitePage } from './InvitePage';
 import { Skeleton } from './ui/skeleton';
+import { CaseComments } from './CaseComments';
 
 interface SavedCase {
   id: string;
@@ -47,6 +50,7 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'cases' | 'points'>('cases');
   const [filter, setFilter] = useState<'all' | 'draft' | 'completed'>('all');
+  const [selectedCaseForComments, setSelectedCaseForComments] = useState<SavedCase | null>(null);
 
   const getCaseTitle = (caseItem: SavedCase) => {
     const firstUserMessage = caseItem.conversation.find(
@@ -80,7 +84,7 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
     } else if (conversationText.includes('工伤')) {
       return '劳动工伤';
     }
-    
+
     return caseItem.status === 'completed' ? '民事纠纷' : '待分析';
   };
 
@@ -164,8 +168,8 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
                 <button
                   onClick={() => setFilter('all')}
                   className={`px-4 py-2 text-sm rounded-lg transition-colors ${filter === 'all'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                     }`}
                 >
                   全部
@@ -173,8 +177,8 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
                 <button
                   onClick={() => setFilter('draft')}
                   className={`px-4 py-2 text-sm rounded-lg transition-colors ${filter === 'draft'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                     }`}
                 >
                   进行中
@@ -182,8 +186,8 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
                 <button
                   onClick={() => setFilter('completed')}
                   className={`px-4 py-2 text-sm rounded-lg transition-colors ${filter === 'completed'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                     }`}
                 >
                   已完成
@@ -252,8 +256,8 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
                         </h4>
                         <span
                           className={`text-xs px-2 py-1 rounded ${caseItem.status === 'completed'
-                              ? 'bg-green-100 text-green-700'
-                              : 'bg-yellow-100 text-yellow-700'
+                            ? 'bg-green-100 text-green-700'
+                            : 'bg-yellow-100 text-yellow-700'
                             }`}
                         >
                           {caseItem.status === 'completed' ? '已完成' : '进行中'}
@@ -311,6 +315,14 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
 
                     <div className="flex items-center gap-2">
                       <button
+                        onClick={() => setSelectedCaseForComments(caseItem)}
+                        className="px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2 text-sm"
+                        title="查看律师评论"
+                      >
+                        <MessageSquare className="w-4 h-4" />
+                        评论
+                      </button>
+                      <button
                         onClick={() => onLoadCase(caseItem)}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 text-sm"
                       >
@@ -353,6 +365,38 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
           </div>
         </div>
       </div>
+
+      {/* Case Comments Modal */}
+      {selectedCaseForComments && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-6">
+          <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+              <h3 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                <MessageSquare className="w-5 h-5" />
+                律师评论
+              </h3>
+              <button
+                onClick={() => setSelectedCaseForComments(null)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            <div className="p-6">
+              {/* Case Summary */}
+              <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+                <h4 className="font-medium text-gray-900 mb-2">案件摘要</h4>
+                <p className="text-sm text-gray-600">
+                  {selectedCaseForComments.conversation.find(m => m.role === 'user')?.content.slice(0, 200) || '无描述'}...
+                </p>
+              </div>
+
+              {/* Comments Section */}
+              <CaseComments caseId={selectedCaseForComments.id} role="user" />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

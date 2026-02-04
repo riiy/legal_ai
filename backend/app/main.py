@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from app.database import get_db
-from app.api import auth, cases, lawyer, public, points, lawyer_cases, admin, settings, meta, leads
+from app.api import auth, cases, lawyer, public, points, lawyer_cases, admin, settings, meta, leads, case_comments
 from app.config import settings as app_settings
 import uvicorn
 import logging
@@ -69,6 +69,7 @@ app.include_router(admin.router, prefix="/api")
 app.include_router(settings.router, prefix="/api")
 app.include_router(meta.router, prefix="/api")
 app.include_router(leads.router, prefix="/api")
+app.include_router(case_comments.router, prefix="/api")
 
 @app.get("/")
 async def root():

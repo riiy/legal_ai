@@ -34,6 +34,7 @@ import { CaseTagSelect } from './CaseTagSelect';
 import { useLawyerCases } from '../hooks/useLawyerCases';
 import { Skeleton } from './ui/skeleton';
 import { toast } from 'sonner';
+import { CaseComments } from './CaseComments';
 
 export function LawyerDashboard() {
   const { lawyer, logout, updateProfile } = useLawyerAuth();
@@ -314,7 +315,7 @@ export function LawyerDashboard() {
                     const caseData = lead.case;
                     const summary = caseData?.conversation?.[0]?.content || '无描述案件';
                     const displaySummary = summary.length > 100 ? summary.substring(0, 100) + '...' : summary;
-                    
+
                     return (
                       <div key={lead.id} className="p-6 hover:bg-gray-50 transition-colors">
                         <div className="flex items-start justify-between">
@@ -332,9 +333,8 @@ export function LawyerDashboard() {
                                 <Clock className="w-4 h-4" />
                                 申请于 {new Date(lead.created_at).toLocaleString('zh-CN')}
                               </div>
-                              <div className={`text-xs px-2 py-0.5 rounded ${
-                                lead.status === 'new' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
-                              }`}>
+                              <div className={`text-xs px-2 py-0.5 rounded ${lead.status === 'new' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                                }`}>
                                 {lead.status === 'new' ? '新申请' : lead.status === 'viewed' ? '已查看' : '已解锁'}
                               </div>
                             </div>
@@ -758,7 +758,7 @@ export function LawyerDashboard() {
                   </div>
                 </div>
               )}
-              
+
               {/* Conversation */}
               <div>
                 <h4 className="font-medium text-gray-900 mb-2 flex items-center gap-2">
@@ -766,18 +766,22 @@ export function LawyerDashboard() {
                   对话记录
                 </h4>
                 <div className="space-y-4">
-                   {caseDetail.conversation.map((msg: any, idx: number) => (
-                      <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-[80%] rounded-lg p-3 text-sm ${
-                          msg.role === 'user' 
-                            ? 'bg-indigo-600 text-white' 
-                            : 'bg-gray-100 text-gray-800'
+                  {caseDetail.conversation.map((msg: any, idx: number) => (
+                    <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                      <div className={`max-w-[80%] rounded-lg p-3 text-sm ${msg.role === 'user'
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-gray-100 text-gray-800'
                         }`}>
-                          {msg.content}
-                        </div>
+                        {msg.content}
                       </div>
-                   ))}
+                    </div>
+                  ))}
                 </div>
+              </div>
+
+              {/* 律师评论区 */}
+              <div className="border-t pt-6">
+                <CaseComments caseId={selectedCaseId} role="lawyer" />
               </div>
 
             </div>

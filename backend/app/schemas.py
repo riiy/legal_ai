@@ -181,3 +181,34 @@ class LawyerLeadResponse(BaseModel):
     case: Optional[CaseResponse] = None
 
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+
+# Lawyer Classic Case Schemas
+class LawyerClassicCaseBase(BaseModel):
+    title: str
+    summary: str
+    case_type: str = Field(alias="caseType")
+    client_demand: str = Field(alias="clientDemand")
+    final_result: str = Field(alias="finalResult")
+
+    model_config = ConfigDict(populate_by_name=True)
+
+class LawyerClassicCaseCreate(LawyerClassicCaseBase):
+    pass
+
+class LawyerClassicCaseUpdate(BaseModel):
+    title: Optional[str] = None
+    summary: Optional[str] = None
+    case_type: Optional[str] = Field(None, alias="caseType")
+    client_demand: Optional[str] = Field(None, alias="clientDemand")
+    final_result: Optional[str] = Field(None, alias="finalResult")
+    
+    model_config = ConfigDict(populate_by_name=True)
+
+class LawyerClassicCaseResponse(LawyerClassicCaseBase):
+    id: str
+    lawyer_id: str = Field(alias="lawyerId")
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)

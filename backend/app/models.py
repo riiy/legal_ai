@@ -65,6 +65,8 @@ class Lawyer(Base):
     email_verification_expires_at = Column(DateTime(timezone=True), nullable=True)
     last_verification_sent_at = Column(DateTime(timezone=True), nullable=True)
 
+    classic_cases = relationship("LawyerClassicCase", back_populates="lawyer")
+
 class Case(Base):
     __tablename__ = "cases"
 
@@ -145,3 +147,20 @@ class LawyerLead(Base):
     case = relationship("Case")
     lawyer = relationship("Lawyer")
     user = relationship("User")
+
+
+class LawyerClassicCase(Base):
+    """律师经典案例"""
+    __tablename__ = "lawyer_classic_cases"
+
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    lawyer_id = Column(String, ForeignKey("lawyers.id"), nullable=False, index=True)
+    title = Column(String, nullable=False)  # 标题
+    summary = Column(String, nullable=False)  # 简介
+    case_type = Column(String, nullable=False)  # 类型 (从 specialties 中选)
+    client_demand = Column(String, nullable=False)  # 客户诉求
+    final_result = Column(String, nullable=False)  # 最终结果
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+    lawyer = relationship("Lawyer", back_populates="classic_cases")

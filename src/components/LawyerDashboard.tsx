@@ -35,6 +35,7 @@ import { useLawyerCases } from '../hooks/useLawyerCases';
 import { Skeleton } from './ui/skeleton';
 import { toast } from 'sonner';
 import { CaseComments } from './CaseComments';
+import { LawyerClassicCases } from './LawyerClassicCases';
 
 export function LawyerDashboard() {
   const { lawyer, logout, updateProfile } = useLawyerAuth();
@@ -46,7 +47,7 @@ export function LawyerDashboard() {
     getCaseDetail,
     unlockLead
   } = useLawyerCases();
-  const [activeTab, setActiveTab] = useState<'overview' | 'points' | 'profile'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'points' | 'profile' | 'classic-cases'>('overview');
   const [isEditing, setIsEditing] = useState(false);
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const [caseDetail, setCaseDetail] = useState<any | null>(null);
@@ -197,6 +198,16 @@ export function LawyerDashboard() {
                 }`}
             >
               个人资料
+            </button>
+            <button
+              onClick={() => setActiveTab('classic-cases')}
+              className={`py-4 border-b-2 font-medium transition-colors flex items-center gap-2 ${activeTab === 'classic-cases'
+                ? 'border-indigo-600 text-indigo-600'
+                : 'border-transparent text-gray-600 hover:text-gray-900'
+                }`}
+            >
+              <Award className="w-4 h-4" />
+              经典案例
             </button>
           </div>
         </div>
@@ -719,6 +730,10 @@ export function LawyerDashboard() {
             </div>
           </div>
         )}
+
+        {activeTab === 'classic-cases' && (
+          <LawyerClassicCases />
+        )}
       </main>
 
       {/* Case Detail Modal */}
@@ -769,8 +784,8 @@ export function LawyerDashboard() {
                   {caseDetail.conversation.map((msg: any, idx: number) => (
                     <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                       <div className={`max-w-[80%] rounded-lg p-3 text-sm ${msg.role === 'user'
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-gray-100 text-gray-800'
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-gray-100 text-gray-800'
                         }`}>
                         {msg.content}
                       </div>

@@ -10,6 +10,8 @@ import {
   MessageSquare,
   TrendingUp,
   CheckCircle2,
+  FileText,
+  X,
 } from 'lucide-react';
 import { useCases } from '../hooks/useCases';
 
@@ -65,6 +67,17 @@ interface Lawyer {
   isEmailVerified: boolean;
 }
 
+interface ClassicCase {
+  id: string;
+  lawyerId: string;
+  title: string;
+  summary: string;
+  caseType: string;
+  clientDemand: string;
+  finalResult: string;
+  created_at: string;
+}
+
 interface LawyerRecommendationProps {
   caseData: CaseData;
   onPrev: () => void;
@@ -79,6 +92,9 @@ export function LawyerRecommendation({
   const [lawyers, setLawyers] = useState<Lawyer[]>([]);
   const [loading, setLoading] = useState(true);
   const [contactedLawyers, setContactedLawyers] = useState<Set<string>>(new Set());
+  const [classicCasesLawyer, setClassicCasesLawyer] = useState<Lawyer | null>(null);
+  const [classicCases, setClassicCases] = useState<ClassicCase[]>([]);
+  const [loadingClassicCases, setLoadingClassicCases] = useState(false);
   const { contactLawyer } = useCases();
 
   const getWinRateLabel = (rate: number) => {
@@ -156,6 +172,30 @@ export function LawyerRecommendation({
     } catch (error) {
       alert('发送联系请求失败，请稍后重试');
     }
+  };
+
+  const handleViewClassicCases = async (lawyer: Lawyer) => {
+    setClassicCasesLawyer(lawyer);
+    setLoadingClassicCases(true);
+    try {
+      const response = await fetch(`${API_BASE}/api/lawyers/${lawyer.id}/classic-cases`);
+      if (response.ok) {
+        const data = await response.json();
+        setClassicCases(data);
+      } else {
+        setClassicCases([]);
+      }
+    } catch (error) {
+      console.error('Error fetching classic cases:', error);
+      setClassicCases([]);
+    } finally {
+      setLoadingClassicCases(false);
+    }
+  };
+
+  const closeClassicCasesModal = () => {
+    setClassicCasesLawyer(null);
+    setClassicCases([]);
   };
 
   return (
@@ -342,6 +382,13 @@ export function LawyerRecommendation({
                     <Phone className="w-4 h-4" />
                     {lawyer.phone}
                   </button>
+                  <button
+                    onClick={() => handleViewClassicCases(lawyer)}
+                    className="bg-white border border-gray-300 text-gray-700 px-4 py-2.5 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
+                  >
+                    <FileText className="w-4 h-4" />
+                    经典案例
+                  </button>
                 </div>
               </div>
             </div>
@@ -381,6 +428,64 @@ export function LawyerRecommendation({
           </button>
         )}
       </div>
+
+      {/* Classic Cases Modal */}
+      {classicCasesLawyer && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-6">
+          <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+              <div>
+                <h3 className="text-xl font-semibold text-gray-900">
+                  {classicCasesLawyer.name} 律师的经典案例
+                </h3>
+                <p className="text-sm text-gray-500 mt-1">{classicCasesLawyer.lawFirm}</p>
+              </div>
+              <button
+                onClick={closeClassicCasesModal}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            <div className="p-6">
+              {loadingClassicCases ? (
+                <div className="flex justify-center items-center py-12">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                </div>
+              ) : classicCases.length === 0 ? (
+                <div className="text-center py-12">
+                  <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                  <p className="text-gray-500">该律师暂无经典案例</p>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {classicCases.map((caseItem) => (
+                    <div key={caseItem.id} className="border border-gray-200 rounded-lg p-5 hover:border-blue-200 transition-colors">
+                      <div className="flex items-center gap-3 mb-3">
+                        <h4 className="font-semibold text-gray-900">{caseItem.title}</h4>
+                        <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                          {caseItem.caseType}
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-600 mb-4 leading-relaxed">{caseItem.summary}</p>
+                      <div className="space-y-3 bg-gray-50 rounded-lg p-4">
+                        <div>
+                          <span className="text-xs text-gray-500 font-medium">客户诉求</span>
+                          <p className="text-sm text-gray-700 mt-1">{caseItem.clientDemand}</p>
+                        </div>
+                        <div>
+                          <span className="text-xs text-gray-500 font-medium">最终结果</span>
+                          <p className="text-sm text-green-700 font-medium mt-1">{caseItem.finalResult}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

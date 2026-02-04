@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Case as CaseResponse, CaseListResponse } from '../types/api';
+import { API_BASE } from '../utils/api';
 
 
 

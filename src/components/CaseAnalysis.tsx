@@ -106,11 +106,7 @@ export function CaseAnalysis({
   };
 
 
-  const getWinRateColor = (rate: number) => {
-    if (rate >= 70) return 'text-green-600';
-    if (rate >= 50) return 'text-yellow-600';
-    return 'text-red-600';
-  };
+
 
   const getWinRateLabel = (rate: number) => {
     if (rate >= 70) return '较高';

@@ -1,40 +1,40 @@
 // User
 export interface User {
-  id: string;
-  email: string;
-  name: string;
-  isEmailVerified: boolean;
-  created_at: string;
+    id: string;
+    email: string;
+    name: string;
+    isEmailVerified: boolean;
+    created_at: string;
 }
 
 // Lawyer
 export interface Lawyer {
-  id: string;
-  email: string;
-  name: string;
-  lawFirm: string;
-  licenseNumber: string;
-  phone: string;
-  specialties: string[];
-  experience: number;
-  win_rate: number;
-  location: string | null;
-  introduction: string | null;
-  tags: string[];
-  verified: boolean;
-  isEmailVerified: boolean;
-  rating: number;
-  review_count: number;
-  case_count: number;
-  created_at: string;
+    id: string;
+    email: string;
+    name: string;
+    lawFirm: string;
+    licenseNumber: string;
+    phone: string;
+    specialties: string[];
+    experience: number;
+    win_rate: number;
+    location: string | null;
+    introduction: string | null;
+    tags: string[];
+    verified: boolean;
+    isEmailVerified: boolean;
+    rating: number;
+    review_count: number;
+    case_count: number;
+    created_at: string;
 }
 
 // Case
 export interface CaseEvidence {
-  id: string;
-  name: string;
-  type: string;
-  url?: string;
+    id: string;
+    name: string;
+    type: string;
+    url?: string;
 }
 
 export interface EvidenceChecklistItem {
@@ -43,27 +43,27 @@ export interface EvidenceChecklistItem {
 }
 
 export interface CaseAnalysis {
-  summary: string;
-  analysis: string;
-  win_rate: string;
-  verdict_prediction: string;
-  next_steps: string[];
-  legal_field: string;
-  success_justification: string[];
+    summary: string;
+    analysis: string;
+    win_rate: string;
+    verdict_prediction: string;
+    next_steps: string[];
+    legal_field: string;
+    success_justification: string[];
 }
 
 export interface Case {
-  id: string;
-  user_id: string;
-  conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
-  evidence: CaseEvidence[];
-  evidence_checklist: EvidenceChecklistItem[];
-  analysis: CaseAnalysis | null;
-  win_rate: number | null;
-  total_points_cost: number;
-  status: string;
-  created_at: string;
-  updated_at: string;
+    id: string;
+    user_id: string;
+    conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
+    evidence: CaseEvidence[];
+    evidence_checklist: EvidenceChecklistItem[];
+    analysis: CaseAnalysis | null;
+    win_rate: number | null;
+    total_points_cost: number;
+    status: string;
+    created_at: string;
+    updated_at: string;
 }
 
 export interface CaseListResponse {
@@ -153,6 +153,7 @@ export interface LawyerLead {
     status: 'new' | 'viewed' | 'unlocked';
     created_at: string;
     updated_at: string;
+    case?: Case;
 }
 
 // Common Responses

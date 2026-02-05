@@ -30,7 +30,15 @@ async def get_cases_for_lawyer(
 ):
     """获取案件列表（律师视角，只显示摘要）"""
     # 查询所有已分析完成且未删除的案件
-    query = select(Case).where(Case.status == "analyzed", Case.is_deleted == False)
+    # 且这些案件没有通过 LawyerLead 分配给特定律师 (即定向案源不出现在最新列表中)
+    from app.models import LawyerLead
+    subquery_leads = select(LawyerLead.case_id)
+    
+    query = select(Case).where(
+        Case.status == "analyzed", 
+        Case.is_deleted == False,
+        ~Case.id.in_(subquery_leads)
+    )
     
     if status:
         query = query.where(Case.status == status)

@@ -5,7 +5,7 @@ This module defines the database model for storing legal case documents
 with support for both full-text search (TSVECTOR) and semantic search (pgvector).
 """
 
-from sqlalchemy import Column, String, Text, Date, Index, event
+from sqlalchemy import Column, String, Text, Date, Index, event, JSON
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 from sqlalchemy.sql import func
 from app.database import Base
@@ -55,8 +55,9 @@ class LegalCase(Base):
     judgment_date = Column(Date)  # s31
     
     # Case Categories (hierarchical)
-    case_category_ids = Column(ARRAY(String), index=True)  # ayIds
-    case_category_texts = Column(ARRAY(String))  # ayTexts e.g. ["劳务合同纠纷", "合同纠纷", ...]
+    # SQLite compatibility: Use JSON instead of ARRAY
+    case_category_ids = Column(ARRAY(String).with_variant(JSON, "sqlite"), index=True)  # ayIds
+    case_category_texts = Column(ARRAY(String).with_variant(JSON, "sqlite"))  # ayTexts e.g. ["劳务合同纠纷", "合同纠纷", ...]
     
     # Core Content
     facts_summary = Column(Text)  # s23 案件经过
@@ -65,12 +66,12 @@ class LegalCase(Base):
     judgment_result = Column(Text)  # s27 裁判结果
     
     # Search Optimization Fields
-    keywords = Column(ARRAY(String))  # s45 法律关键词
-    legal_provisions = Column(JSONB)  # s47 引用法条 [{tkx, fgid, fgmc}]
-    parties = Column(ARRAY(String))  # s17 当事人 (anonymized)
+    keywords = Column(ARRAY(String).with_variant(JSON, "sqlite"))  # s45 法律关键词
+    legal_provisions = Column(JSONB().with_variant(JSON, "sqlite"))  # s47 引用法条 [{tkx, fgid, fgmc}]
+    parties = Column(ARRAY(String).with_variant(JSON, "sqlite"))  # s17 当事人 (anonymized)
     
     # Full-text Search Vector (populated via trigger or application)
-    search_vector = Column(TSVECTOR)
+    search_vector = Column(TSVECTOR().with_variant(Text, "sqlite"))
     
     # Semantic Search Embedding (1024-dim for text-embedding-v4)
     # Using Column with nullable to handle environments without pgvector
@@ -80,7 +81,7 @@ class LegalCase(Base):
     )
     
     # Raw Data Storage
-    raw_json = Column(JSONB)  # Store original JSON for future field extraction
+    raw_json = Column(JSONB().with_variant(JSON, "sqlite"))  # Store original JSON for future field extraction
     
     # Define table-level indexes
     __table_args__ = (

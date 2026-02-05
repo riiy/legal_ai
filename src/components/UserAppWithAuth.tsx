@@ -32,9 +32,10 @@ export function UserAppWithAuth({ onSwitchToLawyer }: UserAppWithAuthProps) {
     };
 
     const handleRegister = async (name: string, email: string, password: string, invitationCode?: string) => {
+        if (!register) return;
         try {
             setError('');
-            await register(name, email, password, invitationCode);
+            await register({ name, email, password }, invitationCode);
             setVerificationNeeded({ email, role: 'user' });
             toast.success("注册成功，请验证邮箱");
         } catch (err) {
@@ -43,7 +44,7 @@ export function UserAppWithAuth({ onSwitchToLawyer }: UserAppWithAuthProps) {
     };
 
     const handleVerify = async (code: string) => {
-        if (!verificationNeeded) return;
+        if (!verificationNeeded || !verifyCode) return;
         try {
             await verifyCode(verificationNeeded.email, verificationNeeded.role, code);
             setVerificationNeeded(null);
@@ -55,6 +56,7 @@ export function UserAppWithAuth({ onSwitchToLawyer }: UserAppWithAuthProps) {
     };
 
     const handleRequestCode = async (email: string, role: string, captchaToken: string) => {
+        if (!requestCode) return;
         await requestCode(email, role, captchaToken);
     };
 

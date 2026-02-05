@@ -5,15 +5,16 @@ This project is an **AI Legal Assistant (AI 法律咨询助手)**, a full-stack 
 ## Project Overview
 
 The system provides three distinct interfaces:
-- **User Portal**: A 4-step guided process (Problem Description, Evidence Submission, Case Analysis, Lawyer Recommendation) powered by AI.
-- **Lawyer Portal**: A dashboard for legal professionals to browse case leads and manage their profiles.
-- **Admin Dashboard**: A management interface for system-wide monitoring, user management, and configuration.
+- **User Portal**: A 4-step guided process (Problem Description → Evidence Submission → Case Analysis → Lawyer Recommendation) powered by AI with voice input support.
+- **Lawyer Portal**: A dashboard for legal professionals to browse case leads, manage their profile, and showcase classic cases.
+- **Admin Dashboard**: A management interface for system-wide monitoring, user/lawyer management, case oversight, and settings configuration.
 
 ### Core Technologies
-- **Frontend**: React 18, Vite, TypeScript, Tailwind CSS, Radix UI, Recharts.
-- **Backend**: Python 3.13, FastAPI, PostgreSQL, SQLAlchemy (Async), Alembic.
-- **AI Integration**: OpenAI SDK (compatible with GPT-4o).
-- **Security**: JWT Authentication, Email Verification, IP Rate Limiting, Google CAPTCHA.
+- **Frontend**: React 18, Vite 6, TypeScript (strict mode), Tailwind CSS 3, Radix UI, Recharts, Framer Motion.
+- **Backend**: Python 3.13, FastAPI 0.128+, PostgreSQL, SQLAlchemy 2 (Async), Alembic, Pydantic 2.
+- **AI Integration**: OpenAI SDK (compatible with GPT-4o and o1 models).
+- **Security**: JWT Authentication (python-jose), Argon2 password hashing, Email Verification, IP Rate Limiting, Google CAPTCHA.
+- **Testing**: Vitest (frontend), pytest + pytest-asyncio + hypothesis (backend).
 
 ---
 
@@ -22,15 +23,16 @@ The system provides three distinct interfaces:
 ### Backend (Python/FastAPI)
 1. **Navigate to backend**: `cd backend`
 2. **Environment Setup**: 
-   - `cp .env.example .env` (Update `DATABASE_URL`, `SECRET_KEY`, `OPENAI_API_KEY`, etc.)
+   - `cp .env.example .env` (Update `DATABASE_URL`, `SECRET_KEY`, `OPENAI_API_KEY`, SMTP settings, etc.)
    - `uv sync` (Installs dependencies and sets up virtual environment)
 3. **Database Migrations**: `alembic upgrade head`
-4. **Run Server**: `uvicorn app.main:app --reload --port 8000`
-5. **Testing**: `uv run pytest`
+4. **Seed Data** (optional): `uv run python seed_settings.py && uv run python seed_lawyers.py`
+5. **Run Server**: `uvicorn app.main:app --reload --port 8000`
+6. **Testing**: `uv run pytest`
 
 ### Frontend (React/Vite)
 1. **Install Dependencies**: `npm install`
-2. **Run Development Server**: `npm run dev` (Runs on `http://localhost:5173` or `3000` by default)
+2. **Run Development Server**: `npm run dev` (Runs on `http://localhost:3000`)
 3. **Build**: `npm run build`
 4. **Testing**: `npm run test` (via Vitest)
 
@@ -39,28 +41,100 @@ The system provides three distinct interfaces:
 ## Architecture & Conventions
 
 ### Directory Structure
-- `/backend`: Python FastAPI application.
-    - `app/api/`: REST API endpoints (Auth, Cases, Lawyer, Admin, etc.).
-    - `app/services/`: Core business logic (AI Analysis, Points, Email, Rate Limiting).
-    - `app/models.py`: SQLAlchemy models for core entities.
-    - `app/point_models.py`: Models specific to the points/monetization system.
-- `/src`: React frontend source.
-    - `components/`: UI and business components (grouped by feature).
-    - `contexts/`: Authentication contexts for User, Lawyer, and Admin roles.
-    - `hooks/`: Custom hooks for API interaction (`useCases`, `usePoints`).
-    - `utils/`: API configuration and helper functions.
+```
+/
+├── backend/                    # Python FastAPI backend
+│   ├── app/
+│   │   ├── api/                # REST API routers
+│   │   │   ├── auth.py         # User/Lawyer authentication & registration
+│   │   │   ├── cases.py        # Case CRUD & AI analysis
+│   │   │   ├── admin.py        # Admin dashboard endpoints
+│   │   │   ├── points.py       # Points system operations
+│   │   │   ├── lawyer.py       # Lawyer profile management
+│   │   │   ├── lawyer_cases.py # Lawyer case interactions
+│   │   │   ├── lawyer_classic_cases.py  # Lawyer showcase cases
+│   │   │   ├── case_comments.py # Case commenting system
+│   │   │   ├── leads.py        # Lawyer lead management
+│   │   │   ├── settings.py     # System settings API
+│   │   │   └── public.py       # Public endpoints
+│   │   ├── services/           # Core business logic
+│   │   │   ├── ai_service.py   # OpenAI integration & prompt engineering
+│   │   │   ├── point_service.py # Points economy logic (102KB)
+│   │   │   ├── email_service.py # Async SMTP email sending
+│   │   │   ├── rate_limit_service.py # IP-based rate limiting
+│   │   │   ├── captcha_service.py # Google CAPTCHA verification
+│   │   │   ├── settings_service.py # Dynamic settings management
+│   │   │   ├── recommendation_service.py # Lawyer matching
+│   │   │   ├── lead_service.py # Lead scoring & management
+│   │   │   ├── transaction_manager.py # Atomic transaction handling
+│   │   │   ├── points_audit_logger.py # Points audit trail
+│   │   │   └── error_handler.py # Centralized error handling
+│   │   ├── models.py           # Core SQLAlchemy models (User, Case, Lawyer, Admin)
+│   │   ├── point_models.py     # Points-specific models
+│   │   ├── case_comment_models.py # Case comment models
+│   │   ├── schemas.py          # Pydantic request/response schemas
+│   │   └── database.py         # Async database configuration
+│   ├── alembic/                # Database migrations
+│   ├── tests/                  # Backend tests (34 files)
+│   └── scripts/                # Utility scripts
+├── src/                        # React frontend
+│   ├── components/             # UI & business components (32+ files)
+│   │   ├── ui/                 # Radix-based primitives (48 files)
+│   │   ├── __tests__/          # Component tests (17 files)
+│   │   ├── *Dashboard.tsx      # Role-specific dashboards
+│   │   ├── *AuthPage.tsx       # Role-specific auth pages
+│   │   └── ...                 # Feature components
+│   ├── hooks/                  # Custom React hooks
+│   │   ├── useCases.tsx        # Case management
+│   │   ├── usePoints.ts        # Points operations
+│   │   ├── useCaseComments.ts  # Comment system
+│   │   ├── useLawyerCases.ts   # Lawyer case interactions
+│   │   ├── useVoiceInput.ts    # Voice input handling
+│   │   └── useAdmin*.ts        # Admin-specific hooks
+│   ├── contexts/               # Auth contexts (factory pattern)
+│   │   ├── auth/               # Shared auth factory
+│   │   ├── AuthContext.tsx     # User auth
+│   │   ├── LawyerAuthContext.tsx # Lawyer auth
+│   │   └── AdminAuthContext.tsx # Admin auth
+│   └── utils/                  # API config & helpers
+├── deploy/                     # Ansible deployment (roles, playbooks)
+├── conductor/                  # Product & technical documentation
+└── tests/                      # Frontend integration tests
+```
 
 ### Key Conventions
-- **Routing**: The frontend uses URL hashes (`#lawyer`, `#admin`) to toggle between different role-specific interfaces within a single React app.
-- **API Mapping**: The frontend maps backend `snake_case` responses to `camelCase` and vice-versa in hooks (e.g., `useCases.tsx`).
-- **Database**: Uses PostgreSQL with `JSONB` for flexible data storage (conversations, evidence lists, AI analysis).
-- **Authentication**: JWT-based. Each role has its own authentication context and login/registration flow.
-- **AI Service**: Located in `backend/app/services/ai_service.py`, it handles complex prompt engineering for case analysis and evidence recommendation.
+- **Routing**: The frontend uses URL hashes (`#lawyer`, `#admin`) to toggle between role-specific interfaces within a single React app.
+- **API Mapping**: Frontend hooks map backend `snake_case` responses to `camelCase` and vice-versa.
+- **Database**: Uses PostgreSQL with `JSONB` for flexible storage (conversations, evidence lists, AI analysis results).
+- **Authentication**: JWT-based with role-specific contexts using a factory pattern (`createAuthContext`).
+- **AI Service**: `backend/app/services/ai_service.py` handles prompt engineering for case analysis, evidence recommendation, and legal syllogism.
+- **Points System**: Comprehensive economy model documented in `points_system.md`. Users earn points for registration/referrals, lawyers spend points to access case details.
 
 ---
 
 ## Development Guidelines
-- **Adding Models**: Create models in `backend/app/models.py` or a related file, then run `alembic revision --autogenerate -m "description"` followed by `alembic upgrade head`.
-- **API Development**: Define schemas in `backend/app/schemas.py` and routes in `backend/app/api/`. Register new routers in `backend/app/main.py`.
-- **Frontend Components**: Prefer using the existing UI primitives in `src/components/ui/` (Radix-based) and follow Tailwind CSS patterns.
-- **Testing**: Ensure both `pytest` (backend) and `vitest` (frontend) pass before major changes.
+
+### Adding Database Models
+1. Create models in `backend/app/models.py` (or appropriate `*_models.py` file)
+2. Run `alembic revision --autogenerate -m "description"`
+3. Run `alembic upgrade head`
+
+### API Development
+1. Define Pydantic schemas in `backend/app/schemas.py` (or `*_schemas.py`)
+2. Create routes in `backend/app/api/`
+3. Register new routers in `backend/app/main.py`
+
+### Frontend Components
+- Use existing UI primitives in `src/components/ui/` (Radix-based)
+- Follow Tailwind CSS patterns established in the codebase
+- Create hooks in `src/hooks/` for API interaction logic
+
+### Testing
+- **Backend**: `uv run pytest` (unit, integration, property-based with hypothesis)
+- **Frontend**: `npm run test` (Vitest with React Testing Library)
+- Ensure both pass before major changes
+
+### Code Style
+- TypeScript strict mode is enabled
+- Pydantic uses `ConfigDict` (not deprecated `Config` class)
+- Auth contexts use factory pattern for DRY code

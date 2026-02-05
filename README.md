@@ -4,50 +4,65 @@
 
 ## ✨ 主要功能
 
-### 👤 用户端 (User Experience)
+### 👤 用户端 (User Portal)
 *   **智能导诊 (4步流程)**：
     1.  **描述问题**：支持文字及 **语音输入**，AI 通过对话引导用户清晰描述案情。
     2.  **提交证据**：AI 根据案情智能推荐所需证据清单，并提供便捷的上传界面。
-    3.  **获取分析**：AI 深度分析并生成报告，包含：
-        *   **胜诉率预测**：基于事实的概率评估。
-        *   **核心理由**：多条核心判决依据及理由。
+    3.  **获取分析**：AI 深度分析并生成专业报告，包含：
+        *   **胜诉率预测**：基于法律三段论的概率评估。
+        *   **核心理由**：多条核心判决依据及法律推理。
         *   **案情摘要**：自动提炼案件核心事实。
         *   **模拟判决**：预测可能的法律结果。
         *   **后续建议**：可操作的法律行动指南。
     4.  **推荐律师**：基于分析结果，精准匹配擅长该领域的执业律师。
-*   **积分体系**：注册即赠 50 积分，支持每日签到与邀请好友赚取积分。
+*   **积分体系**：注册即赠 100 积分，支持每日签到与邀请好友赚取积分。
 
 ### ⚖️ 律师端 (Lawyer Portal)
 *   **案源公海池**：浏览所有经过 AI 预分析的高质量案源摘要。
-*   **精准获客**：消耗积分“解锁”详细分析报告或当事人联系方式。
-*   **专业展示**：支持律所信息、执业证号、擅长领域、历史评价等展示。
-*   **积分管理**：注册即赠 100 积分，支持每日签到及手动充值。
+*   **精准获客**：消耗积分"解锁"详细分析报告或当事人联系方式。
+*   **专业展示**：支持律所信息、执业证号、执业地点、擅长领域、经典案例展示。
+*   **案件评论**：律师可对案件发表专业评论，获取积分奖励。
+*   **积分管理**：注册即赠 1000 积分，支持每日签到及手动充值。
 
 ### 🛡️ 管理端 (Admin Dashboard)
 *   **全站概览**：监控用户/律师增长、案件量及积分流通情况。
-*   **内容管理**：管理用户、律师账户及案件状态。
+*   **用户管理**：管理用户、律师账户（启用/禁用）。
+*   **案件管理**：查看、管理所有案件状态。
+*   **系统设置**：配置积分参数、邀请奖励等系统设置。
 
-### 🛡️ 系统安全与合规
+### 🔒 系统安全与合规
 *   **多重身份校验**：强制性邮箱 6 位验证码校验。
 *   **安全防护**：集成 Google CAPTCHA 人机验证及 IP 级别的访问频率限制。
+*   **密码安全**：采用 Argon2 算法进行密码散列存储。
 *   **邮件日志**：完善的邮件发送日志记录与重试机制。
+*   **AI 合规**：内置免责声明，拒绝处理违法内容。
 
 ## 🛠 技术栈
 
 ### 前端 (Frontend)
-*   **框架**: React 18 + Vite + TypeScript
-*   **样式**: Tailwind CSS + `tailwindcss-animate`
-*   **UI 组件**: Radix UI + Shadcn/UI (响应式、无障碍友好)
-*   **交互**: Lucide React (图标) + Sonner (通知)
-*   **数据可视化**: Recharts
+| 技术 | 版本 | 用途 |
+|------|------|------|
+| React | 18 | UI 框架 |
+| Vite | 6 | 构建工具 |
+| TypeScript | 5.9+ (strict mode) | 类型系统 |
+| Tailwind CSS | 3.4 | 样式框架 |
+| Radix UI | Latest | 无障碍 UI 组件 |
+| Framer Motion | 12 | 动画效果 |
+| Recharts | 2 | 数据可视化 |
+| Vitest | 4 | 单元测试 |
 
 ### 后端 (Backend)
-*   **框架**: Python 3.13 + FastAPI
-*   **数据库**: PostgreSQL
-*   **ORM**: SQLAlchemy (Async) + Alembic (Migrations)
-*   **AI 集成**: OpenAI SDK (兼容 GPT-4o 等模型)
-*   **认证**: Python-jose (JWT) + Passlib (Argon2 散列)
-*   **邮件**: aiosmtplib (异步 SMTP 发送)
+| 技术 | 版本 | 用途 |
+|------|------|------|
+| Python | 3.13+ | 运行时 |
+| FastAPI | 0.128+ | Web 框架 |
+| PostgreSQL | Latest | 数据库 |
+| SQLAlchemy | 2.0 (Async) | ORM |
+| Alembic | 1.18+ | 数据库迁移 |
+| OpenAI SDK | 2.15+ | AI 集成 |
+| python-jose | 3.5+ | JWT 认证 |
+| Argon2 | Latest | 密码散列 |
+| aiosmtplib | 5.1+ | 异步邮件 |
 
 ## 🚀 快速开始
 
@@ -70,14 +85,18 @@ uv sync
 # 执行数据库迁移
 alembic upgrade head
 
+# 初始化数据 (可选)
+uv run python seed_settings.py
+uv run python seed_lawyers.py
+
 # 启动服务
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --port 8000
 ```
 
 ### 2. 前端设置 (Frontend Setup)
 
 ```bash
-cd ..
+# 在项目根目录
 npm install
 npm run dev
 ```
@@ -89,19 +108,64 @@ npm run dev
 ```
 ├── backend/                # Python FastAPI 后端
 │   ├── app/
-│   │   ├── api/            # 路由定义 (auth, cases, points, admin, etc.)
-│   │   ├── services/       # 业务逻辑 (AI分析, 积分计算, 邮件发送, 验证码)
-│   │   ├── models.py       # 核心数据库模型 (User, Case, Admin)
-│   │   ├── point_models.py # 积分系统专用模型
+│   │   ├── api/            # 路由定义 (12个模块)
+│   │   │   ├── auth.py     # 用户/律师认证
+│   │   │   ├── cases.py    # 案件 CRUD & AI 分析
+│   │   │   ├── admin.py    # 管理后台
+│   │   │   ├── points.py   # 积分操作
+│   │   │   ├── lawyer.py   # 律师资料
+│   │   │   ├── lawyer_cases.py      # 律师案件交互
+│   │   │   ├── lawyer_classic_cases.py  # 经典案例
+│   │   │   ├── case_comments.py     # 案件评论
+│   │   │   ├── leads.py    # 线索管理
+│   │   │   └── settings.py # 系统设置
+│   │   ├── services/       # 业务逻辑 (14个服务)
+│   │   │   ├── ai_service.py       # AI 分析 & 提示工程
+│   │   │   ├── point_service.py    # 积分经济系统
+│   │   │   ├── email_service.py    # 异步邮件发送
+│   │   │   ├── captcha_service.py  # 人机验证
+│   │   │   └── ...
+│   │   ├── models.py       # 核心数据库模型
+│   │   ├── point_models.py # 积分系统模型
 │   │   └── database.py     # 数据库连接配置
 │   ├── alembic/            # 数据库迁移文件
-│   └── scripts/            # 工具脚本 (测试、初始化数据)
+│   └── tests/              # 后端测试 (34个文件)
 ├── src/                    # React 前端
-│   ├── components/         # 业务组件 & UI 组件
-│   ├── hooks/              # 业务逻辑 Hooks (usePoints, useCases)
-│   ├── contexts/           # 状态管理上下文 (AuthContext)
-│   └── App.tsx             # 路由与应用入口
-└── conductor/              # 项目产品及技术文档
+│   ├── components/         # 业务组件 (32+) & UI 组件 (48)
+│   │   ├── ui/             # Radix 基础组件
+│   │   ├── __tests__/      # 组件测试 (17个文件)
+│   │   ├── *Dashboard.tsx  # 角色仪表盘
+│   │   ├── *AuthPage.tsx   # 角色登录页
+│   │   └── ...
+│   ├── hooks/              # 业务逻辑 Hooks (9个)
+│   ├── contexts/           # 认证上下文 (工厂模式)
+│   └── utils/              # API 配置 & 工具函数
+├── deploy/                 # Ansible 部署配置
+└── conductor/              # 产品 & 技术文档
+```
+
+## 📊 积分系统
+
+详细积分规则请参见 [points_system.md](points_system.md)。
+
+| 场景 | 用户积分 | 律师积分 |
+|------|----------|----------|
+| 新用户注册 | +100 | - |
+| 新律师注册 | - | +1000 |
+| 邀请好友 | +50/+200 | +50/+200 |
+| 每日签到 | +10 | +10 |
+| AI 分析消耗 | Token/1000 | - |
+| 查看案件详情 | - | 案件积分×50% |
+
+## 🧪 测试
+
+```bash
+# 后端测试
+cd backend
+uv run pytest
+
+# 前端测试
+npm run test
 ```
 
 ## 📝 许可证

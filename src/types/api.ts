@@ -49,6 +49,7 @@ export interface CaseAnalysis {
     verdict_prediction: string;
     next_steps: string[];
     legal_field: string;
+    legalField?: string;
     success_justification: string[];
 }
 

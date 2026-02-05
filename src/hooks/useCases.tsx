@@ -65,7 +65,7 @@ export function useCases() {
             ? parseInt(c.analysis.win_rate)
             : c.analysis.win_rate,
           verdict: c.analysis.verdict_prediction,
-          legalField: c.analysis.legal_field,
+          legalField: c.analysis.legal_field || c.analysis.legalField,
           successJustification: c.analysis.success_justification
         } : undefined
       }));

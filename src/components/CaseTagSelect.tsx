@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Check, ChevronsUpDown, X } from 'lucide-react';
-import { cn } from '@/components/ui/utils';
-import { Button } from '@/components/ui/button';
+import { cn } from './ui/utils';
+import { Button } from './ui/button';
 import {
   Command,
   CommandEmpty,
@@ -9,13 +9,13 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from '@/components/ui/command';
+} from './ui/command';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@/components/ui/popover';
-import { Badge } from '@/components/ui/badge';
+} from './ui/popover';
+import { Badge } from './ui/badge';
 
 
 interface Tag {
@@ -101,7 +101,7 @@ export function CaseTagSelect({ value, onChange, className }: CaseTagSelectProps
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
-          <Command className="rounded-lg border shadow-md bg-white" filter={(value, search) => {
+          <Command className="rounded-lg border shadow-md bg-white" filter={(value: string, search: string) => {
             if (value.toLowerCase().includes(search.toLowerCase())) return 1;
             return 0;
           }}>

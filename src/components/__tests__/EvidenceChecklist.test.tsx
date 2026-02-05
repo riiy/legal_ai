@@ -1,12 +1,12 @@
 
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { EvidenceChecklist } from '../EvidenceChecklist';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 describe('EvidenceChecklist', () => {
     const mockInitialItems = [
-        { item: 'Contract', status: 'available' },
-        { item: 'Pay Slip', status: 'missing' }
+        { item: 'Contract', status: 'available' as const },
+        { item: 'Pay Slip', status: 'missing' as const }
     ];
     const mockOnUpdate = vi.fn();
 
@@ -16,7 +16,7 @@ describe('EvidenceChecklist', () => {
 
     it('renders the checklist with correct categories', () => {
         render(<EvidenceChecklist items={mockInitialItems} onUpdate={mockOnUpdate} />);
-        
+
         expect(screen.getByText('已备证据')).toBeDefined();
         expect(screen.getByText('待备证据')).toBeDefined();
         expect(screen.getByText('Contract')).toBeDefined();

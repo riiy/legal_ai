@@ -35,7 +35,7 @@ describe('EvidenceSubmission Integration', () => {
   it('should render EvidenceChecklist component when checklist has items', () => {
     const propsWithItems = {
       ...mockProps,
-      evidenceChecklist: [{ item: '劳动合同', status: 'available' }]
+      evidenceChecklist: [{ item: '劳动合同', status: 'available' as const }]
     };
     render(<EvidenceSubmission {...propsWithItems} />);
     expect(screen.getByText('核对您的证据')).toBeDefined();

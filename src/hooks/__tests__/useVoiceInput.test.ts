@@ -20,13 +20,11 @@ describe('useVoiceInput', () => {
             onstart: null,
         };
 
-        const MockSpeechRecognitionConstructor = vi.fn(() => mockSpeechRecognition);
-        
         // Assign to window
         // @ts-ignore
-        window.SpeechRecognition = function() { return mockSpeechRecognition; };
+        window.SpeechRecognition = function () { return mockSpeechRecognition; };
         // @ts-ignore
-        window.webkitSpeechRecognition = function() { return mockSpeechRecognition; };
+        window.webkitSpeechRecognition = function () { return mockSpeechRecognition; };
     });
 
     afterEach(() => {
@@ -53,7 +51,7 @@ describe('useVoiceInput', () => {
         });
 
         expect(mockSpeechRecognition.start).toHaveBeenCalled();
-        
+
         // Simulate onstart event
         act(() => {
             if (mockSpeechRecognition.onstart) {
@@ -84,12 +82,12 @@ describe('useVoiceInput', () => {
             resultIndex: 0,
             results: {
                 length: 1,
-                item: (index: number) => mockEvent.results[index],
+                item: (index: number): any => (mockEvent.results as any)[index],
                 0: {
                     isFinal: true,
                     0: { transcript: 'Hello World' }
                 }
-            }
+            } as any
         };
 
         act(() => {
@@ -113,12 +111,12 @@ describe('useVoiceInput', () => {
             resultIndex: 0,
             results: {
                 length: 1,
-                item: (index: number) => mockEvent.results[index],
+                item: (index: number): any => (mockEvent.results as any)[index],
                 0: {
                     isFinal: true,
                     0: { transcript: 'Hello World' }
                 }
-            }
+            } as any
         };
 
         act(() => {

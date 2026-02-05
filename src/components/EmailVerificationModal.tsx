@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
   InputOTP,
@@ -44,7 +44,7 @@ export function EmailVerificationModal({
 
   const handleSendCode = async () => {
     if (countdown > 0 || isSending) return;
-    
+
     if (!captchaToken) {
       toast.info("请先完成人机验证");
       return;
@@ -100,7 +100,7 @@ export function EmailVerificationModal({
         display: 'flex',
         flexDirection: 'column'
       }}>
-        <button 
+        <button
           onClick={onClose}
           style={{
             position: 'absolute',
@@ -122,7 +122,7 @@ export function EmailVerificationModal({
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 mb-6">
             <Mail className="h-7 w-7 text-blue-600" />
           </div>
-          
+
           <h2 className="text-center text-2xl font-bold text-gray-900 mb-2">验证您的邮箱</h2>
           <p className="text-center text-gray-500 mb-8">
             我们已向 <span className="font-semibold text-gray-900">{email}</span> 发送了6位验证码。
@@ -131,7 +131,7 @@ export function EmailVerificationModal({
           <div className="flex flex-col items-center justify-center space-y-8">
             {/* Simulated CAPTCHA Widget */}
             {!captchaToken && countdown === 0 && (
-              <div 
+              <div
                 onClick={() => setCaptchaToken("test-token")}
                 className="w-full max-w-[320px] p-5 border-2 border-dashed border-blue-200 rounded-xl bg-blue-50/30 hover:bg-blue-50/60 cursor-pointer flex items-center gap-4 transition-all"
               >
@@ -148,7 +148,7 @@ export function EmailVerificationModal({
               </div>
             )}
 
-            <div 
+            <div
               style={{ width: '100%', display: 'flex', justifyContent: 'center' }}
               className={`transition-all duration-300 ${countdown > 0 || captchaToken ? 'opacity-100 transform scale-100' : 'opacity-20 transform scale-95 pointer-events-none'}`}
             >
@@ -160,18 +160,18 @@ export function EmailVerificationModal({
               >
                 <InputOTPGroup style={{ gap: '10px' }}>
                   {[0, 1, 2, 3, 4, 5].map((index) => (
-                    <InputOTPSlot 
+                    <InputOTPSlot
                       key={index}
-                      index={index} 
-                      style={{ 
-                        width: '54px', 
-                        height: '64px', 
-                        fontSize: '24px', 
+                      index={index}
+                      style={{
+                        width: '54px',
+                        height: '64px',
+                        fontSize: '24px',
                         fontWeight: '600',
                         borderRadius: '12px',
                         border: '2px solid #e5e7eb',
                         backgroundColor: '#f9fafb'
-                      }} 
+                      }}
                     />
                   ))}
                 </InputOTPGroup>
@@ -188,9 +188,8 @@ export function EmailVerificationModal({
                   type="button"
                   onClick={handleSendCode}
                   disabled={isSending}
-                  className={`font-semibold inline-flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${
-                    isSending ? 'text-gray-300 cursor-not-allowed' : 'text-blue-600 hover:bg-blue-50'
-                  }`}
+                  className={`font-semibold inline-flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${isSending ? 'text-gray-300 cursor-not-allowed' : 'text-blue-600 hover:bg-blue-50'
+                    }`}
                 >
                   {isSending ? (
                     <RefreshCcw className="h-4 w-4 animate-spin" />

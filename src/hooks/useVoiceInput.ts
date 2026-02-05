@@ -61,6 +61,7 @@ export interface UseVoiceInputReturn {
     startRecording: () => void;
     stopRecording: () => string; // Returns the captured text
     resetTranscript: () => void;
+    getCurrentText: () => string;
 }
 
 export function useVoiceInput(): UseVoiceInputReturn {

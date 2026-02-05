@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { vi, describe, it, expect } from 'vitest';
 import { LawyerRecommendation } from '../LawyerRecommendation';
 
 describe('LawyerRecommendation Win Rate Display', () => {
@@ -21,7 +21,7 @@ describe('LawyerRecommendation Win Rate Display', () => {
     });
 
     render(<LawyerRecommendation caseData={mockCaseData as any} onPrev={vi.fn()} />);
-    
+
     expect(screen.getByText('92%')).toBeDefined();
     expect(screen.getByText(/胜算分析/)).toBeDefined();
   });

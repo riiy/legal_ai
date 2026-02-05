@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { API_BASE } from '../utils/api';
-import { Send, MessageCircle, Sparkles, Mic, MicOff, Square, X, RotateCcw, Check } from 'lucide-react';
+import { Send, MessageCircle, Sparkles, Mic, MicOff } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useVoiceInput } from '../hooks/useVoiceInput';
 import { VoiceInputModal } from './VoiceInputModal';
@@ -194,8 +194,6 @@ export function ProblemDescription({
     }
   };
 
-  // Get display text for current recording
-  const currentRecordingText = transcript + interimTranscript;
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">

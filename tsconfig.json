@@ -25,6 +25,9 @@
     "include": [
         "src"
     ],
+    "exclude": [
+        "src/supabase"
+    ],
     "references": [
         {
             "path": "./tsconfig.node.json"

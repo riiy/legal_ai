@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { useAdminSettings, SystemSetting } from '../hooks/useAdminSettings';
-import { Settings, Save, RotateCcw, History, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { useAdminSettings } from '../hooks/useAdminSettings';
+import { Settings, Save, History, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 
 export function AdminSettings() {
     const { settings, logs, isLoading, error, fetchSettings, updateSettings, fetchLogs } = useAdminSettings();
@@ -34,7 +34,7 @@ export function AdminSettings() {
                 if (setting?.type === 'int') castedValue = parseInt(value);
                 else if (setting?.type === 'float') castedValue = parseFloat(value);
                 else if (setting?.type === 'bool') castedValue = value === 'true' || value === true;
-                
+
                 return { key, value: castedValue };
             });
 

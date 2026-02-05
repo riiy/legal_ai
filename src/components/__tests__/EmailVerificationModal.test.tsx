@@ -1,12 +1,12 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { EmailVerificationModal } from '../EmailVerificationModal';
 
 // Mock ResizeObserver for input-otp
 global.ResizeObserver = class ResizeObserver {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
+  observe() { }
+  unobserve() { }
+  disconnect() { }
 };
 
 // Mock sonner toast
@@ -48,10 +48,10 @@ describe('EmailVerificationModal', () => {
 
   it('requires CAPTCHA before sending code', async () => {
     render(<EmailVerificationModal {...defaultProps} />);
-    
+
     const sendButton = screen.getByText('发送/重新发送验证码');
     fireEvent.click(sendButton);
-    
+
     // Should show toast info
     const { toast } = await import('sonner');
     expect(toast.info).toHaveBeenCalledWith('请先完成人机验证');
@@ -60,30 +60,30 @@ describe('EmailVerificationModal', () => {
 
   it('allows sending code after CAPTCHA', async () => {
     render(<EmailVerificationModal {...defaultProps} />);
-    
+
     const captchaWidget = screen.getByText('点击进行人机验证');
     fireEvent.click(captchaWidget);
-    
+
     expect(screen.getByText('人机验证已通过')).toBeDefined();
-    
+
     const sendButton = screen.getByText('发送/重新发送验证码');
     fireEvent.click(sendButton);
-    
+
     expect(mockOnRequestCode).toHaveBeenCalledWith('test@example.com', 'user', 'test-token');
   });
 
   it('calls onVerify when code is submitted', async () => {
     render(<EmailVerificationModal {...defaultProps} />);
-    
+
     // Simulate captcha passed and code entered
     const captchaWidget = screen.getByText('点击进行人机验证');
     fireEvent.click(captchaWidget);
-    
+
     // InputOTP is tricky to test with fireEvent, but we can try to find the button
     // which is enabled when code length is 6. 
     // Since we can't easily type into InputOTP in this test environment without more setup,
     // we'll focus on the button state if possible.
-    
+
     const submitButton = screen.getByText('提交验证');
     expect((submitButton as HTMLButtonElement).disabled).toBe(true);
   });

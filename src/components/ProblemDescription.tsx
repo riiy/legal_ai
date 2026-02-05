@@ -4,6 +4,7 @@ import { Send, MessageCircle, Sparkles, Mic, MicOff } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useVoiceInput } from '../hooks/useVoiceInput';
 import { VoiceInputModal } from './VoiceInputModal';
+import { MarkdownRenderer } from './MarkdownRenderer';
 
 
 
@@ -232,7 +233,10 @@ export function ProblemDescription({
                   </span>
                 </div>
               )}
-              <p className="whitespace-pre-wrap">{message.content}</p>
+              <MarkdownRenderer
+                content={message.content}
+                className={message.role === 'user' ? 'prose-invert text-white' : 'text-gray-800'}
+              />
             </div>
           </div>
         ))}

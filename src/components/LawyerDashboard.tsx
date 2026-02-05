@@ -36,6 +36,7 @@ import { Skeleton } from './ui/skeleton';
 import { toast } from 'sonner';
 import { CaseComments } from './CaseComments';
 import { LawyerClassicCases } from './LawyerClassicCases';
+import { MarkdownRenderer } from './MarkdownRenderer';
 import { SimilarCases } from './SimilarCases';
 
 export function LawyerDashboard() {
@@ -775,8 +776,8 @@ export function LawyerDashboard() {
                     <FileText className="w-5 h-5 text-gray-500" />
                     案情分析
                   </h4>
-                  <div className="bg-gray-50 rounded-lg p-4 text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">
-                    {caseDetail.analysis.summary}
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <MarkdownRenderer content={caseDetail.analysis.summary} className="text-sm text-gray-700 leading-relaxed" />
                   </div>
                 </div>
               )}
@@ -794,7 +795,10 @@ export function LawyerDashboard() {
                         ? 'bg-indigo-600 text-white'
                         : 'bg-gray-100 text-gray-800'
                         }`}>
-                        {msg.content}
+                        <MarkdownRenderer
+                          content={typeof msg.content === 'string' ? msg.content : ''}
+                          className={msg.role === 'user' ? 'prose-invert text-white' : 'text-gray-800'}
+                        />
                       </div>
                     </div>
                   ))}

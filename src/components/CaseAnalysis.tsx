@@ -13,6 +13,7 @@ import logoImg from '../assets/logo.png';
 
 import { API_BASE } from '../utils/api';
 import { SimilarCases } from './SimilarCases';
+import { MarkdownRenderer } from './MarkdownRenderer';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -236,9 +237,7 @@ export function CaseAnalysis({
           </div>
 
           <div className="prose max-w-none">
-            <div className="whitespace-pre-wrap text-gray-700 leading-relaxed">
-              {caseData.analysis.summary}
-            </div>
+            <MarkdownRenderer content={caseData.analysis.summary} className="text-gray-700 leading-relaxed" />
           </div>
 
           {/* Key Points */}
@@ -294,9 +293,7 @@ export function CaseAnalysis({
 
           {showVerdict && (
             <div className="bg-gray-50 rounded-lg p-6 border border-gray-200">
-              <div className="whitespace-pre-wrap text-sm text-gray-800 font-mono leading-relaxed">
-                {caseData.analysis.verdict}
-              </div>
+              <MarkdownRenderer content={caseData.analysis.verdict} className="text-sm text-gray-800 font-mono leading-relaxed" />
             </div>
           )}
         </div>

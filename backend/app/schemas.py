@@ -212,3 +212,79 @@ class LawyerClassicCaseResponse(LawyerClassicCaseBase):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+
+# Admin Dashboard Stats Schemas
+class UserStatsSummary(BaseModel):
+    total: int
+    new_week: int
+    new_month: int
+
+class LawyerStatsSummary(BaseModel):
+    total: int
+    verified: int
+    unverified: int
+    new_week: int
+    new_month: int
+
+class CaseStatsSummary(BaseModel):
+    total: int
+    draft: int
+    analyzing: int
+    completed: int
+    new_week: int
+    new_month: int
+
+class PointsStatsSummary(BaseModel):
+    total_issued: int
+    total_spent: int
+    circulating: int
+
+class AdminStatsResponse(BaseModel):
+    users: UserStatsSummary
+    lawyers: LawyerStatsSummary
+    cases: CaseStatsSummary
+    points: PointsStatsSummary
+
+
+# Admin User Management Schemas
+class AdminUserResponse(BaseModel):
+    id: str
+    email: EmailStr
+    name: str
+    is_email_verified: bool = Field(alias="isEmailVerified")
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+    case_count: int = 0
+
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+class AdminUserListResponse(BaseModel):
+    users: List[AdminUserResponse]
+    total: int
+    page: int
+    page_size: int
+
+
+# Admin Case Management Schemas
+class AdminCaseResponse(BaseModel):
+    id: str
+    user_id: str
+    user_email: Optional[str] = None
+    user_name: Optional[str] = None
+    status: str
+    win_rate: Optional[int] = None
+    total_points_cost: int = 0
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+class AdminCaseListResponse(BaseModel):
+    cases: List[AdminCaseResponse]
+    total: int
+    page: int
+    page_size: int
+
+class AdminCaseStatusUpdate(BaseModel):
+    status: str

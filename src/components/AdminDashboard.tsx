@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAdminAuth } from '../contexts/AdminAuthContext';
 import { API_BASE } from '../utils/api';
-import { Shield, LogOut, Users, CheckCircle, XCircle, Search, ChevronLeft, ChevronRight, RefreshCw, Eye, Building2, Phone, BadgeCheck, Settings } from 'lucide-react';
+import { Shield, LogOut, Users, CheckCircle, XCircle, Search, ChevronLeft, ChevronRight, RefreshCw, Eye, Building2, Phone, BadgeCheck, Settings, LayoutDashboard, Briefcase, Scale } from 'lucide-react';
 import { AdminSettings } from './AdminSettings';
+import { AdminOverview } from './AdminOverview';
+import { AdminUserManagement } from './AdminUserManagement';
+import { AdminCaseManagement } from './AdminCaseManagement';
 
 interface Lawyer {
     id: string;
@@ -28,7 +31,7 @@ interface LawyerListResponse {
 
 export function AdminDashboard() {
     const { admin, session, logout } = useAdminAuth();
-    const [activeTab, setActiveTab] = useState<'lawyers' | 'settings'>('lawyers');
+    const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'lawyers' | 'cases' | 'settings'>('overview');
     const [lawyers, setLawyers] = useState<Lawyer[]>([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
@@ -152,14 +155,44 @@ export function AdminDashboard() {
                     {/* Sidebar Navigation */}
                     <div className="w-64 flex-shrink-0 space-y-2">
                         <button
+                            onClick={() => setActiveTab('overview')}
+                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'overview'
+                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                                : 'text-gray-400 hover:text-white hover:bg-white/5'
+                                }`}
+                        >
+                            <LayoutDashboard className="w-5 h-5" />
+                            <span className="font-medium">全站概览</span>
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('users')}
+                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'users'
+                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                                : 'text-gray-400 hover:text-white hover:bg-white/5'
+                                }`}
+                        >
+                            <Users className="w-5 h-5" />
+                            <span className="font-medium">用户管理</span>
+                        </button>
+                        <button
                             onClick={() => setActiveTab('lawyers')}
                             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'lawyers'
                                 ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
                                 : 'text-gray-400 hover:text-white hover:bg-white/5'
                                 }`}
                         >
-                            <Users className="w-5 h-5" />
+                            <Scale className="w-5 h-5" />
                             <span className="font-medium">律师管理</span>
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('cases')}
+                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'cases'
+                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                                : 'text-gray-400 hover:text-white hover:bg-white/5'
+                                }`}
+                        >
+                            <Briefcase className="w-5 h-5" />
+                            <span className="font-medium">案件管理</span>
                         </button>
                         <button
                             onClick={() => setActiveTab('settings')}
@@ -175,7 +208,13 @@ export function AdminDashboard() {
 
                     {/* Content Area */}
                     <div className="flex-1 min-w-0">
-                        {activeTab === 'lawyers' ? (
+                        {activeTab === 'overview' ? (
+                            <AdminOverview />
+                        ) : activeTab === 'users' ? (
+                            <AdminUserManagement />
+                        ) : activeTab === 'cases' ? (
+                            <AdminCaseManagement />
+                        ) : activeTab === 'lawyers' ? (
                             <>
                                 {/* Stats */}
                                 <div className="grid grid-cols-3 gap-6 mb-8">

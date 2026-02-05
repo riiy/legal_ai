@@ -12,6 +12,7 @@ import {
 import logoImg from '../assets/logo.png';
 
 import { API_BASE } from '../utils/api';
+import { SimilarCases } from './SimilarCases';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -299,6 +300,14 @@ export function CaseAnalysis({
             </div>
           )}
         </div>
+      )}
+
+      {/* Similar Cases */}
+      {caseData.analysis && (
+        <SimilarCases
+          query={caseData.analysis.summary}
+          caseType={caseData.analysis.legalField}
+        />
       )}
 
       {/* Navigation */}

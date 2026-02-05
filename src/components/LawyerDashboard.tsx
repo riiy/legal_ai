@@ -36,6 +36,7 @@ import { Skeleton } from './ui/skeleton';
 import { toast } from 'sonner';
 import { CaseComments } from './CaseComments';
 import { LawyerClassicCases } from './LawyerClassicCases';
+import { SimilarCases } from './SimilarCases';
 
 export function LawyerDashboard() {
   const { lawyer, logout, updateProfile } = useLawyerAuth();
@@ -799,6 +800,16 @@ export function LawyerDashboard() {
                   ))}
                 </div>
               </div>
+
+              {/* Similar Cases */}
+              {caseDetail.analysis && (
+                <div className="border-t pt-6">
+                  <SimilarCases
+                    query={caseDetail.analysis.summary}
+                    caseType={caseDetail.analysis.legal_field || caseDetail.analysis.legalField}
+                  />
+                </div>
+              )}
 
               {/* 律师评论区 */}
               <div className="border-t pt-6">

@@ -10,6 +10,8 @@ from alembic import context
 from app.config import settings
 from app.models import Base
 from app import point_models  # Ensure point models are loaded
+from app import legal_case_models  # Ensure legal case models are loaded
+from app import case_comment_models  # Ensure case comment models are loaded
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

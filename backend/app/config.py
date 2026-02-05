@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: Optional[str] = None
     OPENAI_BASE_URL: Optional[str] = None
     OPENAI_MODEL: str = ""
+    OPENAI_EMBEDDING_MODEL: str = "text-embedding-v4"
     
     # 数据库连接池配置
     DB_POOL_SIZE: int = 10

@@ -288,3 +288,55 @@ class AdminCaseListResponse(BaseModel):
 
 class AdminCaseStatusUpdate(BaseModel):
     status: str
+
+
+# Similar Case Search Schemas
+class SimilarCaseSearchRequest(BaseModel):
+    """Request schema for searching similar cases."""
+    query: str = Field(..., min_length=10, description="Case description or search query")
+    case_type: Optional[str] = Field(None, alias="caseType", description="Filter by case type")
+    limit: int = Field(5, ge=1, le=20, description="Number of results to return")
+
+    model_config = ConfigDict(populate_by_name=True)
+
+
+class LegalProvision(BaseModel):
+    """Referenced law article."""
+    tkx: Optional[str] = None  # Article number
+    fgid: Optional[str] = None  # Law ID
+    fgmc: Optional[str] = None  # Law name
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class SimilarCaseSummary(BaseModel):
+    """Summary of a similar case (for list view)."""
+    id: str
+    case_number: str = Field(alias="caseNumber")
+    title: str
+    court_name: Optional[str] = Field(None, alias="courtName")
+    case_type: Optional[str] = Field(None, alias="caseType")
+    procedure_stage: Optional[str] = Field(None, alias="procedureStage")
+    judgment_date: Optional[str] = Field(None, alias="judgmentDate")
+    case_categories: List[str] = Field(default_factory=list, alias="caseCategories")
+    keywords: List[str] = Field(default_factory=list)
+    similarity_score: float = Field(alias="similarityScore")
+
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+
+class SimilarCaseDetail(SimilarCaseSummary):
+    """Detailed view of a similar case (for expanded view)."""
+    facts_summary: Optional[str] = Field(None, alias="factsSummary")
+    court_opinion: Optional[str] = Field(None, alias="courtOpinion")
+    judgment_result: Optional[str] = Field(None, alias="judgmentResult")
+    legal_provisions: List[LegalProvision] = Field(default_factory=list, alias="legalProvisions")
+    semantic_score: Optional[float] = Field(None, alias="semanticScore")
+    keyword_score: Optional[float] = Field(None, alias="keywordScore")
+
+
+class SimilarCaseSearchResponse(BaseModel):
+    """Response schema for similar case search."""
+    cases: List[SimilarCaseDetail]
+    total: int
+    query: str

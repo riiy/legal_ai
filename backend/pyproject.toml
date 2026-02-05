@@ -12,6 +12,7 @@ dependencies = [
     "fastapi>=0.128.0",
     "openai>=2.15.0",
     "passlib[bcrypt]>=1.7.4",
+    "pgvector>=0.4.2",
     "pydantic-settings>=2.12.0",
     "pydantic[email]>=2.12.5",
     "python-dotenv>=1.2.1",

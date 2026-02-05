@@ -61,9 +61,13 @@ describe('LawyerDashboard', () => {
     });
     (LawyerCasesHook.useLawyerCases as any).mockReturnValue({
       cases: mockCases,
+      leads: [],
       isLoading: false,
       error: null,
       fetchCases: vi.fn(),
+      unlockDetail: vi.fn(),
+      getCaseDetail: vi.fn(),
+      unlockLead: vi.fn(),
     });
     vi.clearAllMocks();
   });

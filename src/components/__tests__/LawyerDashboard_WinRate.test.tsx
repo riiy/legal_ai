@@ -46,8 +46,11 @@ describe('LawyerDashboard Win Rate Display', () => {
         created_at: '2023-01-01',
         detail_unlocked: false,
       }],
+      leads: [],
       isLoading: false,
       unlockDetail: vi.fn(),
+      getCaseDetail: vi.fn(),
+      unlockLead: vi.fn(),
     });
 
     render(<LawyerDashboard />);
@@ -64,8 +67,11 @@ describe('LawyerDashboard Win Rate Display', () => {
         created_at: '2023-01-01',
         detail_unlocked: false,
       }],
+      leads: [],
       isLoading: false,
       unlockDetail: vi.fn(),
+      getCaseDetail: vi.fn(),
+      unlockLead: vi.fn(),
     });
 
     render(<LawyerDashboard />);
@@ -82,8 +88,11 @@ describe('LawyerDashboard Win Rate Display', () => {
         created_at: '2023-01-01',
         detail_unlocked: false,
       }],
+      leads: [],
       isLoading: false,
       unlockDetail: vi.fn(),
+      getCaseDetail: vi.fn(),
+      unlockLead: vi.fn(),
     });
 
     render(<LawyerDashboard />);
@@ -118,16 +127,18 @@ describe('LawyerDashboard Win Rate Display', () => {
         created_at: '2023-01-01',
         detail_unlocked: true,
       }],
+      leads: [],
       isLoading: false,
       unlockDetail: vi.fn(),
       getCaseDetail: mockGetCaseDetail,
+      unlockLead: vi.fn(),
     });
 
     // We need to import fireEvent and waitFor
     const { fireEvent, waitFor } = await import('@testing-library/react');
 
     render(<LawyerDashboard />);
-    
+
     // Find the "查看详情" button and click it
     const viewButton = screen.getByText('查看详情');
     fireEvent.click(viewButton);

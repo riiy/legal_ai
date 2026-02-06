@@ -1,10 +1,18 @@
 
-from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, JSON, Float, Date
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, JSON, Float, Date, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from sqlalchemy.dialects.postgresql import JSONB
 from app.database import Base
 import uuid
+
+# Try to import pgvector, but make it optional for testing
+try:
+    from pgvector.sqlalchemy import Vector
+    PGVECTOR_AVAILABLE = True
+except ImportError:
+    Vector = None
+    PGVECTOR_AVAILABLE = False
 
 def generate_uuid():
     return str(uuid.uuid4())
@@ -160,7 +168,32 @@ class LawyerClassicCase(Base):
     case_type = Column(String, nullable=False)  # 类型 (从 specialties 中选)
     client_demand = Column(String, nullable=False)  # 客户诉求
     final_result = Column(String, nullable=False)  # 最终结果
+    
+    # 语义搜索 embedding (1024维，使用 text-embedding-v4)
+    embedding = Column(
+        Vector(1024) if PGVECTOR_AVAILABLE else Text,
+        nullable=True
+    )
+    
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 
     lawyer = relationship("Lawyer", back_populates="classic_cases")
+    
+    def get_searchable_text(self) -> str:
+        """
+        组合相关字段生成用于 embedding 的文本。
+        """
+        parts = []
+        if self.title:
+            parts.append(f"案件标题: {self.title}")
+        if self.case_type:
+            parts.append(f"案件类型: {self.case_type}")
+        if self.summary:
+            parts.append(f"案件简介: {self.summary}")
+        if self.client_demand:
+            parts.append(f"客户诉求: {self.client_demand}")
+        if self.final_result:
+            parts.append(f"处理结果: {self.final_result}")
+        return "\n".join(parts)
+

@@ -46,6 +46,7 @@ interface RecommendRequest {
   legal_field: string;
   location?: string;
   case_id?: string;
+  case_description?: string;  // 用于语义匹配
   limit?: number;
 }
 
@@ -136,7 +137,9 @@ export function LawyerRecommendation({
 
         const requestBody: RecommendRequest = {
           legal_field,
-          case_id: caseData.id || undefined
+          case_id: caseData.id || undefined,
+          // 传递案情描述用于语义匹配
+          case_description: caseData.analysis?.summary || conversationText.slice(0, 2000)
         };
         // Use legacy simple object for now to match current state of refactor,
         // but we are preparing the interface. 

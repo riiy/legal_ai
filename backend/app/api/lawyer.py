@@ -1,14 +1,29 @@
-
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from typing import List, Optional
 from app.database import get_db
-from app.models import Lawyer
-from app.schemas import LawyerCreate, LawyerLogin, LawyerUpdate, LawyerResponse, AuthResponse, RecommendRequest
-from app.auth_utils import get_password_hash, verify_password, create_access_token, get_current_lawyer
+from app.models import Lawyer, LawyerClassicCase, Case
+from app.schemas import (
+    LawyerCreate,
+    LawyerUpdate,
+    LawyerResponse,
+    LawyerLogin,
+    RecommendRequest,
+    AuthResponse,
+    LawyerClassicCaseCreate,
+    LawyerClassicCaseUpdate,
+    LawyerClassicCaseResponse
+)
+from app.auth_utils import (
+    get_password_hash,
+    verify_password,
+    create_access_token,
+    get_current_lawyer
+)
 from app.services.point_service import point_service
 from app.services.recommendation_service import RecommendationService
+from app.utils.ip_utils import get_location_from_ip
 
 router = APIRouter(prefix="/lawyer", tags=["lawyer"])
 
@@ -120,8 +135,21 @@ async def update_lawyer_profile(
 @router.post("/recommend", response_model=List[LawyerResponse])
 async def recommend_lawyers(
     request: RecommendRequest,
+    req: Request,
     db: AsyncSession = Depends(get_db)
 ):
+    # 如果请求中未包含位置信息，尝试通过 IP 获取
+    if not request.user_location:
+         # 获取客户端真实 IP（考虑反向代理）
+         client_ip = req.client.host
+         forwarded = req.headers.get("X-Forwarded-For")
+         if forwarded:
+             client_ip = forwarded.split(",")[0].strip()
+         
+         location = await get_location_from_ip(client_ip)
+         if location:
+             request.user_location = location
+             
     return await RecommendationService.get_recommendations(db, request)
 
 # Public endpoint (mounted at /lawyers in main.py, but here we define logic)

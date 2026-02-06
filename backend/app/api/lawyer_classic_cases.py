@@ -11,6 +11,10 @@ from app.schemas import (
     LawyerClassicCaseResponse
 )
 from app.auth_utils import get_current_lawyer
+from app.services.recommendation_service import RecommendationService
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/lawyer", tags=["lawyer-classic-cases"])
 
@@ -52,6 +56,17 @@ async def create_classic_case(
         final_result=case_data.final_result
     )
     db.add(new_case)
+    await db.flush()
+    
+    # 生成 embedding 用于语义匹配
+    try:
+        embedding = await RecommendationService.generate_classic_case_embedding(db, new_case)
+        if embedding:
+            new_case.embedding = embedding
+            logger.info(f"Generated embedding for classic case {new_case.id}")
+    except Exception as e:
+        logger.warning(f"Failed to generate embedding for classic case {new_case.id}: {e}")
+    
     await db.commit()
     await db.refresh(new_case)
     return new_case
@@ -86,6 +101,15 @@ async def update_classic_case(
     
     for key, value in update_dict.items():
         setattr(classic_case, key, value)
+    
+    # 重新生成 embedding（内容可能已更新）
+    try:
+        embedding = await RecommendationService.generate_classic_case_embedding(db, classic_case)
+        if embedding:
+            classic_case.embedding = embedding
+            logger.info(f"Regenerated embedding for classic case {classic_case.id}")
+    except Exception as e:
+        logger.warning(f"Failed to regenerate embedding for classic case {classic_case.id}: {e}")
     
     await db.commit()
     await db.refresh(classic_case)

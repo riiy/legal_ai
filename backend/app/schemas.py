@@ -36,8 +36,10 @@ class VerificationVerify(BaseModel):
 # Lawyer Schemas
 class RecommendRequest(BaseModel):
     legal_field: str = Field(..., description="The primary legal field of the case")
-    location: Optional[str] = Field(None, description="Preferred location")
+    location: Optional[str] = Field(None, description="Preferred location (extracted from case)")
+    user_location: Optional[str] = Field(None, description="User's location from IP geolocation")
     case_id: Optional[str] = Field(None, description="Contextual case ID")
+    case_description: Optional[str] = Field(None, description="Case description for semantic matching")
     limit: int = Field(5, ge=1, le=20, description="Number of recommendations to return")
 
 class LawyerBase(BaseModel):

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Case as CaseResponse, CaseListResponse } from '../types/api';
 import { API_BASE } from '../utils/api';
@@ -195,8 +195,11 @@ export function useCases() {
     }
   };
 
+  const lastFetchedToken = useRef<string | null>(null);
+
   useEffect(() => {
-    if (session) {
+    if (session?.access_token && session.access_token !== lastFetchedToken.current) {
+      lastFetchedToken.current = session.access_token;
       fetchCases();
     }
   }, [session]);

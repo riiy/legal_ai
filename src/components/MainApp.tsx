@@ -30,8 +30,8 @@ export function MainApp() {
 
     const handleNextStep = async () => {
         if (currentStep < 4) {
-            setCurrentStep(currentStep + 1);
             await saveCaseToCloud();
+            setCurrentStep(currentStep + 1);
         }
     };
 

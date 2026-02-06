@@ -51,7 +51,7 @@ describe('useCases', () => {
     const { result } = renderHook(() => useCases());
 
     await waitFor(() => {
-        expect(result.current.cases).toHaveLength(1);
+      expect(result.current.cases).toHaveLength(1);
     });
 
     expect(result.current.cases[0].id).toBe('1');
@@ -68,9 +68,53 @@ describe('useCases', () => {
     const { result } = renderHook(() => useCases());
 
     await waitFor(() => {
-        expect(result.current.error).toBeTruthy();
+      expect(result.current.error).toBeTruthy();
     });
-    
+
     expect(result.current.cases).toHaveLength(0);
+  });
+  it('should not fetch cases again if session token is unchanged', async () => {
+    const mockCasesResponse = { cases: [] };
+    (global.fetch as any).mockResolvedValue({
+      ok: true,
+      json: async () => mockCasesResponse,
+    });
+
+    (AuthContext.useAuth as any).mockReturnValue({
+      session: { access_token: 'token-stable', token_type: 'bearer' },
+    });
+
+    // First render
+    const { rerender } = renderHook(() => useCases());
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    // Re-render with same session implicitly
+    rerender();
+
+    // Also simulate component re-render by calling hook again? 
+    // rerender() does that.
+
+    // Force a re-render with explicitly same session object (simulating parent re-render)
+    (AuthContext.useAuth as any).mockReturnValue({
+      session: { access_token: 'token-stable', token_type: 'bearer' },
+    });
+    rerender();
+
+    // Should still be 1 call because token is same
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+
+    // Now change token
+    (AuthContext.useAuth as any).mockReturnValue({
+      session: { access_token: 'token-new', token_type: 'bearer' },
+    });
+    rerender();
+
+    // Should trigger another fetch
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+    });
   });
 });

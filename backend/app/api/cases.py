@@ -24,7 +24,7 @@ async def create_or_update_case(
         result = await db.execute(select(Case).where(Case.id == case_data.id, Case.user_id == current_user.id))
         existing_case = result.scalars().first()
         
-        if existing_case:
+        if existing_case and existing_case.status != "analysis":
             existing_case.conversation = case_data.conversation
             existing_case.evidence = case_data.evidence
             existing_case.evidence_checklist = case_data.evidence_checklist

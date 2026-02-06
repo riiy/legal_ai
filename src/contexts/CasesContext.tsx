@@ -20,6 +20,7 @@ export interface CaseData {
     };
     createdAt?: string;
     updatedAt?: string;
+    hasComments?: boolean;
     status?: 'draft' | 'completed';
 }
 
@@ -75,6 +76,7 @@ export function CasesProvider({ children }: { children: ReactNode }) {
                 evidenceChecklist: c.evidence_checklist,
                 winRate: c.win_rate,
                 totalPointsCost: c.total_points_cost,
+                hasComments: c.has_comments,
                 analysis: c.analysis ? {
                     summary: c.analysis.summary,
                     winRate: typeof c.analysis.win_rate === 'string'

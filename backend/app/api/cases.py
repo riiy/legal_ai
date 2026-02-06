@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete
+from sqlalchemy.orm import selectinload
 from typing import List
 from app.database import get_db
 from app.models import Case, User
@@ -60,10 +61,14 @@ async def get_cases(
 ):
     result = await db.execute(
         select(Case)
+        .options(selectinload(Case.comments))
         .where(Case.user_id == current_user.id, Case.is_deleted == False)
         .order_by(Case.updated_at.desc())
     )
     cases = result.scalars().all()
+    # Manually populate has_comments since it's not a DB column but a Pydantic field
+    for case in cases:
+        case.has_comments = len(case.comments) > 0
     return {"cases": cases}
 
 @router.get("/{case_id}", response_model=CaseResponse)
@@ -73,7 +78,9 @@ async def get_case(
     db: AsyncSession = Depends(get_db)
 ):
     result = await db.execute(
-        select(Case).where(
+        select(Case)
+        .options(selectinload(Case.comments))
+        .where(
             Case.id == case_id, 
             Case.user_id == current_user.id,
             Case.is_deleted == False
@@ -84,6 +91,7 @@ async def get_case(
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
         
+    case.has_comments = len(case.comments) > 0
     return case
 
 @router.delete("/{case_id}", response_model=dict)

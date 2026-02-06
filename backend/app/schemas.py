@@ -126,6 +126,7 @@ class CaseResponse(CaseBase):
     id: str
     user_id: str
     created_at: datetime
+    has_comments: bool = False
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

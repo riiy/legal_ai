@@ -62,6 +62,7 @@ export interface Case {
     analysis: CaseAnalysis | null;
     win_rate: number | null;
     total_points_cost: number;
+    has_comments: boolean;
     status: string;
     created_at: string;
     updated_at: string;

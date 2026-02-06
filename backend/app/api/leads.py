@@ -8,7 +8,7 @@ from app.models import User, Lawyer, LawyerLead
 from app.auth_utils import get_current_user, get_current_lawyer
 from app.services.lead_service import lead_service
 from app.schemas import LawyerLeadResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 router = APIRouter(prefix="/lawyer/leads", tags=["lawyer-leads"])
 
@@ -16,8 +16,7 @@ class LeadCreateRequest(BaseModel):
     case_id: str = Field(..., alias="case_id")
     lawyer_id: str = Field(..., alias="lawyer_id")
 
-    class Config:
-        populate_by_name = True
+    model_config = ConfigDict(populate_by_name=True)
 
 from sqlalchemy.orm import joinedload
 

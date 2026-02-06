@@ -8,7 +8,7 @@ operation start, success, and failure logging with structured data.
 import logging
 import json
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, Optional, Literal
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -71,7 +71,7 @@ class PointsAuditLogger:
             "transaction_type": transaction_type,
             "reference_id": reference_id,
             "description": description,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "context": context or {}
         }
         
@@ -129,7 +129,7 @@ class PointsAuditLogger:
             "description": description,
             "retry_count": retry_count,
             "execution_time_ms": execution_time_ms,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
         
         self.logger.info(
@@ -188,7 +188,7 @@ class PointsAuditLogger:
             "will_retry": will_retry,
             "execution_time_ms": execution_time_ms,
             "balance_before": balance_before,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
         
         log_level = logging.WARNING if will_retry else logging.ERROR
@@ -227,7 +227,7 @@ class PointsAuditLogger:
             "retry_count": retry_count,
             "delay_ms": delay_ms,
             "reason": reason,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
         
         self.logger.info(
@@ -267,7 +267,7 @@ class PointsAuditLogger:
             "transaction_sum": transaction_sum,
             "discrepancy_amount": discrepancy_amount,
             "context": context or {},
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "severity": "critical" if abs(discrepancy_amount) > 100 else "warning"
         }
         
@@ -300,7 +300,7 @@ class PointsAuditLogger:
             "message": message,
             "context": context or {},
             "severity": severity,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
         
         log_level = getattr(logging, severity.upper())

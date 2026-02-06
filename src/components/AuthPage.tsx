@@ -261,13 +261,6 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
             </div>
           </div>
         </div>
-
-        {/* Demo Hint */}
-        <div className="mt-6 text-center">
-          <p className="text-sm text-gray-500">
-            {isLogin ? '登录' : '注册'}
-          </p>
-        </div>
       </div>
     </div>
   );

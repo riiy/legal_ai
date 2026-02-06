@@ -4,7 +4,7 @@
 定义积分相关的请求和响应模型
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional, List
 from datetime import datetime, date
 
@@ -16,8 +16,7 @@ class PointAccountResponse(BaseModel):
     total_earned: int = Field(description="累计获得积分")
     total_spent: int = Field(description="累计消耗积分")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class LawyerPointAccountResponse(PointAccountResponse):
@@ -36,8 +35,7 @@ class TransactionResponse(BaseModel):
     description: str = Field(description="交易描述")
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class TransactionListResponse(BaseModel):
@@ -60,8 +58,7 @@ class InvitationCodeResponse(BaseModel):
     points_awarded: int
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class InvitationCodeListResponse(BaseModel):
@@ -131,8 +128,7 @@ class CaseSummaryForLawyer(BaseModel):
     detail_unlocked: bool = False
     contact_unlocked: bool = False
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CaseDetailForLawyer(BaseModel):
@@ -149,5 +145,4 @@ class CaseDetailForLawyer(BaseModel):
     # 用户联系方式（需二次解锁）
     user_contact: Optional[dict] = Field(None, description="用户联系方式")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

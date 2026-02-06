@@ -2,96 +2,167 @@
 import asyncio
 import sys
 import os
+import random
+import re
 
 # Add parent directory to path to import app
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.database import SessionLocal
-from app.models import Lawyer
+from app.models import Lawyer, LawyerClassicCase
 from app.auth_utils import get_password_hash
 from sqlalchemy import select
 
+async def parse_legal_cases(file_path):
+    cases = []
+    if not os.path.exists(file_path):
+        print(f"Warning: Legal cases file not found at {file_path}")
+        return cases
+    
+    with open(file_path, 'r', encoding='utf-8') as f:
+        content = f.read()
+    
+    # Split by separator
+    raw_cases = content.split('----')
+    
+    for raw_case in raw_cases:
+        lines = [line.strip() for line in raw_case.strip().split('\n') if line.strip()]
+        if not lines:
+            continue
+            
+        title = lines[0]
+        full_text = '\n'.join(lines)
+        
+        # Simple extraction heuristics
+        case_type = "民事纠纷"
+        if "合同" in title or "借款" in title:
+            case_type = "合同纠纷"
+        elif "劳动" in title or "工资" in title:
+            case_type = "劳动纠纷"
+        elif "离婚" in title or "抚养" in title:
+            case_type = "婚姻家庭"
+        elif "侵权" in title or "赔偿" in title:
+            case_type = "侵权责任"
+        elif "知识产权" in title or "著作权" in title:
+            case_type = "知识产权"
+            
+        # Summary: First 150 chars
+        summary = full_text[:150] + "..."
+        
+        # Client Demand: Look for 请求 or 诉讼请求
+        client_demand = "维护合法权益"
+        match = re.search(r'(诉讼请求|请求)：(.*?)(事实与理由|本院|被告)', full_text, re.DOTALL)
+        if match:
+             client_demand = match.group(2).strip()[:200]
+        
+        # Final Result: Look for 判决如下 or 裁定如下
+        final_result = "详见判决书"
+        match = re.search(r'(判决如下|裁定如下)：(.*?)(审\s*判|二〇)', full_text, re.DOTALL)
+        if match:
+             final_result = match.group(2).strip()[:200]
+             
+        cases.append({
+            "title": title,
+            "summary": summary,
+            "case_type": case_type,
+            "client_demand": client_demand,
+            "final_result": final_result
+        })
+    return cases
+
 async def seed_lawyers():
     async with SessionLocal() as db:
-        # Check if lawyers exist
-        result = await db.execute(select(Lawyer))
-        if result.scalars().first():
-            print("Lawyers already exist in DB.")
-            # We might want to update them or add new ones?
-            # For now, let's just add new ones if email doesn't exist.
-            pass
+        
+        # Load cases
+        cases_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "legal_cases_cleaned.txt")
+        parsed_cases = await parse_legal_cases(cases_file)
+        print(f"Parsed {len(parsed_cases)} cases.")
 
-        lawyers_data = [
-            {
-                "email": "zhangming@example.com",
-                "name": "张明律师",
-                "law_firm": "北京德恒律师事务所",
-                "license_number": "111111111111111",
-                "specialties": ["人身损害赔偿", "合同纠纷", "民事诉讼"],
-                "phone": "138-0000-1234",
+        # Lawyer Data Generation
+        first_names = ["张", "李", "王", "赵", "刘", "陈", "杨", "黄", "吴", "周", "徐", "孙", "马", "朱", "胡", "林", "郭", "何", "高", "罗"]
+        last_names = ["伟", "芳", "娜", "敏", "静", "强", "磊", "洋", "艳", "勇", "军", "杰", "涛", "超", "明", "刚", "平", "辉", "鹏", "华"]
+        firms = ["北京德恒律师事务所", "盈科律师事务所", "中伦律师事务所", "金杜律师事务所", "君合律师事务所", "大成律师事务所", "锦天城律师事务所", "国浩律师事务所"]
+        specialties_pool = ["合同纠纷", "劳动纠纷", "婚姻家庭", "侵权责任", "知识产权", "刑事辩护", "行政诉讼", "房产纠纷", "交通事故", "医疗纠纷"]
+        locations = ["北京市朝阳区", "北京市海淀区", "北京市东城区", "北京市西城区", "上海市浦东新区", "上海市黄浦区", "广州市天河区", "深圳市南山区"]
+
+        created_lawyers = []
+        
+        # We start from 1 to 20
+        for i in range(1, 21):
+            name = f"{random.choice(first_names)}{random.choice(last_names)}律师"
+            email = f"lawyer{i}@example.com"
+            specialty_sample = random.sample(specialties_pool, 3)
+            
+            # Deterministic pseudo-random for consistency if re-run with same seed, but here using random is fine
+            
+            data = {
+                "email": email,
+                "name": name,
+                "law_firm": random.choice(firms),
+                "license_number": f"{100000000000000 + i}",
+                "specialties": specialty_sample,
+                "phone": f"13{random.choice([0,1,2,3,4,5,6,7,8,9])}-{random.randint(1000,9999)}-{random.randint(1000,9999)}",
                 "password": "password123",
-                "experience": 12,
-                "rating": 4.9,
-                "case_count": 230,
-                "win_rate": 88.0,
-                "location": "北京市朝阳区",
-                "introduction": "擅长处理各类民事纠纷案件，特别是人身损害赔偿领域有丰富经验。曾成功代理多起标的额较大的案件，为当事人争取到最大利益。执业理念：专业、高效、负责。",
-                "tags": ["响应快", "经验丰富", "胜率高"]
-            },
-            {
-                "email": "lihui@example.com",
-                "name": "李慧律师",
-                "law_firm": "盈科律师事务所",
-                "license_number": "222222222222222",
-                "specialties": ["房屋租赁纠纷", "侵权责任", "消费者权益"],
-                "phone": "139-0000-5678",
-                "password": "password123",
-                "experience": 8,
-                "rating": 4.8,
-                "case_count": 156,
-                "win_rate": 85.0,
-                "location": "北京市海淀区",
-                "introduction": "专注于房屋租赁纠纷及相关领域，善于通过调解和诉讼相结合的方式为当事人解决问题。注重与客户的沟通，会根据案件情况制定最优策略。",
-                "tags": ["善于沟通", "收费合理", "专业细致"]
-            },
-            {
-                "email": "wangqiang@example.com",
-                "name": "王强律师",
-                "law_firm": "中伦律师事务所",
-                "license_number": "333333333333333",
-                "specialties": ["劳动工伤", "民商事诉讼", "法律顾问"],
-                "phone": "136-0000-9012",
-                "password": "password123",
-                "experience": 15,
-                "rating": 4.9,
-                "case_count": 310,
-                "win_rate": 90.0,
-                "location": "北京市东城区",
-                "introduction": "资深律师，在劳动工伤领域深耕多年。曾在多家知名律所执业，积累了丰富的诉讼经验和人脉资源。注重案件质量，追求最佳效果。",
-                "tags": ["资深专业", "人脉广", "办案严谨"]
+                "experience": random.randint(3, 25),
+                "rating": round(random.uniform(4.0, 5.0), 1),
+                "case_count": random.randint(50, 500),
+                "win_rate": round(random.uniform(70.0, 98.0), 1),
+                "location": random.choice(locations),
+                "introduction": f"专业负责的{specialty_sample[0]}领域律师，拥有丰富的实战经验。秉承客户至上的原则，致力于为客户提供优质、高效的法律服务。",
+                "tags": ["专业", "负责", "高效", "经验丰富"]
             }
-        ]
-
-        for data in lawyers_data:
-            stmt = select(Lawyer).where(Lawyer.email == data["email"])
+            
+            stmt = select(Lawyer).where(Lawyer.email == email)
             result = await db.execute(stmt)
             existing = result.scalars().first()
             
             if not existing:
-                print(f"Creating lawyer: {data['name']}")
+                print(f"Creating lawyer: {name}")
                 hashed_pw = get_password_hash(data.pop("password"))
                 lawyer = Lawyer(**data, hashed_password=hashed_pw)
                 db.add(lawyer)
+                await db.flush() 
+                created_lawyers.append(lawyer)
             else:
-                print(f"Updating lawyer: {data['name']}")
-                # Update fields if needed, e.g. new columns
+                print(f"Updating lawyer: {name}")
+                # Update existing lawyer fields if necessary
                 for k, v in data.items():
                     if k != "password":
                         setattr(existing, k, v)
-                db.add(existing)
+                created_lawyers.append(existing)
+
+        # Distribute classic cases
+        print("Seeding classic cases...")
+        for lawyer in created_lawyers:
+            # Assign 3-6 random cases to each lawyer
+            if parsed_cases:
+                lawyer_cases = random.sample(parsed_cases, min(len(parsed_cases), random.randint(3, 6)))
+                
+                for case_data in lawyer_cases:
+                    # Check if already exists for this lawyer
+                    stmt = select(LawyerClassicCase).where(
+                        LawyerClassicCase.lawyer_id == lawyer.id,
+                        LawyerClassicCase.title == case_data['title']
+                    )
+                    result = await db.execute(stmt)
+                    if not result.scalars().first():
+                         # Randomize case type slightly to match lawyer specialty if possible, else keep parsed
+                         ctype = case_data['case_type']
+                         if random.random() > 0.5 and lawyer.specialties:
+                             ctype = random.choice(lawyer.specialties)
+
+                         classic_case = LawyerClassicCase(
+                             lawyer_id=lawyer.id,
+                             title=case_data['title'],
+                             summary=case_data['summary'],
+                             case_type=ctype,
+                             client_demand=case_data['client_demand'],
+                             final_result=case_data['final_result']
+                         )
+                         db.add(classic_case)
         
         await db.commit()
-        print("Done seeding lawyers.")
+        print("Done seeding lawyers and cases.")
 
 if __name__ == "__main__":
     asyncio.run(seed_lawyers())

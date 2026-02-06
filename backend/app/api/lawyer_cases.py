@@ -53,8 +53,18 @@ async def get_cases_for_lawyer(
         access = await point_service.get_case_access(current_lawyer.id, case.id, db)
         
         # 生成摘要（从对话中提取前几句）
+        # 生成标题
+        title = None
+        if case.analysis and isinstance(case.analysis, dict) :
+            if "title" in case.analysis:
+                title = case.analysis["title"]
+        
+        # 生成摘要（优先使用 AI 分析摘要，否则从对话中提取）
         summary = None
-        if case.conversation and len(case.conversation) > 0:
+        if case.analysis and isinstance(case.analysis, dict) and "summary" in case.analysis:
+            summary = case.analysis["summary"]
+        
+        if not summary and case.conversation and len(case.conversation) > 0:
             # 获取用户的第一条消息作为摘要
             for msg in case.conversation:
                 if msg.get("role") == "user":
@@ -68,6 +78,7 @@ async def get_cases_for_lawyer(
             "win_rate": case.win_rate,
             "total_points_cost": case.total_points_cost or 0,
             "created_at": case.created_at,
+            "title": title,
             "summary": summary,
             "detail_unlocked": access.detail_unlocked if access else False,
             "contact_unlocked": access.contact_unlocked if access else False

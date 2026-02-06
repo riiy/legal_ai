@@ -43,6 +43,7 @@ export interface EvidenceChecklistItem {
 }
 
 export interface CaseAnalysis {
+    title?: string;
     summary: string;
     analysis: string;
     win_rate: string;
@@ -79,6 +80,7 @@ export interface CaseSummaryForLawyer {
     win_rate: number | null;
     total_points_cost: number;
     created_at: string;
+    title: string | null;
     summary: string | null;
     detail_unlocked: boolean;
     contact_unlocked: boolean;

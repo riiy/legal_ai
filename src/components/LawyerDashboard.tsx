@@ -326,8 +326,8 @@ export function LawyerDashboard() {
                 ) : (
                   leads.map((lead) => {
                     const caseData = lead.case;
-                    const summary = caseData?.conversation?.[0]?.content || '无描述案件';
-                    const displaySummary = summary.length > 100 ? summary.substring(0, 100) + '...' : summary;
+                    const title = caseData?.analysis?.title || caseData?.analysis?.summary || caseData?.conversation?.[0]?.content || '无描述案件';
+                    const displayTitle = title.length > 50 ? title.substring(0, 50) + '...' : title;
 
                     return (
                       <div key={lead.id} className="p-6 hover:bg-gray-50 transition-colors">
@@ -335,7 +335,7 @@ export function LawyerDashboard() {
                           <div className="flex-1">
                             <div className="flex items-center gap-3 mb-2">
                               <h4 className="font-medium text-gray-900 line-clamp-1">
-                                {displaySummary}
+                                {displayTitle}
                               </h4>
                               <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
                                 限时免费
@@ -416,7 +416,7 @@ export function LawyerDashboard() {
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-2">
                             <h4 className="font-medium text-gray-900 line-clamp-1">
-                              {c.summary || '无描述案件'}
+                              {c.title || c.summary || '无描述案件'}
                             </h4>
                             <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded">
                               价值 {c.total_points_cost} 积分

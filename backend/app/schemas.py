@@ -95,6 +95,7 @@ class ChatRequest(BaseModel):
 
 # Case Schemas
 class CaseAnalysis(BaseModel):
+    title: Optional[str] = None
     summary: str
     analysis: str
     win_rate: str

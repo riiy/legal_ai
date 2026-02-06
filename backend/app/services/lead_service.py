@@ -54,8 +54,12 @@ class LeadService:
         """获取律师的所有案源"""
         result = await db.execute(
             select(LawyerLead)
+            .join(Case, LawyerLead.case_id == Case.id)
             .options(joinedload(LawyerLead.case))
-            .where(LawyerLead.lawyer_id == lawyer_id)
+            .where(
+                LawyerLead.lawyer_id == lawyer_id,
+                Case.is_deleted == False
+            )
             .order_by(LawyerLead.created_at.desc())
         )
         return list(result.scalars().all())

@@ -125,6 +125,7 @@ class CaseSummaryForLawyer(BaseModel):
     total_points_cost: int = Field(description="案件积分价值")
     created_at: datetime
     # 摘要信息（不包含详情）
+    title: Optional[str] = Field(None, description="案件标题")
     summary: Optional[str] = Field(None, description="案件简要描述")
     # 访问状态
     detail_unlocked: bool = False

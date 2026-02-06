@@ -197,3 +197,14 @@ class LawyerClassicCase(Base):
             parts.append(f"处理结果: {self.final_result}")
         return "\n".join(parts)
 
+
+# Import other models here to ensure they are registered with Base
+# This prevents "failed to locate a name" errors during mapper initialization
+from app.case_comment_models import CaseComment
+from app.point_models import (
+    UserPointAccount, LawyerPointAccount, PointTransaction,
+    InvitationCode, InvitationUsage, DailyCheckin,
+    CasePointUsage, LawyerCaseAccess
+)
+from app.legal_case_models import LegalCase
+

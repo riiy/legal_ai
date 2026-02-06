@@ -265,7 +265,7 @@ export function AuthPage({ onLogin, onRegister }: AuthPageProps) {
         {/* Demo Hint */}
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-500">
-            演示提示：输入任意邮箱和密码即可{isLogin ? '登录' : '注册'}
+            {isLogin ? '登录' : '注册'}
           </p>
         </div>
       </div>

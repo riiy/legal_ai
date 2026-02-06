@@ -418,7 +418,7 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
         {/* Demo Hint */}
         <div className="mt-4 text-center">
           <p className="text-sm text-gray-500">
-            演示提示：输入符合格式的信息即可{isLogin ? '登录' : '注册'}
+            {isLogin ? '登录' : '注册'}
           </p>
         </div>
       </div>

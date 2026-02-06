@@ -13,12 +13,20 @@ import {
   Coins,
   MessageSquare,
   X,
+  MoreVertical,
+  Check,
 } from 'lucide-react';
 import { PointsDisplay } from './PointsDisplay';
 import { DailyCheckin } from './DailyCheckin';
 import { InvitePage } from './InvitePage';
 import { Skeleton } from './ui/skeleton';
 import { CaseComments } from './CaseComments';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from './ui/dropdown-menu';
 
 import { CaseData } from '../hooks/useCases';
 
@@ -26,11 +34,12 @@ interface UserProfileProps {
   onLoadCase: (caseData: any) => void;
   onNewCase: () => void;
   onDeleteCase: (caseId: string) => void;
+  onUpdateStatus: (caseId: string, status: 'draft' | 'completed') => void;
   cases: CaseData[];
   isLoading?: boolean;
 }
 
-export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoading }: UserProfileProps) {
+export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatus, cases, isLoading }: UserProfileProps) {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'cases' | 'points'>('cases');
   const [filter, setFilter] = useState<'all' | 'draft' | 'completed'>('all');
@@ -313,12 +322,30 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
                         <Eye className="w-4 h-4" />
                         查看
                       </button>
-                      <button
-                        onClick={() => caseItem.id && onDeleteCase(caseItem.id)}
-                        className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+
+                      <DropdownMenu>
+                        <DropdownMenuTrigger className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-lg transition-colors focus:outline-none">
+                          <MoreVertical className="w-4 h-4" />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {caseItem.status !== 'completed' && (
+                            <DropdownMenuItem
+                              onClick={() => caseItem.id && onUpdateStatus(caseItem.id, 'completed')}
+                              className="text-green-600 focus:text-green-700 focus:bg-green-50"
+                            >
+                              <Check className="w-4 h-4 mr-2" />
+                              标记完成
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem
+                            onClick={() => caseItem.id && onDeleteCase(caseItem.id)}
+                            className="text-red-600 focus:text-red-700 focus:bg-red-50"
+                          >
+                            <Trash2 className="w-4 h-4 mr-2" />
+                            删除案件
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
                   </div>
                 </div>
@@ -335,7 +362,8 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
           </div>
           <InvitePage />
         </div>
-      )}
+      )
+      }
 
       {/* Privacy Notice */}
       <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
@@ -351,42 +379,44 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, cases, isLoad
       </div>
 
       {/* Case Comments Modal */}
-      {selectedCaseForComments && (
-        <div
-          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-6"
-          onClick={() => setSelectedCaseForComments(null)}
-        >
+      {
+        selectedCaseForComments && (
           <div
-            className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-6"
+            onClick={() => setSelectedCaseForComments(null)}
           >
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-              <h3 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-                <MessageSquare className="w-5 h-5" />
-                律师评论
-              </h3>
-              <button
-                onClick={() => setSelectedCaseForComments(null)}
-                className="text-gray-500 hover:text-gray-700"
-              >
-                <X className="w-6 h-6" />
-              </button>
-            </div>
-            <div className="p-6">
-              {/* Case Summary */}
-              <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-                <h4 className="font-medium text-gray-900 mb-2">案件摘要</h4>
-                <p className="text-sm text-gray-600">
-                  {selectedCaseForComments.conversation.find((m: any) => m.role === 'user')?.content.slice(0, 200) || '无描述'}...
-                </p>
+            <div
+              className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+                <h3 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5" />
+                  律师评论
+                </h3>
+                <button
+                  onClick={() => setSelectedCaseForComments(null)}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  <X className="w-6 h-6" />
+                </button>
               </div>
+              <div className="p-6">
+                {/* Case Summary */}
+                <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+                  <h4 className="font-medium text-gray-900 mb-2">案件摘要</h4>
+                  <p className="text-sm text-gray-600">
+                    {selectedCaseForComments.conversation.find((m: any) => m.role === 'user')?.content.slice(0, 200) || '无描述'}...
+                  </p>
+                </div>
 
-              {/* Comments Section */}
-              {selectedCaseForComments.id && <CaseComments caseId={selectedCaseForComments.id} role="user" />}
+                {/* Comments Section */}
+                {selectedCaseForComments.id && <CaseComments caseId={selectedCaseForComments.id} role="user" />}
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        )
+      }
+    </div >
   );
 }

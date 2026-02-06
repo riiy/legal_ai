@@ -30,6 +30,7 @@ interface CasesContextType {
     fetchCases: () => Promise<void>;
     saveCase: (caseData: CaseData) => Promise<string>;
     deleteCase: (caseId: string) => Promise<void>;
+    updateCaseStatus: (caseId: string, status: 'draft' | 'completed') => Promise<void>;
     contactLawyer: (caseId: string, lawyerId: string) => Promise<any>;
     getContactedLawyers: (caseId: string) => Promise<string[]>;
 }
@@ -169,6 +170,27 @@ export function CasesProvider({ children }: { children: ReactNode }) {
         }
     };
 
+    const updateCaseStatus = async (caseId: string, status: 'draft' | 'completed') => {
+        if (!session) {
+            throw new Error('未登录');
+        }
+
+        const caseToUpdate = cases.find(c => c.id === caseId);
+        if (!caseToUpdate) {
+            throw new Error('案件不存在');
+        }
+
+        try {
+            await saveCase({
+                ...caseToUpdate,
+                status
+            });
+        } catch (err) {
+            console.error('Failed to update case status:', err);
+            throw err;
+        }
+    };
+
     const contactLawyer = async (caseId: string, lawyerId: string) => {
         if (!session) {
             throw new Error('未登录');
@@ -231,6 +253,7 @@ export function CasesProvider({ children }: { children: ReactNode }) {
                 fetchCases,
                 saveCase,
                 deleteCase,
+                updateCaseStatus,
                 contactLawyer,
                 getContactedLawyers,
             }}

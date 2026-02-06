@@ -19,7 +19,7 @@ const STEPS = [
 
 export function MainApp() {
     const { user, logout } = useAuth();
-    const { cases, saveCase, deleteCase, isLoading } = useCases();
+    const { cases, saveCase, deleteCase, updateCaseStatus, isLoading } = useCases();
     const [currentStep, setCurrentStep] = useState(1);
     const [showProfile, setShowProfile] = useState(false);
     const [caseData, setCaseData] = useState<CaseData>({
@@ -111,6 +111,7 @@ export function MainApp() {
                         onLoadCase={handleLoadCase}
                         onNewCase={handleNewCase}
                         onDeleteCase={handleDeleteCase}
+                        onUpdateStatus={updateCaseStatus}
                         cases={cases}
                         isLoading={isLoading}
                     />

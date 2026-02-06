@@ -19,7 +19,7 @@ export interface LawyerStats {
 export interface CaseStats {
     total: number;
     draft: number;
-    analyzing: number;
+    analyzed: number;
     completed: number;
     new_week: number;
     new_month: number;

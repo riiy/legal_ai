@@ -15,7 +15,7 @@ function formatDate(dateString: string) {
 function getStatusLabel(status: string) {
     switch (status) {
         case 'draft': return { label: '草稿', color: 'bg-yellow-500/20 text-yellow-400' };
-        case 'analyzing': return { label: '分析中', color: 'bg-blue-500/20 text-blue-400' };
+        case 'analyzed': return { label: '已分析', color: 'bg-blue-500/20 text-blue-400' };
         case 'completed': return { label: '已完成', color: 'bg-green-500/20 text-green-400' };
         default: return { label: status, color: 'bg-gray-500/20 text-gray-400' };
     }
@@ -52,7 +52,7 @@ export function AdminCaseManagement() {
     const caseStats = {
         total,
         draft: cases.filter(c => c.status === 'draft').length,
-        analyzing: cases.filter(c => c.status === 'analyzing').length,
+        analyzed: cases.filter(c => c.status === 'analyzed').length,
         completed: cases.filter(c => c.status === 'completed').length,
     };
 
@@ -94,8 +94,8 @@ export function AdminCaseManagement() {
                             <Clock className="w-5 h-5 text-blue-400" />
                         </div>
                         <div>
-                            <p className="text-xl font-bold text-white">{caseStats.analyzing}</p>
-                            <p className="text-xs text-gray-400">分析中</p>
+                            <p className="text-xl font-bold text-white">{caseStats.analyzed}</p>
+                            <p className="text-xs text-gray-400">已分析</p>
                         </div>
                     </div>
                 </div>
@@ -150,13 +150,13 @@ export function AdminCaseManagement() {
                             草稿
                         </button>
                         <button
-                            onClick={() => { setStatusFilter('analyzing'); setPage(1); }}
-                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${statusFilter === 'analyzing'
+                            onClick={() => { setStatusFilter('analyzed'); setPage(1); }}
+                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${statusFilter === 'analyzed'
                                 ? 'bg-blue-600 text-white'
                                 : 'bg-white/5 text-gray-400 hover:text-white'
                                 }`}
                         >
-                            分析中
+                            已分析
                         </button>
                         <button
                             onClick={() => { setStatusFilter('completed'); setPage(1); }}
@@ -334,7 +334,7 @@ export function AdminCaseManagement() {
                             <div className="bg-white/5 rounded-lg p-4">
                                 <p className="text-sm text-gray-400 mb-2">状态</p>
                                 <div className="flex gap-2">
-                                    {['draft', 'analyzing', 'completed'].map(status => {
+                                    {['draft', 'analyzed', 'completed'].map(status => {
                                         const info = getStatusLabel(status);
                                         const isActive = selectedCase.status === status;
                                         return (

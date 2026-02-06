@@ -80,7 +80,7 @@ interface CaseStatusCardProps {
 function CaseStatusCard({ stats }: CaseStatusCardProps) {
     const total = stats.total || 1;
     const draftPercent = Math.round((stats.draft / total) * 100);
-    const analyzingPercent = Math.round((stats.analyzing / total) * 100);
+    const analyzedPercent = Math.round((stats.analyzed / total) * 100);
     const completedPercent = Math.round((stats.completed / total) * 100);
 
     return (
@@ -97,7 +97,7 @@ function CaseStatusCard({ stats }: CaseStatusCardProps) {
             {/* Progress Bar */}
             <div className="h-3 bg-white/10 rounded-full overflow-hidden flex mb-4">
                 <div className="bg-yellow-500 h-full" style={{ width: `${draftPercent}%` }} />
-                <div className="bg-blue-500 h-full" style={{ width: `${analyzingPercent}%` }} />
+                <div className="bg-blue-500 h-full" style={{ width: `${analyzedPercent}%` }} />
                 <div className="bg-green-500 h-full" style={{ width: `${completedPercent}%` }} />
             </div>
             <div className="flex justify-between text-sm">
@@ -108,8 +108,8 @@ function CaseStatusCard({ stats }: CaseStatusCardProps) {
                 </div>
                 <div className="flex items-center gap-2">
                     <span className="w-3 h-3 rounded-full bg-blue-500"></span>
-                    <span className="text-gray-400">分析中</span>
-                    <span className="text-white font-medium">{stats.analyzing}</span>
+                    <span className="text-gray-400">已分析</span>
+                    <span className="text-white font-medium">{stats.analyzed}</span>
                 </div>
                 <div className="flex items-center gap-2">
                     <span className="w-3 h-3 rounded-full bg-green-500"></span>

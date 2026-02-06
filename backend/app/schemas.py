@@ -230,7 +230,7 @@ class LawyerStatsSummary(BaseModel):
 class CaseStatsSummary(BaseModel):
     total: int
     draft: int
-    analyzing: int
+    analyzed: int
     completed: int
     new_week: int
     new_month: int

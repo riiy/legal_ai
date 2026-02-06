@@ -81,8 +81,8 @@ async def get_admin_stats(
     case_draft = (await db.execute(
         select(func.count(Case.id)).where(Case.is_deleted == False, Case.status == "draft")
     )).scalar() or 0
-    case_analyzing = (await db.execute(
-        select(func.count(Case.id)).where(Case.is_deleted == False, Case.status == "analyzing")
+    case_analyzed = (await db.execute(
+        select(func.count(Case.id)).where(Case.is_deleted == False, Case.status == "analyzed")
     )).scalar() or 0
     case_completed = (await db.execute(
         select(func.count(Case.id)).where(Case.is_deleted == False, Case.status == "completed")
@@ -120,7 +120,7 @@ async def get_admin_stats(
             new_week=lawyer_new_week, new_month=lawyer_new_month
         ),
         cases=CaseStatsSummary(
-            total=case_total, draft=case_draft, analyzing=case_analyzing, completed=case_completed,
+            total=case_total, draft=case_draft, analyzed=case_analyzed, completed=case_completed,
             new_week=case_new_week, new_month=case_new_month
         ),
         points=PointsStatsSummary(total_issued=total_issued, total_spent=total_spent, circulating=circulating)
@@ -288,7 +288,7 @@ async def update_case_status(
     if not case:
         raise HTTPException(status_code=404, detail="案件不存在")
     
-    valid_statuses = ["draft", "analyzing", "completed"]
+    valid_statuses = ["draft", "analyzed", "completed"]
     if status_update.status not in valid_statuses:
         raise HTTPException(status_code=400, detail=f"无效状态，必须是: {', '.join(valid_statuses)}")
     

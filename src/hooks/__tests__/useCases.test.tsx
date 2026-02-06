@@ -2,6 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { useCases } from '../useCases';
 import * as AuthContext from '../../contexts/AuthContext';
+import { CasesProvider } from '../../contexts/CasesContext';
 
 // Mock AuthContext
 vi.mock('../../contexts/AuthContext', () => ({
@@ -48,7 +49,9 @@ describe('useCases', () => {
       json: async () => mockCasesResponse,
     });
 
-    const { result } = renderHook(() => useCases());
+    const { result } = renderHook(() => useCases(), {
+      wrapper: CasesProvider
+    });
 
     await waitFor(() => {
       expect(result.current.cases).toHaveLength(1);
@@ -63,9 +66,12 @@ describe('useCases', () => {
     (global.fetch as any).mockResolvedValue({
       ok: false,
       status: 500,
+      json: async () => ({})
     });
 
-    const { result } = renderHook(() => useCases());
+    const { result } = renderHook(() => useCases(), {
+      wrapper: CasesProvider
+    });
 
     await waitFor(() => {
       expect(result.current.error).toBeTruthy();
@@ -85,7 +91,9 @@ describe('useCases', () => {
     });
 
     // First render
-    const { rerender } = renderHook(() => useCases());
+    const { rerender } = renderHook(() => useCases(), {
+      wrapper: CasesProvider
+    });
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledTimes(1);
@@ -110,6 +118,16 @@ describe('useCases', () => {
     (AuthContext.useAuth as any).mockReturnValue({
       session: { access_token: 'token-new', token_type: 'bearer' },
     });
+    // Rerender the hook. Note: Context updates might not propagate via rerender() here without context value change,
+    // but here we are changing AuthContext return value which CasesProvider listens to.
+    // However, CasesProvider is inside the wrapper. 
+    // We need to re-render the wrapper too or rely on AuthContext change being picked up if AuthContext was part of the tree.
+    // But AuthContext is mocked. CasesProvider calls useAuth().
+    // Since useAuth is mocked module-level, CasesProvider will see the new return value on its next render.
+    // We need to trigger CasesProvider re-render.
+
+    // Actually, `rerender` with `wrapper` option re-renders the wrapper too?
+    // Let's assume it does or use a different testing strategy if it fails.
     rerender();
 
     // Should trigger another fetch

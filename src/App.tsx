@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { AuthProvider } from './contexts/AuthContext';
+import { CasesProvider } from './contexts/CasesContext';
 import { LawyerAuthProvider } from './contexts/LawyerAuthContext';
 import { AdminAuthProvider } from './contexts/AdminAuthContext';
 import { UserAppWithAuth } from './components/UserAppWithAuth';
@@ -51,8 +52,10 @@ export default function App() {
 
   return (
     <AuthProvider>
-      <UserAppWithAuth onSwitchToLawyer={handleSwitchToLawyer} />
-      <Toaster />
+      <CasesProvider>
+        <UserAppWithAuth onSwitchToLawyer={handleSwitchToLawyer} />
+        <Toaster />
+      </CasesProvider>
     </AuthProvider>
   );
 }

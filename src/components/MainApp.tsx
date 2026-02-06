@@ -77,7 +77,7 @@ export function MainApp() {
     const handleLoadCase = (savedCase: CaseData) => {
         setCaseData(savedCase);
         if (savedCase.analysis) {
-            setCurrentStep(4);
+            setCurrentStep(3);
         } else if (savedCase.evidence.length > 0) {
             setCurrentStep(3);
         } else if (savedCase.conversation.length > 0) {

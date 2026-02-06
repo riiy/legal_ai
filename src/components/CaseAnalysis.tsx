@@ -26,13 +26,18 @@ interface Evidence {
   type: string;
 }
 
+
 interface Analysis {
   winRate: number;
   summary: string;
   verdict: string;
+  verdict_prediction?: string;
+  verdictPrediction?: string; // Add optional field from backend
   legalField?: string;
   successJustification?: string[];
 }
+
+
 
 interface CaseData {
   id?: string;
@@ -293,7 +298,7 @@ export function CaseAnalysis({
 
           {showVerdict && (
             <div className="bg-gray-50 rounded-lg p-6 border border-gray-200">
-              <MarkdownRenderer content={caseData.analysis.verdict} className="text-sm text-gray-800 font-mono leading-relaxed" />
+              <MarkdownRenderer content={(caseData.analysis.verdict || caseData.analysis.verdict_prediction || caseData.analysis.verdictPrediction || '').replace(/\n/g, '\n\n')} className="text-sm text-gray-800 font-mono leading-relaxed" />
             </div>
           )}
         </div>

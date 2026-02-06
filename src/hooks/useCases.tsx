@@ -16,6 +16,7 @@ export interface CaseData {
     winRate: number;
     summary: string;
     verdict: string;
+    verdictPrediction?: string;
     legalField?: string;
     successJustification?: string[];
   };
@@ -63,10 +64,11 @@ export function useCases() {
           summary: c.analysis.summary,
           winRate: typeof c.analysis.win_rate === 'string'
             ? parseInt(c.analysis.win_rate)
-            : c.analysis.win_rate,
-          verdict: c.analysis.verdict_prediction,
-          legalField: c.analysis.legal_field || c.analysis.legalField,
-          successJustification: c.analysis.success_justification
+            : (c.analysis.win_rate ?? (typeof (c.analysis as any).winRate === 'string' ? parseInt((c.analysis as any).winRate) : (c.analysis as any).winRate)),
+          verdict: c.analysis.verdict_prediction || (c.analysis as any).verdict || (c.analysis as any).verdictPrediction,
+          verdictPrediction: c.analysis.verdict_prediction || (c.analysis as any).verdictPrediction, // preserve original field name
+          legalField: c.analysis.legal_field || c.analysis.legalField || (c.analysis as any).legalField,
+          successJustification: c.analysis.success_justification || (c.analysis as any).successJustification
         } : undefined
       }));
       setCases(mappedCases);

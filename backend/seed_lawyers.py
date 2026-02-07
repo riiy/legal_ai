@@ -117,14 +117,14 @@ async def seed_lawyers():
 
         created_lawyers = []
         
-        # We start from 1 to 20
+        # We start from 1 to 200
         for i in range(1, 200):
             name = f"{random.choice(first_names)}{random.choice(last_names)}律师"
             email = f"lawyer{i}@example.com"
             
             # Select 3 random specialties
             # Ensure we have enough specialties
-            num_to_select = min(3, len(specialties_pool))
+            num_to_select = min(20, len(specialties_pool))
             specialty_sample = random.sample(specialties_pool, num_to_select)
             
             # Deterministic pseudo-random for consistency if re-run with same seed, but here using random is fine

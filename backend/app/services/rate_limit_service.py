@@ -7,8 +7,7 @@ from datetime import datetime
 async def check_rate_limit(ip: str, db: AsyncSession, limit: int = 10) -> bool:
     today = datetime.now().date()
     
-    result = await db.execute(select(IPRateLimit).where(IPRateLimit.ip == ip))
-    record = result.scalars().first()
+    record = await db.scalar(select(IPRateLimit).where(IPRateLimit.ip == ip))
     
     if not record:
         new_record = IPRateLimit(ip=ip, request_count=1, last_request_date=today)
@@ -27,4 +26,5 @@ async def check_rate_limit(ip: str, db: AsyncSession, limit: int = 10) -> bool:
         await db.commit()
         return True
         
+    return False
     return False

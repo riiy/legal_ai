@@ -372,3 +372,8 @@ class FeedbackListResponse(BaseModel):
     page_size: int
 
     model_config = ConfigDict(from_attributes=True)
+
+class FeedbackStatusUpdate(BaseModel):
+    """Schema for updating feedback status."""
+    status: str = Field(..., pattern="^(new|read|archived)$", description="New status (new, read, archived)")
+

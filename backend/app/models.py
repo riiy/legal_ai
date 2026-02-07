@@ -198,6 +198,22 @@ class LawyerClassicCase(Base):
         return "\n".join(parts)
 
 
+class Feedback(Base):
+    __tablename__ = "feedbacks"
+
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    user_id = Column(String, ForeignKey("users.id"), nullable=True, index=True)
+    lawyer_id = Column(String, ForeignKey("lawyers.id"), nullable=True, index=True)
+    content = Column(Text, nullable=False)
+    rating = Column(Integer, nullable=True)  # 1-5
+    status = Column(String, default="new")  # new, read, archived
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+
+    user = relationship("User", backref="feedbacks")
+    lawyer = relationship("Lawyer", backref="feedbacks")
+
+
 # Import other models here to ensure they are registered with Base
 # This prevents "failed to locate a name" errors during mapper initialization
 from app.case_comment_models import CaseComment

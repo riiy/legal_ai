@@ -344,3 +344,31 @@ class SimilarCaseSearchResponse(BaseModel):
     cases: List[SimilarCaseDetail]
     total: int
     query: str
+
+
+# Feedback Schemas
+class FeedbackCreate(BaseModel):
+    """Schema for creating feedback."""
+    content: str = Field(..., min_length=10, max_length=2000, description="Feedback content")
+    rating: Optional[int] = Field(None, ge=1, le=5, description="Optional rating 1-5")
+
+class FeedbackResponse(BaseModel):
+    """Schema for feedback response."""
+    id: str
+    user_id: Optional[str] = None
+    lawyer_id: Optional[str] = None
+    content: str
+    rating: Optional[int] = None
+    status: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class FeedbackListResponse(BaseModel):
+    """Schema for feedback list response."""
+    items: List[FeedbackResponse]
+    total: int
+    page: int
+    page_size: int
+
+    model_config = ConfigDict(from_attributes=True)

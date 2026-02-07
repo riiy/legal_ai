@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAdminAuth } from '../contexts/AdminAuthContext';
 import { API_BASE } from '../utils/api';
-import { Shield, LogOut, Users, CheckCircle, XCircle, Search, ChevronLeft, ChevronRight, RefreshCw, Eye, Building2, Phone, BadgeCheck, Settings, LayoutDashboard, Briefcase, Scale } from 'lucide-react';
+import { Shield, LogOut, Users, CheckCircle, XCircle, Search, ChevronLeft, ChevronRight, RefreshCw, Eye, Building2, Phone, BadgeCheck, Settings, LayoutDashboard, Briefcase, Scale, MessageSquare } from 'lucide-react';
 import { AdminSettings } from './AdminSettings';
 import { AdminOverview } from './AdminOverview';
 import { AdminUserManagement } from './AdminUserManagement';
 import { AdminCaseManagement } from './AdminCaseManagement';
+import { AdminFeedbackManagement } from './AdminFeedbackManagement';
 
 interface Lawyer {
     id: string;
@@ -31,7 +32,7 @@ interface LawyerListResponse {
 
 export function AdminDashboard() {
     const { admin, session, logout } = useAdminAuth();
-    const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'lawyers' | 'cases' | 'settings'>('overview');
+    const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'lawyers' | 'cases' | 'settings' | 'feedback'>('overview');
     const [lawyers, setLawyers] = useState<Lawyer[]>([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
@@ -195,6 +196,16 @@ export function AdminDashboard() {
                             <span className="font-medium">案件管理</span>
                         </button>
                         <button
+                            onClick={() => setActiveTab('feedback')}
+                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'feedback'
+                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                                : 'text-gray-400 hover:text-white hover:bg-white/5'
+                                }`}
+                        >
+                            <MessageSquare className="w-5 h-5" />
+                            <span className="font-medium">反馈管理</span>
+                        </button>
+                        <button
                             onClick={() => setActiveTab('settings')}
                             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'settings'
                                 ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
@@ -214,6 +225,8 @@ export function AdminDashboard() {
                             <AdminUserManagement />
                         ) : activeTab === 'cases' ? (
                             <AdminCaseManagement />
+                        ) : activeTab === 'feedback' ? (
+                            <AdminFeedbackManagement />
                         ) : activeTab === 'lawyers' ? (
                             <>
                                 {/* Stats */}

@@ -21,6 +21,7 @@ class FeedbackService:
         db.add(feedback)
         await db.flush()
         await db.refresh(feedback)
+        await db.commit()
         return feedback
 
     async def get_all_feedback(

@@ -1,35 +1,35 @@
 # Implementation Plan - User Feedback Service
 
 ## Phase 1: Database & Schema
-- [ ] Task: Create Feedback Database Model
-    - [ ] Define `Feedback` model in `backend/app/models.py`.
-    - [ ] Create Alembic migration script.
-    - [ ] Apply migration to database.
-- [ ] Task: Define Pydantic Schemas
-    - [ ] Create `FeedbackCreate` schema (input validation).
-    - [ ] Create `FeedbackResponse` schema (output formatting).
-    - [ ] Update `backend/app/schemas.py`.
-- [ ] Task: Conductor - User Manual Verification 'Database & Schema' (Protocol in workflow.md)
+- [x] Task: Create Feedback Database Model
+    - [x] Define `Feedback` model in `backend/app/models.py`.
+    - [x] Create Alembic migration script.
+    - [x] Apply migration to database.
+- [x] Task: Define Pydantic Schemas
+    - [x] Create `FeedbackCreate` schema (input validation).
+    - [x] Create `FeedbackResponse` schema (output formatting).
+    - [x] Update `backend/app/schemas.py`.
+- [x] Task: Conductor - User Manual Verification 'Database & Schema' (Protocol in workflow.md)
 
 ## Phase 2: API Implementation
-- [ ] Task: Implement Feedback Service Logic
-    - [ ] Create `backend/app/services/feedback_service.py`.
-    - [ ] Implement `create_feedback` method.
-    - [ ] Implement `get_all_feedback` method (with pagination).
-- [ ] Task: Create API Router
-    - [ ] Create `backend/app/api/feedback.py`.
-    - [ ] Implement `POST /` endpoint (Authenticated users/lawyers).
-    - [ ] Implement `GET /` endpoint (Admin only).
-    - [ ] Register router in `backend/app/main.py`.
-- [ ] Task: Conductor - User Manual Verification 'API Implementation' (Protocol in workflow.md)
+- [x] Task: Implement Feedback Service Logic
+    - [x] Create `backend/app/services/feedback_service.py`.
+    - [x] Implement `create_feedback` method.
+    - [x] Implement `get_all_feedback` method (with pagination).
+- [x] Task: Create API Router
+    - [x] Create `backend/app/api/feedback.py`.
+    - [x] Implement `POST /` endpoint (Authenticated users/lawyers).
+    - [x] Implement `GET /` endpoint (Admin only).
+    - [x] Register router in `backend/app/main.py`.
+- [x] Task: Conductor - User Manual Verification 'API Implementation' (Protocol in workflow.md)
 
 ## Phase 3: Testing & Verification
-- [ ] Task: Write Unit Tests
-    - [ ] Create `backend/tests/test_feedback.py`.
-    - [ ] Test submission (success & failure cases).
-    - [ ] Test retrieval (admin permissions).
-    - [ ] Verify code coverage > 80%.
-- [ ] Task: Final Integration Verification
-    - [ ] Run full test suite.
-    - [ ] Verify endpoints via Swagger UI or curl.
-- [ ] Task: Conductor - User Manual Verification 'Testing & Verification' (Protocol in workflow.md)
+- [x] Task: Write Unit Tests
+    - [x] Create `backend/tests/test_feedback.py`.
+    - [x] Test submission (success & failure cases).
+    - [x] Test retrieval (admin permissions).
+    - [x] Verify code coverage > 80%.
+- [x] Task: Final Integration Verification
+    - [x] Run full test suite.
+    - [x] Verify endpoints via Swagger UI or curl.
+- [x] Task: Conductor - User Manual Verification 'Testing & Verification' (Protocol in workflow.md)

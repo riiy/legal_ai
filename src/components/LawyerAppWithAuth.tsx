@@ -5,6 +5,7 @@ import { LawyerDashboard } from './LawyerDashboard';
 import { EmailVerificationModal } from './EmailVerificationModal';
 import { Briefcase } from 'lucide-react';
 import { toast } from 'sonner';
+import { FeedbackWidget } from './FeedbackWidget';
 
 export function LawyerAppWithAuth() {
     const { lawyer, isLoading, login, register, requestCode, verifyCode } = useLawyerAuth();
@@ -103,6 +104,7 @@ export function LawyerAppWithAuth() {
                     onRequestCode={handleRequestCode}
                 />
             )}
+            {lawyer && <FeedbackWidget variant="fab" userType="lawyer" />}
         </>
     );
 }

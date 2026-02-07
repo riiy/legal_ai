@@ -7,6 +7,7 @@ import { EmailVerificationModal } from './EmailVerificationModal';
 import { Briefcase } from 'lucide-react';
 import logoImg from '../assets/logo.png';
 import { toast } from 'sonner';
+import { FeedbackWidget } from './FeedbackWidget';
 
 interface UserAppWithAuthProps {
     onSwitchToLawyer: () => void;
@@ -110,6 +111,7 @@ export function UserAppWithAuth({ onSwitchToLawyer }: UserAppWithAuthProps) {
                     onRequestCode={handleRequestCode}
                 />
             )}
+            {user && <FeedbackWidget variant="fab" userType="user" />}
         </>
     );
 }

@@ -57,14 +57,14 @@ export function AdminFeedbackManagement() {
                 },
             });
 
-            if (!response.ok) throw new Error('Failed to fetch feedback');
+            if (!response.ok) throw new Error('获取反馈失败');
 
             const data: FeedbackListResponse = await response.json();
             setFeedbacks(data.items);
             setTotal(data.total);
         } catch (error) {
             console.error('Failed to fetch feedback:', error);
-            toast.error('Failed to load feedback');
+            toast.error('加载反馈失败');
         } finally {
             setIsLoading(false);
         }
@@ -93,10 +93,10 @@ export function AdminFeedbackManagement() {
             setFeedbacks(prev => prev.map(f =>
                 f.id === id ? { ...f, status: newStatus as any } : f
             ));
-            toast.success('Status updated');
+            toast.success('状态已更新');
         } catch (error) {
             console.error('Failed to update status:', error);
-            toast.error('Failed to update status');
+            toast.error('更新状态失败');
         } finally {
             setActionLoading(null);
         }
@@ -122,38 +122,38 @@ export function AdminFeedbackManagement() {
     return (
         <div className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <h2 className="text-2xl font-bold text-white">Feedback Management</h2>
+                <h2 className="text-2xl font-bold text-white">反馈管理</h2>
                 <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4">
                     <Select value={statusFilter} onValueChange={(val) => { setStatusFilter(val); setPage(1); }}>
                         <SelectTrigger className="w-full md:w-[180px] bg-white/5 border-white/10 text-white">
-                            <SelectValue placeholder="Filter by Status" />
+                            <SelectValue placeholder="按状态筛选" />
                         </SelectTrigger>
                         <SelectContent className="bg-black border-white/10 text-white">
-                            <SelectItem value="all">All Status</SelectItem>
-                            <SelectItem value="new">New</SelectItem>
-                            <SelectItem value="read">Read</SelectItem>
-                            <SelectItem value="archived">Archived</SelectItem>
+                            <SelectItem value="all">所有状态</SelectItem>
+                            <SelectItem value="new">新反馈</SelectItem>
+                            <SelectItem value="read">已读</SelectItem>
+                            <SelectItem value="archived">已归档</SelectItem>
                         </SelectContent>
                     </Select>
 
                     <Select value={ratingFilter} onValueChange={(val) => { setRatingFilter(val); setPage(1); }}>
                         <SelectTrigger className="w-full md:w-[180px] bg-white/5 border-white/10 text-white">
-                            <SelectValue placeholder="Filter by Rating" />
+                            <SelectValue placeholder="按评分筛选" />
                         </SelectTrigger>
                         <SelectContent className="bg-black border-white/10 text-white">
-                            <SelectItem value="all">All Ratings</SelectItem>
-                            <SelectItem value="5">5 Stars</SelectItem>
-                            <SelectItem value="4">4 Stars</SelectItem>
-                            <SelectItem value="3">3 Stars</SelectItem>
-                            <SelectItem value="2">2 Stars</SelectItem>
-                            <SelectItem value="1">1 Star</SelectItem>
+                            <SelectItem value="all">所有评分</SelectItem>
+                            <SelectItem value="5">5 星</SelectItem>
+                            <SelectItem value="4">4 星</SelectItem>
+                            <SelectItem value="3">3 星</SelectItem>
+                            <SelectItem value="2">2 星</SelectItem>
+                            <SelectItem value="1">1 星</SelectItem>
                         </SelectContent>
                     </Select>
 
                     <button
                         onClick={fetchFeedbacks}
                         className="p-2.5 bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center"
-                        title="Refresh"
+                        title="刷新"
                     >
                         <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
                     </button>
@@ -162,10 +162,10 @@ export function AdminFeedbackManagement() {
 
             <div className="grid gap-4">
                 {isLoading && feedbacks.length === 0 ? (
-                    <div className="text-center py-20 text-gray-400">Loading...</div>
+                    <div className="text-center py-20 text-gray-400">加载中...</div>
                 ) : feedbacks.length === 0 ? (
                     <div className="text-center py-20 bg-white/5 rounded-xl border border-white/10 text-gray-400">
-                        No feedback found.
+                        暂无反馈。
                     </div>
                 ) : (
                     feedbacks.map((feedback) => (
@@ -193,12 +193,12 @@ export function AdminFeedbackManagement() {
                                     <div className="flex items-center gap-4 text-sm text-gray-500">
                                         {feedback.user_id && (
                                             <span className="flex items-center gap-1">
-                                                <User className="w-3 h-3" /> User: {feedback.user_id}
+                                                <User className="w-3 h-3" /> 用户: {feedback.user_id}
                                             </span>
                                         )}
                                         {feedback.lawyer_id && (
                                             <span className="flex items-center gap-1">
-                                                <User className="w-3 h-3" /> Lawyer: {feedback.lawyer_id}
+                                                <User className="w-3 h-3" /> 律师: {feedback.lawyer_id}
                                             </span>
                                         )}
                                     </div>
@@ -210,7 +210,7 @@ export function AdminFeedbackManagement() {
                                             onClick={() => handleStatusUpdate(feedback.id, 'read')}
                                             disabled={!!actionLoading}
                                             className="p-2 text-gray-400 hover:text-green-400 hover:bg-green-500/10 rounded-lg transition-colors"
-                                            title="Mark as Read"
+                                            title="标记为已读"
                                         >
                                             <CheckCircle className="w-5 h-5" />
                                         </button>
@@ -220,7 +220,7 @@ export function AdminFeedbackManagement() {
                                             onClick={() => handleStatusUpdate(feedback.id, 'archived')}
                                             disabled={!!actionLoading}
                                             className="p-2 text-gray-400 hover:text-yellow-400 hover:bg-yellow-500/10 rounded-lg transition-colors"
-                                            title="Archive"
+                                            title="归档"
                                         >
                                             <Archive className="w-5 h-5" />
                                         </button>
@@ -241,7 +241,7 @@ export function AdminFeedbackManagement() {
                             disabled={page === 1}
                             className="px-3 py-1 text-gray-400 disabled:opacity-50 hover:text-white"
                         >
-                            Prev
+                            上一页
                         </button>
                         <span className="text-gray-400 px-2">{page} / {totalPages}</span>
                         <button
@@ -249,7 +249,7 @@ export function AdminFeedbackManagement() {
                             disabled={page === totalPages}
                             className="px-3 py-1 text-gray-400 disabled:opacity-50 hover:text-white"
                         >
-                            Next
+                            下一页
                         </button>
                     </div>
                 </div>

@@ -24,15 +24,15 @@ export function FeedbackWidget({ variant = 'fab', userType = 'user' }: FeedbackW
 
     const handleSubmit = async () => {
         if (!content.trim()) {
-            toast.error('Please enter some feedback');
+            toast.error('请输入您的反馈');
             return;
         }
         if (content.trim().length < 10) {
-            toast.error('Feedback must be at least 10 characters long');
+            toast.error('反馈内容至少需要10个字符');
             return;
         }
         if (rating === 0) {
-            toast.error('Please select a rating');
+            toast.error('请选择评分');
             return;
         }
 
@@ -45,7 +45,7 @@ export function FeedbackWidget({ variant = 'fab', userType = 'user' }: FeedbackW
                 // But backend likely requires auth.
                 // Let's try to grab from localStorage if session is null (e.g. if context sync is slow)
                 // But context is usually reliable.
-                throw new Error('Please login to submit feedback');
+                throw new Error('请先登录以提交反馈');
             }
 
             const response = await fetch('/api/feedback', {
@@ -62,18 +62,18 @@ export function FeedbackWidget({ variant = 'fab', userType = 'user' }: FeedbackW
 
             if (!response.ok) {
                 if (response.status === 429) {
-                    throw new Error('Too many requests. Please try again later.');
+                    throw new Error('请求过于频繁，请稍后再试');
                 }
-                throw new Error('Failed to submit feedback');
+                throw new Error('提交反馈失败');
             }
 
-            toast.success('Thank you for your feedback!');
+            toast.success('感谢您的反馈！');
             setIsOpen(false);
             setContent('');
             setRating(0);
         } catch (error) {
             console.error(error);
-            toast.error(error instanceof Error ? error.message : 'Something went wrong');
+            toast.error(error instanceof Error ? error.message : '出错了');
         } finally {
             setIsSubmitting(false);
         }
@@ -89,7 +89,7 @@ export function FeedbackWidget({ variant = 'fab', userType = 'user' }: FeedbackW
                         onClick={() => setIsOpen(true)}
                     >
                         <MessageSquare className="w-4 h-4 mr-2" />
-                        Feedback
+                        反馈
                     </Button>
                 );
             case 'bubble':
@@ -99,7 +99,7 @@ export function FeedbackWidget({ variant = 'fab', userType = 'user' }: FeedbackW
                         onClick={() => setIsOpen(true)}
                     >
                         <MessageSquare className="w-5 h-5 mr-2" />
-                        Give Feedback
+                        提供反馈
                     </Button>
                 );
             case 'fab':
@@ -125,7 +125,7 @@ export function FeedbackWidget({ variant = 'fab', userType = 'user' }: FeedbackW
                 <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-4 text-white flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <MessageSquare className="w-5 h-5" />
-                        <h4 className="font-semibold">Send Feedback</h4>
+                        <h4 className="font-semibold">发送反馈</h4>
                     </div>
                     <Button
                         variant="ghost"
@@ -139,7 +139,7 @@ export function FeedbackWidget({ variant = 'fab', userType = 'user' }: FeedbackW
 
                 <div className="p-4 bg-white dark:bg-zinc-950 space-y-4">
                     <div className="text-center space-y-2">
-                        <span className="text-sm text-muted-foreground">How was your experience?</span>
+                        <span className="text-sm text-muted-foreground">您对本次体验满意吗？</span>
                         <div className="flex justify-center space-x-2">
                             {[1, 2, 3, 4, 5].map((star) => (
                                 <button
@@ -160,7 +160,7 @@ export function FeedbackWidget({ variant = 'fab', userType = 'user' }: FeedbackW
                     </div>
 
                     <Textarea
-                        placeholder="Tell us what you think (min 10 chars)..."
+                        placeholder="告诉我们您的想法（至少10个字符）..."
                         className="min-h-[100px] resize-none focus-visible:ring-indigo-500"
                         value={content}
                         onChange={(e) => setContent(e.target.value)}
@@ -176,7 +176,7 @@ export function FeedbackWidget({ variant = 'fab', userType = 'user' }: FeedbackW
                         ) : (
                             <Send className="w-4 h-4 mr-2" />
                         )}
-                        Send Feedback
+                        发送反馈
                     </Button>
                 </div>
             </PopoverContent>

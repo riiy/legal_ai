@@ -128,11 +128,11 @@ export function AdminFeedbackManagement() {
                         <SelectTrigger className="w-[180px] bg-white/5 border-white/10 text-white">
                             <SelectValue placeholder="Filter by Status" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="bg-black border-white/10 text-white">
                             <SelectItem value="all">All Status</SelectItem>
-                            <SelectItem value="new" className="text-white">New</SelectItem>
-                            <SelectItem value="read" className="text-white">Read</SelectItem>
-                            <SelectItem value="archived" className="text-white">Archived</SelectItem>
+                            <SelectItem value="new">New</SelectItem>
+                            <SelectItem value="read">Read</SelectItem>
+                            <SelectItem value="archived">Archived</SelectItem>
                         </SelectContent>
                     </Select>
 
@@ -140,7 +140,7 @@ export function AdminFeedbackManagement() {
                         <SelectTrigger className="w-[180px] bg-white/5 border-white/10 text-white">
                             <SelectValue placeholder="Filter by Rating" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="bg-black border-white/10 text-white">
                             <SelectItem value="all">All Ratings</SelectItem>
                             <SelectItem value="5">5 Stars</SelectItem>
                             <SelectItem value="4">4 Stars</SelectItem>

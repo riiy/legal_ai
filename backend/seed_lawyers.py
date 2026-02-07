@@ -11,6 +11,8 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.database import SessionLocal
 from app.models import Lawyer, LawyerClassicCase
 from app.auth_utils import get_password_hash
+# Import CaseTagsService
+from app.services.case_tags_service import CaseTagsService
 from sqlalchemy import select
 
 async def parse_legal_cases(file_path):
@@ -70,6 +72,16 @@ async def parse_legal_cases(file_path):
         })
     return cases
 
+def flatten_tags(nodes):
+    """Recursively extract all leaf node names."""
+    leaves = []
+    for node in nodes:
+        if not node.get('children'):
+            leaves.append(node['name'])
+        else:
+            leaves.extend(flatten_tags(node['children']))
+    return leaves
+
 async def seed_lawyers():
     async with SessionLocal() as db:
         
@@ -82,16 +94,38 @@ async def seed_lawyers():
         first_names = ["张", "李", "王", "赵", "刘", "陈", "杨", "黄", "吴", "周", "徐", "孙", "马", "朱", "胡", "林", "郭", "何", "高", "罗"]
         last_names = ["伟", "芳", "娜", "敏", "静", "强", "磊", "洋", "艳", "勇", "军", "杰", "涛", "超", "明", "刚", "平", "辉", "鹏", "华"]
         firms = ["北京德恒律师事务所", "盈科律师事务所", "中伦律师事务所", "金杜律师事务所", "君合律师事务所", "大成律师事务所", "锦天城律师事务所", "国浩律师事务所"]
-        specialties_pool = ["合同纠纷", "劳动纠纷", "婚姻家庭", "侵权责任", "知识产权", "刑事辩护", "行政诉讼", "房产纠纷", "交通事故", "医疗纠纷"]
+        
+        # Get dynamic specialties from cases_tags.md
+        print("Loading specialties from cases_tags.md...")
+        tag_service = CaseTagsService()
+        # Ensure we are pointing to the correct file path relative to the script
+        # The service determines path based on its own location, which is fine as long as we run from correct context
+        # But we need to make sure the service can find the file. Service logic uses __file__ relative path.
+        # Since we run this script as __main__, app modules are imported. 
+        # CaseTagsService._get_file_path() uses __file__ of the service module, which should work.
+        
+        all_tags = tag_service.get_tags()
+        specialties_pool = flatten_tags(all_tags)
+        
+        if not specialties_pool:
+            print("Warning: No specialties found from cases_tags.md. Using fallback.")
+            specialties_pool = ["合同纠纷", "劳动纠纷", "婚姻家庭", "侵权责任", "知识产权", "刑事辩护", "行政诉讼", "房产纠纷", "交通事故", "医疗纠纷"]
+        else:
+            print(f"Loaded {len(specialties_pool)} specialties.")
+
         locations = ["北京市朝阳区", "北京市海淀区", "北京市东城区", "北京市西城区", "上海市浦东新区", "上海市黄浦区", "广州市天河区", "深圳市南山区"]
 
         created_lawyers = []
         
         # We start from 1 to 20
-        for i in range(1, 21):
+        for i in range(1, 200):
             name = f"{random.choice(first_names)}{random.choice(last_names)}律师"
             email = f"lawyer{i}@example.com"
-            specialty_sample = random.sample(specialties_pool, 3)
+            
+            # Select 3 random specialties
+            # Ensure we have enough specialties
+            num_to_select = min(3, len(specialties_pool))
+            specialty_sample = random.sample(specialties_pool, num_to_select)
             
             # Deterministic pseudo-random for consistency if re-run with same seed, but here using random is fine
             
@@ -129,6 +163,9 @@ async def seed_lawyers():
                 for k, v in data.items():
                     if k != "password":
                         setattr(existing, k, v)
+                
+                # Explicitly add to session to ensure changes are tracked
+                db.add(existing)
                 created_lawyers.append(existing)
 
         # Distribute classic cases

@@ -212,7 +212,8 @@ export function ProblemDescription({
       </div>
 
       {/* Messages */}
-      <div className="h-[500px] overflow-y-auto p-6 space-y-4 bg-gray-50">
+      {/* Messages */}
+      <div className="h-[calc(100vh-280px)] min-h-[400px] overflow-y-auto p-4 md:p-6 space-y-4 bg-gray-50">
         {conversation.map((message, index) => (
           <div
             key={index}
@@ -220,7 +221,7 @@ export function ProblemDescription({
               }`}
           >
             <div
-              className={`max-w-[80%] rounded-2xl px-4 py-3 ${message.role === 'user'
+              className={`max-w-[90%] md:max-w-[80%] rounded-2xl px-4 py-3 ${message.role === 'user'
                 ? 'bg-blue-600 text-white'
                 : 'bg-white border border-gray-200 text-gray-800'
                 }`}
@@ -283,23 +284,24 @@ export function ProblemDescription({
       )}
 
       {/* Input Area */}
-      <div className="border-t border-gray-200 p-4 bg-white">
-        <div className="flex gap-3">
+      <div className="border-t border-gray-200 p-3 md:p-4 bg-white">
+        <div className="flex gap-2 md:gap-3">
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyPress}
-            placeholder="输入您的问题或回答..."
-            className="flex-1 resize-none border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            rows={3}
+            placeholder="输入您的问题..."
+            className="flex-1 resize-none border border-gray-300 rounded-lg px-3 py-2 md:px-4 md:py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm md:text-base"
+            rows={1}
+            style={{ minHeight: '44px', maxHeight: '120px' }}
           />
-          <div className="flex flex-col gap-2">
+          <div className="flex gap-2 items-end">
             {/* Voice input button */}
             {isVoiceSupported && (
               <button
                 onClick={handleVoiceButtonClick}
                 disabled={isTyping}
-                className={`px-4 py-3 rounded-lg transition-colors flex items-center justify-center ${isRecording
+                className={`w-11 h-11 rounded-lg transition-colors flex items-center justify-center flex-shrink-0 ${isRecording
                   ? 'bg-red-600 text-white hover:bg-red-700'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300'
                   } disabled:bg-gray-200 disabled:cursor-not-allowed`}
@@ -316,10 +318,10 @@ export function ProblemDescription({
             <button
               onClick={handleSend}
               disabled={!input.trim()}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+              className="px-4 md:px-6 h-11 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2 flex-shrink-0"
             >
               <Send className="w-5 h-5" />
-              发送
+              <span className="hidden md:inline">发送</span>
             </button>
           </div>
         </div>

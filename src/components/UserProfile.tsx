@@ -89,22 +89,22 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
   return (
     <div className="space-y-6">
       {/* User Info Card */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl shadow-lg p-8 text-white">
-        <div className="flex items-start justify-between">
+      <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl shadow-lg p-6 md:p-8 text-white">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 md:gap-0">
           <div className="flex items-center gap-4">
-            <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center text-3xl font-semibold backdrop-blur">
+            <div className="w-16 h-16 md:w-20 md:h-20 bg-white/20 rounded-full flex items-center justify-center text-2xl md:text-3xl font-semibold backdrop-blur">
               {user?.name.charAt(0)}
             </div>
             <div>
-              <h2 className="font-semibold text-2xl mb-2">{user?.name}</h2>
-              <div className="flex items-center gap-4 text-blue-100">
+              <h2 className="font-semibold text-xl md:text-2xl mb-1 md:mb-2">{user?.name}</h2>
+              <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 text-blue-100">
                 <div className="flex items-center gap-2">
-                  <Mail className="w-4 h-4" />
-                  <span className="text-sm">{user?.email}</span>
+                  <Mail className="w-3 h-3 md:w-4 md:h-4" />
+                  <span className="text-xs md:text-sm">{user?.email}</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4" />
-                  <span className="text-sm">
+                <div className="hidden md:flex items-center gap-2">
+                  <Calendar className="w-3 h-3 md:w-4 md:h-4" />
+                  <span className="text-xs md:text-sm">
                     加入于 {user?.createdAt && new Date(user.createdAt).toLocaleDateString('zh-CN')}
                   </span>
                 </div>
@@ -113,7 +113,7 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
           </div>
           <button
             onClick={onNewCase}
-            className="bg-white text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-2 font-medium"
+            className="w-full md:w-auto bg-white text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors flex items-center justify-center gap-2 font-medium"
           >
             <Plus className="w-4 h-4" />
             新建咨询
@@ -121,10 +121,10 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex gap-6 mt-8 border-b border-blue-500/30">
+        <div className="flex gap-6 mt-6 md:mt-8 border-b border-blue-500/30 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab('cases')}
-            className={`pb-3 font-medium transition-colors relative ${activeTab === 'cases' ? 'text-white' : 'text-blue-200 hover:text-white'
+            className={`pb-3 font-medium transition-colors relative whitespace-nowrap ${activeTab === 'cases' ? 'text-white' : 'text-blue-200 hover:text-white'
               }`}
           >
             我的案件
@@ -134,7 +134,7 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
           </button>
           <button
             onClick={() => setActiveTab('points')}
-            className={`pb-3 font-medium transition-colors relative flex items-center gap-2 ${activeTab === 'points' ? 'text-white' : 'text-blue-200 hover:text-white'
+            className={`pb-3 font-medium transition-colors relative flex items-center gap-2 whitespace-nowrap ${activeTab === 'points' ? 'text-white' : 'text-blue-200 hover:text-white'
               }`}
           >
             <Coins className="w-4 h-4" />
@@ -160,27 +160,27 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
               <div className="flex gap-2">
                 <button
                   onClick={() => setFilter('all')}
-                  className={`px-4 py-2 text-sm rounded-lg transition-colors ${filter === 'all'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  className={`px-4 py-2 text-sm rounded-lg transition-all shadow-sm ${filter === 'all'
+                    ? 'bg-blue-600 text-white border border-blue-600'
+                    : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                 >
                   全部
                 </button>
                 <button
                   onClick={() => setFilter('draft')}
-                  className={`px-4 py-2 text-sm rounded-lg transition-colors ${filter === 'draft'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  className={`px-4 py-2 text-sm rounded-lg transition-all shadow-sm ${filter === 'draft'
+                    ? 'bg-blue-600 text-white border border-blue-600'
+                    : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                 >
                   进行中
                 </button>
                 <button
                   onClick={() => setFilter('completed')}
-                  className={`px-4 py-2 text-sm rounded-lg transition-colors ${filter === 'completed'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  className={`px-4 py-2 text-sm rounded-lg transition-all shadow-sm ${filter === 'completed'
+                    ? 'bg-blue-600 text-white border border-blue-600'
+                    : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                 >
                   已完成
@@ -239,116 +239,113 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
               filteredCases.map((caseItem) => (
                 <div
                   key={caseItem.id}
-                  className="p-6 hover:bg-gray-50 transition-colors"
+                  className="p-6 hover:bg-gray-50 transition-colors flex flex-col md:flex-row md:items-start gap-4"
                 >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h4 className="font-medium text-gray-900">
-                          {getCaseTitle(caseItem)}
-                        </h4>
-                        <span
-                          className={`text-xs px-2 py-1 rounded ${caseItem.status === 'completed'
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-yellow-100 text-yellow-700'
-                            }`}
-                        >
-                          {caseItem.status === 'completed' ? '已完成' : '进行中'}
-                        </span>
-                        <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
-                          {getCaseType(caseItem)}
-                        </span>
-                      </div>
+                  <div className="flex-1 w-full">
+                    <div className="flex items-center gap-3 mb-2">
+                      <h4 className="font-medium text-gray-900">
+                        {getCaseTitle(caseItem)}
+                      </h4>
+                      <span
+                        className={`text-xs px-2 py-1 rounded ${caseItem.status === 'completed'
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-yellow-100 text-yellow-700'
+                          }`}
+                      >
+                        {caseItem.status === 'completed' ? '已完成' : '进行中'}
+                      </span>
+                      <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                        {getCaseType(caseItem)}
+                      </span>
+                    </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500">
-                        <div className="flex items-center gap-1">
-                          <Calendar className="w-4 h-4" />
-                          创建于{' '}
-                          {caseItem.createdAt && new Date(caseItem.createdAt).toLocaleDateString(
-                            'zh-CN'
-                          )}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Clock className="w-4 h-4" />
-                          更新于{' '}
-                          {caseItem.updatedAt && new Date(caseItem.updatedAt).toLocaleDateString(
-                            'zh-CN'
-                          )}
-                        </div>
-                        {(caseItem.winRate !== undefined && caseItem.winRate !== null) || caseItem.analysis ? (
-                          <div className="flex items-center gap-1 text-green-600">
-                            <CheckCircle className="w-4 h-4" />
-                            胜算 {caseItem.winRate ?? caseItem.analysis?.winRate}%
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-1 text-gray-400">
-                            <Clock className="w-4 h-4" />
-                            分析中...
-                          </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500">
+                      <div className="flex items-center gap-1">
+                        <Calendar className="w-4 h-4" />
+                        创建于{' '}
+                        {caseItem.createdAt && new Date(caseItem.createdAt).toLocaleDateString(
+                          'zh-CN'
                         )}
                       </div>
-
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-xs text-gray-500">
-                        <span>对话 {caseItem.conversation.length} 条</span>
-                        <span>证据 {caseItem.evidence.length} 项</span>
-                        <div className="flex items-center gap-1 text-amber-600 font-medium">
-                          <Coins className="w-3 h-3" />
-                          消耗 {caseItem.totalPointsCost || 0} 积分
-                        </div>
+                      <div className="flex items-center gap-1">
+                        <Clock className="w-4 h-4" />
+                        更新于{' '}
+                        {caseItem.updatedAt && new Date(caseItem.updatedAt).toLocaleDateString(
+                          'zh-CN'
+                        )}
                       </div>
-
-                      {caseItem.analysis?.summary && (
-                        <div className="mt-3 p-3 bg-gray-50 rounded-lg border border-gray-100">
-                          <p className="text-xs text-gray-600 leading-relaxed line-clamp-2">
-                            {caseItem.analysis.summary}
-                          </p>
+                      {(caseItem.winRate !== undefined && caseItem.winRate !== null) || caseItem.analysis ? (
+                        <div className="flex items-center gap-1 text-green-600">
+                          <CheckCircle className="w-4 h-4" />
+                          胜算 {caseItem.winRate ?? caseItem.analysis?.winRate}%
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1 text-gray-400">
+                          <Clock className="w-4 h-4" />
+                          分析中...
                         </div>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      {caseItem.hasComments && (
-                        <button
-                          onClick={() => setSelectedCaseForComments(caseItem)}
-                          className="px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2 text-sm"
-                          title="查看律师评论"
-                        >
-                          <MessageSquare className="w-4 h-4" />
-                          评论
-                        </button>
-                      )}
-                      <button
-                        onClick={() => onLoadCase(caseItem)}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 text-sm"
-                      >
-                        <Eye className="w-4 h-4" />
-                        查看
-                      </button>
-
-                      <DropdownMenu>
-                        <DropdownMenuTrigger className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-lg transition-colors focus:outline-none">
-                          <MoreVertical className="w-4 h-4" />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          {caseItem.status !== 'completed' && (
-                            <DropdownMenuItem
-                              onClick={() => caseItem.id && onUpdateStatus(caseItem.id, 'completed')}
-                              className="text-green-600 focus:text-green-700 focus:bg-green-50"
-                            >
-                              <Check className="w-4 h-4 mr-2" />
-                              标记完成
-                            </DropdownMenuItem>
-                          )}
-                          <DropdownMenuItem
-                            onClick={() => caseItem.id && onDeleteCase(caseItem.id)}
-                            className="text-red-600 focus:text-red-700 focus:bg-red-50"
-                          >
-                            <Trash2 className="w-4 h-4 mr-2" />
-                            删除案件
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-xs text-gray-500">
+                      <span>对话 {caseItem.conversation.length} 条</span>
+                      <span>证据 {caseItem.evidence.length} 项</span>
+                      <div className="flex items-center gap-1 text-amber-600 font-medium">
+                        <Coins className="w-3 h-3" />
+                        消耗 {caseItem.totalPointsCost || 0} 积分
+                      </div>
                     </div>
+
+                    {caseItem.analysis?.summary && (
+                      <div className="mt-3 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                        <p className="text-xs text-gray-600 leading-relaxed line-clamp-2">
+                          {caseItem.analysis.summary}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 w-full md:w-auto mt-2 md:mt-0">
+                    <button
+                      onClick={() => onLoadCase(caseItem)}
+                      className="flex-1 md:flex-none justify-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 text-sm"
+                    >
+                      <Eye className="w-4 h-4" />
+                      查看详情
+                    </button>
+
+                    <DropdownMenu>
+                      <DropdownMenuTrigger className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none bg-gray-50 border border-gray-100 md:border-transparent">
+                        <MoreVertical className="w-4 h-4" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="bg-white border border-gray-100">
+                        {caseItem.hasComments && (
+                          <DropdownMenuItem
+                            onClick={() => setSelectedCaseForComments(caseItem)}
+                            className="text-purple-600 focus:text-purple-700 focus:bg-purple-50"
+                          >
+                            <MessageSquare className="w-4 h-4 mr-2" />
+                            查看评论
+                          </DropdownMenuItem>
+                        )}
+                        {caseItem.status !== 'completed' && (
+                          <DropdownMenuItem
+                            onClick={() => caseItem.id && onUpdateStatus(caseItem.id, 'completed')}
+                            className="text-green-600 focus:text-green-700 focus:bg-green-50"
+                          >
+                            <Check className="w-4 h-4 mr-2" />
+                            标记完成
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem
+                          onClick={() => caseItem.id && onDeleteCase(caseItem.id)}
+                          className="text-red-600 focus:text-red-700 focus:bg-red-50"
+                        >
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          删除案件
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
               ))

@@ -202,7 +202,7 @@ export function EvidenceSubmission({
         <h2 className="font-semibold text-gray-900 mb-4">上传证据文件</h2>
 
         <div
-          className={`border-2 border-dashed rounded-xl p-12 text-center transition-colors ${dragActive
+          className={`border-2 border-dashed rounded-xl p-6 md:p-12 text-center transition-colors ${dragActive
             ? 'border-blue-500 bg-blue-50'
             : 'border-gray-300 bg-gray-50'
             }`}
@@ -212,11 +212,11 @@ export function EvidenceSubmission({
           onDrop={handleDrop}
         >
           <Upload
-            className={`w-12 h-12 mx-auto mb-4 ${dragActive ? 'text-blue-600' : 'text-gray-400'
+            className={`w-10 h-10 md:w-12 md:h-12 mx-auto mb-3 md:mb-4 ${dragActive ? 'text-blue-600' : 'text-gray-400'
               }`}
           />
-          <p className="text-gray-700 mb-2">拖拽文件到此处，或点击选择文件</p>
-          <p className="text-sm text-gray-500 mb-4">
+          <p className="text-gray-700 mb-2 text-sm md:text-base">拖拽文件到此处，或点击选择文件</p>
+          <p className="text-xs md:text-sm text-gray-500 mb-4">
             支持图片、PDF、视频等格式
           </p>
           <input
@@ -228,7 +228,7 @@ export function EvidenceSubmission({
           />
           <label
             htmlFor="file-upload"
-            className="inline-block px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer transition-colors"
+            className="inline-block px-4 py-2 md:px-6 md:py-2 bg-blue-600 text-white text-sm md:text-base rounded-lg hover:bg-blue-700 cursor-pointer transition-colors"
           >
             选择文件
           </label>

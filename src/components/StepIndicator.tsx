@@ -19,13 +19,12 @@ export function StepIndicator({ steps, currentStep }: StepIndicatorProps) {
             <div className="flex items-center w-full">
               {/* Step Circle */}
               <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
-                  step.number < currentStep
+                className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${step.number < currentStep
                     ? 'bg-blue-600 text-white'
                     : step.number === currentStep
-                    ? 'bg-blue-600 text-white ring-4 ring-blue-100'
-                    : 'bg-gray-200 text-gray-500'
-                }`}
+                      ? 'bg-blue-600 text-white ring-4 ring-blue-100'
+                      : 'bg-gray-200 text-gray-500'
+                  }`}
               >
                 {step.number < currentStep ? (
                   <Check className="w-5 h-5" />
@@ -37,23 +36,21 @@ export function StepIndicator({ steps, currentStep }: StepIndicatorProps) {
               {/* Connecting Line */}
               {index < steps.length - 1 && (
                 <div
-                  className={`flex-1 h-1 mx-2 transition-colors ${
-                    step.number < currentStep ? 'bg-blue-600' : 'bg-gray-200'
-                  }`}
+                  className={`flex-1 h-1 mx-2 transition-colors ${step.number < currentStep ? 'bg-blue-600' : 'bg-gray-200'
+                    }`}
                 />
               )}
             </div>
 
             {/* Step Title */}
-            <div className="mt-2 text-center">
+            <div className="mt-2 text-center md:block hidden">
               <p
-                className={`text-sm ${
-                  step.number === currentStep
+                className={`text-sm ${step.number === currentStep
                     ? 'text-blue-600 font-medium'
                     : step.number < currentStep
-                    ? 'text-gray-700'
-                    : 'text-gray-500'
-                }`}
+                      ? 'text-gray-700'
+                      : 'text-gray-500'
+                  }`}
               >
                 {step.title}
               </p>

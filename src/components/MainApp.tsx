@@ -129,12 +129,12 @@ export function MainApp() {
             />
 
             <div className="bg-white border-b border-gray-200">
-                <div className="max-w-6xl mx-auto px-6 py-6">
+                <div className="max-w-6xl mx-auto px-4 py-4 md:px-6 md:py-6">
                     <StepIndicator steps={STEPS} currentStep={currentStep} />
                 </div>
             </div>
 
-            <main className="max-w-6xl mx-auto px-6 py-8">
+            <main className="max-w-6xl mx-auto px-4 py-4 md:px-6 md:py-8">
                 {currentStep === 1 && (
                     <ProblemDescription
                         caseId={caseData.id}

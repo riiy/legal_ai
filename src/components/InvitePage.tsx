@@ -56,11 +56,11 @@ export function InvitePage() {
                             {invitations.slice(0, 1).map((invite) => {
                                 const inviteLink = `${window.location.protocol}//${window.location.host}/?invitation_code=${invite.code}`;
                                 return (
-                                    <div key={invite.code} className="border rounded-lg p-6 bg-gray-50 space-y-4">
-                                        <div className="flex justify-between items-center">
+                                    <div key={invite.code} className="border rounded-lg p-4 md:p-6 bg-gray-50 space-y-4">
+                                        <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 md:gap-0">
                                             <div>
                                                 <div className="flex items-center space-x-2 mb-1">
-                                                    <span className="font-mono text-2xl font-bold text-gray-800 tracking-wider">{invite.code}</span>
+                                                    <span className="font-mono text-2xl font-bold text-gray-800 tracking-wider break-all">{invite.code}</span>
                                                 </div>
                                                 <p className="text-sm text-green-600 font-medium">
                                                     永久有效 • 可重复使用
@@ -68,7 +68,7 @@ export function InvitePage() {
                                             </div>
                                             <button
                                                 onClick={() => copyToClipboard(invite.code)}
-                                                className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 transition-colors"
+                                                className="w-full md:w-auto px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2 transition-colors"
                                             >
                                                 <Copy className="h-4 w-4" />
                                                 <span>复制邀请码</span>
@@ -77,16 +77,16 @@ export function InvitePage() {
 
                                         <div className="pt-4 border-t border-gray-200">
                                             <label className="block text-sm font-medium text-gray-700 mb-2">邀请链接</label>
-                                            <div className="flex gap-2">
+                                            <div className="flex flex-col md:flex-row gap-2">
                                                 <input
                                                     type="text"
                                                     readOnly
                                                     value={inviteLink}
-                                                    className="flex-1 px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-600 focus:outline-none"
+                                                    className="w-full md:flex-1 px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-600 focus:outline-none"
                                                 />
                                                 <button
                                                     onClick={() => copyToClipboard(inviteLink)}
-                                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm transition-colors min-w-[100px]"
+                                                    className="w-full md:w-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm transition-colors min-w-[100px]"
                                                 >
                                                     {copyFeedback === inviteLink ? '已复制' : '复制链接'}
                                                 </button>

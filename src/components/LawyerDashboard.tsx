@@ -138,44 +138,58 @@ export function LawyerDashboard() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
+      {/* Header */}
       <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
-                <Briefcase className="w-6 h-6 text-white" />
+        <div className="max-w-7xl mx-auto px-4 md:px-6 py-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <Briefcase className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h1 className="font-semibold text-gray-900">律师工作台</h1>
+                  <p className="text-sm text-gray-500">专业法律服务管理</p>
+                </div>
               </div>
-              <div>
-                <h1 className="font-semibold text-gray-900">律师工作台</h1>
-                <p className="text-sm text-gray-500">专业法律服务管理</p>
-              </div>
-            </div>
 
-            <div className="flex items-center gap-3">
-              <PointsDisplay />
-              <div className="text-right">
-                <p className="text-sm font-medium text-gray-900">{lawyer.name}</p>
-                <p className="text-xs text-gray-500">{lawyer.lawFirm}</p>
-              </div>
+              {/* Mobile Logout Button (Visible only on mobile) */}
               <button
                 onClick={logout}
-                className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors md:hidden"
                 title="退出登录"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-5 h-5" />
               </button>
+            </div>
+
+            <div className="flex items-center justify-between md:gap-3">
+              <PointsDisplay />
+              <div className="flex items-center gap-3">
+                <div className="text-right hidden md:block">
+                  <p className="text-sm font-medium text-gray-900">{lawyer.name}</p>
+                  <p className="text-xs text-gray-500">{lawyer.lawFirm}</p>
+                </div>
+                <button
+                  onClick={logout}
+                  className="p-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors hidden md:block"
+                  title="退出登录"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </header>
 
       {/* Navigation Tabs */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex gap-8">
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm md:shadow-none md:static">
+        <div className="max-w-7xl mx-auto px-4 md:px-6">
+          <div className="flex gap-6 md:gap-8 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
             <button
               onClick={() => setActiveTab('overview')}
-              className={`py-4 border-b-2 font-medium transition-colors ${activeTab === 'overview'
+              className={`py-3 md:py-4 border-b-2 font-medium transition-colors whitespace-nowrap ${activeTab === 'overview'
                 ? 'border-indigo-600 text-indigo-600'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
                 }`}
@@ -184,7 +198,7 @@ export function LawyerDashboard() {
             </button>
             <button
               onClick={() => setActiveTab('points')}
-              className={`py-4 border-b-2 font-medium transition-colors flex items-center gap-2 ${activeTab === 'points'
+              className={`py-3 md:py-4 border-b-2 font-medium transition-colors flex items-center gap-2 whitespace-nowrap ${activeTab === 'points'
                 ? 'border-indigo-600 text-indigo-600'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
                 }`}
@@ -194,7 +208,7 @@ export function LawyerDashboard() {
             </button>
             <button
               onClick={() => setActiveTab('profile')}
-              className={`py-4 border-b-2 font-medium transition-colors ${activeTab === 'profile'
+              className={`py-3 md:py-4 border-b-2 font-medium transition-colors whitespace-nowrap ${activeTab === 'profile'
                 ? 'border-indigo-600 text-indigo-600'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
                 }`}
@@ -203,7 +217,7 @@ export function LawyerDashboard() {
             </button>
             <button
               onClick={() => setActiveTab('classic-cases')}
-              className={`py-4 border-b-2 font-medium transition-colors flex items-center gap-2 ${activeTab === 'classic-cases'
+              className={`py-3 md:py-4 border-b-2 font-medium transition-colors flex items-center gap-2 whitespace-nowrap ${activeTab === 'classic-cases'
                 ? 'border-indigo-600 text-indigo-600'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
                 }`}
@@ -216,7 +230,7 @@ export function LawyerDashboard() {
       </div>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-6 py-8">
+      <main className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-8">
         {activeTab === 'overview' && (
           <div className="space-y-6">
             {/* Verification Status */}
@@ -305,10 +319,10 @@ export function LawyerDashboard() {
 
             {/* Direct Leads Section */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-              <div className="p-6 border-b border-gray-200 flex items-center justify-between bg-indigo-50/50">
+              <div className="p-4 md:p-6 border-b border-gray-200 flex items-center justify-between bg-indigo-50/50">
                 <h3 className="font-semibold text-gray-900 flex items-center gap-2">
                   <MessageSquare className="w-5 h-5 text-indigo-600" />
-                  定向案源 (直通车)
+                  定向案源 <span className="hidden md:inline">(直通车)</span>
                 </h3>
                 <span className="text-xs font-medium text-indigo-600 bg-indigo-100 px-2 py-1 rounded">
                   客户主动联系 · 免费解锁
@@ -330,33 +344,33 @@ export function LawyerDashboard() {
                     const displayTitle = title.length > 50 ? title.substring(0, 50) + '...' : title;
 
                     return (
-                      <div key={lead.id} className="p-6 hover:bg-gray-50 transition-colors">
-                        <div className="flex items-start justify-between">
+                      <div key={lead.id} className="p-4 md:p-6 hover:bg-gray-50 transition-colors">
+                        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                           <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-2">
-                              <h4 className="font-medium text-gray-900 line-clamp-1">
+                            <div className="flex flex-wrap items-center gap-2 md:gap-3 mb-2">
+                              <h4 className="font-medium text-gray-900 line-clamp-2">
                                 {displayTitle}
                               </h4>
-                              <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
+                              <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded whitespace-nowrap">
                                 限时免费
                               </span>
                             </div>
-                            <div className="flex items-center gap-4 text-sm text-gray-500">
+                            <div className="flex flex-wrap items-center gap-2 md:gap-4 text-xs md:text-sm text-gray-500">
                               <div className="flex items-center gap-1">
-                                <Clock className="w-4 h-4" />
+                                <Clock className="w-3 h-3 md:w-4 md:h-4" />
                                 申请于 {new Date(lead.created_at).toLocaleString('zh-CN')}
                               </div>
-                              <div className={`text-xs px-2 py-0.5 rounded ${lead.status === 'new' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                              <div className={`px-2 py-0.5 rounded ${lead.status === 'new' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
                                 }`}>
                                 {lead.status === 'new' ? '新申请' : lead.status === 'viewed' ? '已查看' : '已解锁'}
                               </div>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 w-full md:w-auto">
                             {lead.status !== 'unlocked' ? (
                               <button
                                 onClick={() => handleUnlockLead(lead.id)}
-                                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm flex items-center gap-2"
+                                className="flex-1 md:flex-none justify-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm flex items-center gap-2"
                               >
                                 <Shield className="w-4 h-4" />
                                 免费解锁
@@ -364,7 +378,7 @@ export function LawyerDashboard() {
                             ) : (
                               <button
                                 onClick={() => handleViewDetail(lead.case_id)}
-                                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center gap-2"
+                                className="flex-1 md:flex-none justify-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center gap-2"
                               >
                                 <Eye className="w-4 h-4" />
                                 查看详情
@@ -381,7 +395,7 @@ export function LawyerDashboard() {
 
             {/* Case Leads Section */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-              <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+              <div className="p-4 md:p-6 border-b border-gray-200 flex items-center justify-between">
                 <h3 className="font-semibold text-gray-900 flex items-center gap-2">
                   <Briefcase className="w-5 h-5 text-indigo-600" />
                   最新案源
@@ -411,40 +425,40 @@ export function LawyerDashboard() {
                   </div>
                 ) : (
                   cases.map((c) => (
-                    <div key={c.id} className="p-6 hover:bg-gray-50 transition-colors">
-                      <div className="flex items-start justify-between mb-3">
+                    <div key={c.id} className="p-4 md:p-6 hover:bg-gray-50 transition-colors">
+                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-3">
                         <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-2">
-                            <h4 className="font-medium text-gray-900 line-clamp-1">
+                          <div className="flex flex-wrap items-center gap-2 md:gap-3 mb-2">
+                            <h4 className="font-medium text-gray-900 line-clamp-2">
                               {c.title || c.summary || '无描述案件'}
                             </h4>
-                            <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded">
+                            <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded whitespace-nowrap">
                               价值 {c.total_points_cost} 积分
                             </span>
                           </div>
-                          <div className="flex items-center gap-4 text-sm text-gray-500">
+                          <div className="flex flex-wrap items-center gap-2 md:gap-4 text-xs md:text-sm text-gray-500">
                             <div className="flex items-center gap-1">
-                              <Calendar className="w-4 h-4" />
+                              <Calendar className="w-3 h-3 md:w-4 md:h-4" />
                               发布于 {new Date(c.created_at).toLocaleDateString('zh-CN')}
                             </div>
                             {c.win_rate !== null ? (
                               <div className="flex items-center gap-1 text-green-600">
-                                <CheckCircle className="w-4 h-4" />
+                                <CheckCircle className="w-3 h-3 md:w-4 md:h-4" />
                                 胜率预测 {c.win_rate}%
                               </div>
                             ) : (
                               <div className="flex items-center gap-1 text-gray-400">
-                                <Clock className="w-4 h-4" />
+                                <Clock className="w-3 h-3 md:w-4 md:h-4" />
                                 胜率计算中
                               </div>
                             )}
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 w-full md:w-auto">
                           {!c.detail_unlocked ? (
                             <button
                               onClick={() => handleUnlockCase(c.id)}
-                              className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm flex items-center gap-2"
+                              className="flex-1 md:flex-none justify-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm flex items-center gap-2"
                             >
                               <Shield className="w-4 h-4" />
                               解锁详情 ({Math.floor(c.total_points_cost / 2)} 积分)
@@ -452,7 +466,7 @@ export function LawyerDashboard() {
                           ) : (
                             <button
                               onClick={() => handleViewDetail(c.id)}
-                              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center gap-2"
+                              className="flex-1 md:flex-none justify-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center gap-2"
                             >
                               <Eye className="w-4 h-4" />
                               查看详情

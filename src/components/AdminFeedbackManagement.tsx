@@ -121,11 +121,11 @@ export function AdminFeedbackManagement() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <h2 className="text-2xl font-bold text-white">Feedback Management</h2>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4">
                     <Select value={statusFilter} onValueChange={(val) => { setStatusFilter(val); setPage(1); }}>
-                        <SelectTrigger className="w-[180px] bg-white/5 border-white/10 text-white">
+                        <SelectTrigger className="w-full md:w-[180px] bg-white/5 border-white/10 text-white">
                             <SelectValue placeholder="Filter by Status" />
                         </SelectTrigger>
                         <SelectContent className="bg-black border-white/10 text-white">
@@ -137,7 +137,7 @@ export function AdminFeedbackManagement() {
                     </Select>
 
                     <Select value={ratingFilter} onValueChange={(val) => { setRatingFilter(val); setPage(1); }}>
-                        <SelectTrigger className="w-[180px] bg-white/5 border-white/10 text-white">
+                        <SelectTrigger className="w-full md:w-[180px] bg-white/5 border-white/10 text-white">
                             <SelectValue placeholder="Filter by Rating" />
                         </SelectTrigger>
                         <SelectContent className="bg-black border-white/10 text-white">
@@ -152,7 +152,7 @@ export function AdminFeedbackManagement() {
 
                     <button
                         onClick={fetchFeedbacks}
-                        className="p-2.5 bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+                        className="p-2.5 bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center"
                         title="Refresh"
                     >
                         <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />

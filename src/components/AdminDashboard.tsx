@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAdminAuth } from '../contexts/AdminAuthContext';
 import { API_BASE } from '../utils/api';
-import { Shield, LogOut, Users, CheckCircle, XCircle, Search, ChevronLeft, ChevronRight, RefreshCw, Eye, Building2, Phone, BadgeCheck, Settings, LayoutDashboard, Briefcase, Scale, MessageSquare } from 'lucide-react';
+import { Shield, LogOut, Users, CheckCircle, XCircle, Search, ChevronLeft, ChevronRight, RefreshCw, Eye, Building2, Phone, BadgeCheck, Settings, LayoutDashboard, Briefcase, Scale, MessageSquare, Menu } from 'lucide-react';
 import { AdminSettings } from './AdminSettings';
 import { AdminOverview } from './AdminOverview';
 import { AdminUserManagement } from './AdminUserManagement';
 import { AdminCaseManagement } from './AdminCaseManagement';
 import { AdminFeedbackManagement } from './AdminFeedbackManagement';
+import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
 
 interface Lawyer {
     id: string;
@@ -28,8 +29,6 @@ interface LawyerListResponse {
     page_size: number;
 }
 
-
-
 export function AdminDashboard() {
     const { admin, session, logout } = useAdminAuth();
     const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'lawyers' | 'cases' | 'settings' | 'feedback'>('overview');
@@ -42,6 +41,7 @@ export function AdminDashboard() {
     const [isLoading, setIsLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState<string | null>(null);
     const [selectedLawyer, setSelectedLawyer] = useState<Lawyer | null>(null);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     const fetchLawyers = useCallback(async () => {
         if (!session?.access_token) return;
@@ -119,23 +119,109 @@ export function AdminDashboard() {
         unverified: lawyers.filter(l => !l.verified).length,
     };
 
+    const SidebarContent = () => (
+        <div className="space-y-2">
+            <button
+                onClick={() => { setActiveTab('overview'); setIsMobileMenuOpen(false); }}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'overview'
+                    ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                    }`}
+            >
+                <LayoutDashboard className="w-5 h-5" />
+                <span className="font-medium">全站概览</span>
+            </button>
+            <button
+                onClick={() => { setActiveTab('users'); setIsMobileMenuOpen(false); }}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'users'
+                    ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                    }`}
+            >
+                <Users className="w-5 h-5" />
+                <span className="font-medium">用户管理</span>
+            </button>
+            <button
+                onClick={() => { setActiveTab('lawyers'); setIsMobileMenuOpen(false); }}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'lawyers'
+                    ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                    }`}
+            >
+                <Scale className="w-5 h-5" />
+                <span className="font-medium">律师管理</span>
+            </button>
+            <button
+                onClick={() => { setActiveTab('cases'); setIsMobileMenuOpen(false); }}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'cases'
+                    ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                    }`}
+            >
+                <Briefcase className="w-5 h-5" />
+                <span className="font-medium">案件管理</span>
+            </button>
+            <button
+                onClick={() => { setActiveTab('feedback'); setIsMobileMenuOpen(false); }}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'feedback'
+                    ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                    }`}
+            >
+                <MessageSquare className="w-5 h-5" />
+                <span className="font-medium">反馈管理</span>
+            </button>
+            <button
+                onClick={() => { setActiveTab('settings'); setIsMobileMenuOpen(false); }}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'settings'
+                    ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                    }`}
+            >
+                <Settings className="w-5 h-5" />
+                <span className="font-medium">系统设置</span>
+            </button>
+        </div>
+    );
+
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
             {/* Header */}
-            <header className="bg-white/5 backdrop-blur-xl border-b border-white/10">
-                <div className="max-w-7xl mx-auto px-6 py-4">
+            <header className="bg-white/5 backdrop-blur-xl border-b border-white/10 sticky top-0 z-30">
+                <div className="max-w-7xl mx-auto px-4 md:px-6 py-4">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/30">
-                                <Shield className="w-6 h-6 text-white" />
+                            {/* Mobile Menu Button */}
+                            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+                                <SheetTrigger asChild>
+                                    <button className="md:hidden p-2 text-gray-400 hover:text-white rounded-lg">
+                                        <Menu className="w-6 h-6" />
+                                    </button>
+                                </SheetTrigger>
+                                <SheetContent side="left" className="bg-slate-900 border-white/10 text-white w-[280px] p-6 pt-12">
+                                    <div className="mb-8 flex items-center gap-3">
+                                        <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/30">
+                                            <Shield className="w-6 h-6 text-white" />
+                                        </div>
+                                        <div>
+                                            <h1 className="text-xl font-bold text-white">管理控制台</h1>
+                                        </div>
+                                    </div>
+                                    <SidebarContent />
+                                </SheetContent>
+                            </Sheet>
+
+                            <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/30 hidden md:flex">
+                                <Shield className="w-5 h-5 md:w-6 md:h-6 text-white" />
                             </div>
                             <div>
-                                <h1 className="text-xl font-bold text-white">管理控制台</h1>
-                                <p className="text-sm text-gray-400">律师认证管理</p>
+                                <h1 className="text-lg md:text-xl font-bold text-white hidden md:block">管理控制台</h1>
+                                <h1 className="text-lg font-bold text-white md:hidden">AI法律助手管理</h1>
+                                <p className="text-xs md:text-sm text-gray-400 hidden md:block">律师认证管理</p>
                             </div>
                         </div>
-                        <div className="flex items-center gap-4">
-                            <div className="text-right">
+                        <div className="flex items-center gap-3 md:gap-4">
+                            <div className="text-right hidden md:block">
                                 <p className="text-sm text-white font-medium">{admin?.name}</p>
                                 <p className="text-xs text-gray-400">{admin?.email}</p>
                             </div>
@@ -151,70 +237,11 @@ export function AdminDashboard() {
                 </div>
             </header>
 
-            <main className="max-w-7xl mx-auto px-6 py-8">
-                <div className="flex gap-8">
-                    {/* Sidebar Navigation */}
-                    <div className="w-64 flex-shrink-0 space-y-2">
-                        <button
-                            onClick={() => setActiveTab('overview')}
-                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'overview'
-                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
-                                : 'text-gray-400 hover:text-white hover:bg-white/5'
-                                }`}
-                        >
-                            <LayoutDashboard className="w-5 h-5" />
-                            <span className="font-medium">全站概览</span>
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('users')}
-                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'users'
-                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
-                                : 'text-gray-400 hover:text-white hover:bg-white/5'
-                                }`}
-                        >
-                            <Users className="w-5 h-5" />
-                            <span className="font-medium">用户管理</span>
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('lawyers')}
-                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'lawyers'
-                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
-                                : 'text-gray-400 hover:text-white hover:bg-white/5'
-                                }`}
-                        >
-                            <Scale className="w-5 h-5" />
-                            <span className="font-medium">律师管理</span>
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('cases')}
-                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'cases'
-                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
-                                : 'text-gray-400 hover:text-white hover:bg-white/5'
-                                }`}
-                        >
-                            <Briefcase className="w-5 h-5" />
-                            <span className="font-medium">案件管理</span>
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('feedback')}
-                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'feedback'
-                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
-                                : 'text-gray-400 hover:text-white hover:bg-white/5'
-                                }`}
-                        >
-                            <MessageSquare className="w-5 h-5" />
-                            <span className="font-medium">反馈管理</span>
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('settings')}
-                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'settings'
-                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
-                                : 'text-gray-400 hover:text-white hover:bg-white/5'
-                                }`}
-                        >
-                            <Settings className="w-5 h-5" />
-                            <span className="font-medium">系统设置</span>
-                        </button>
+            <main className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-8">
+                <div className="flex flex-col md:flex-row gap-8">
+                    {/* Desktop Sidebar Navigation */}
+                    <div className="w-64 flex-shrink-0 hidden md:block">
+                        <SidebarContent />
                     </div>
 
                     {/* Content Area */}
@@ -230,8 +257,8 @@ export function AdminDashboard() {
                         ) : activeTab === 'lawyers' ? (
                             <>
                                 {/* Stats */}
-                                <div className="grid grid-cols-3 gap-6 mb-8">
-                                    <div className="bg-white/5 backdrop-blur-xl rounded-xl p-6 border border-white/10">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-6 md:mb-8">
+                                    <div className="bg-white/5 backdrop-blur-xl rounded-xl p-4 md:p-6 border border-white/10">
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center">
                                                 <Users className="w-5 h-5 text-blue-400" />
@@ -242,7 +269,7 @@ export function AdminDashboard() {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="bg-white/5 backdrop-blur-xl rounded-xl p-6 border border-white/10">
+                                    <div className="bg-white/5 backdrop-blur-xl rounded-xl p-4 md:p-6 border border-white/10">
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center">
                                                 <CheckCircle className="w-5 h-5 text-green-400" />
@@ -253,7 +280,7 @@ export function AdminDashboard() {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="bg-white/5 backdrop-blur-xl rounded-xl p-6 border border-white/10">
+                                    <div className="bg-white/5 backdrop-blur-xl rounded-xl p-4 md:p-6 border border-white/10">
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 bg-yellow-500/20 rounded-lg flex items-center justify-center">
                                                 <XCircle className="w-5 h-5 text-yellow-400" />
@@ -267,8 +294,8 @@ export function AdminDashboard() {
                                 </div>
 
                                 {/* Filters */}
-                                <div className="bg-white/5 backdrop-blur-xl rounded-xl p-6 border border-white/10 mb-6">
-                                    <div className="flex flex-wrap items-center gap-4">
+                                <div className="bg-white/5 backdrop-blur-xl rounded-xl p-4 md:p-6 border border-white/10 mb-6">
+                                    <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4">
                                         <div className="flex-1 min-w-[200px]">
                                             <div className="relative">
                                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
@@ -284,10 +311,10 @@ export function AdminDashboard() {
                                                 />
                                             </div>
                                         </div>
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
                                             <button
                                                 onClick={() => { setVerifiedFilter(null); setPage(1); }}
-                                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${verifiedFilter === null
+                                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${verifiedFilter === null
                                                     ? 'bg-purple-600 text-white'
                                                     : 'bg-white/5 text-gray-400 hover:text-white'
                                                     }`}
@@ -296,7 +323,7 @@ export function AdminDashboard() {
                                             </button>
                                             <button
                                                 onClick={() => { setVerifiedFilter(true); setPage(1); }}
-                                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${verifiedFilter === true
+                                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${verifiedFilter === true
                                                     ? 'bg-green-600 text-white'
                                                     : 'bg-white/5 text-gray-400 hover:text-white'
                                                     }`}
@@ -305,7 +332,7 @@ export function AdminDashboard() {
                                             </button>
                                             <button
                                                 onClick={() => { setVerifiedFilter(false); setPage(1); }}
-                                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${verifiedFilter === false
+                                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${verifiedFilter === false
                                                     ? 'bg-yellow-600 text-white'
                                                     : 'bg-white/5 text-gray-400 hover:text-white'
                                                     }`}
@@ -315,7 +342,7 @@ export function AdminDashboard() {
                                         </div>
                                         <button
                                             onClick={fetchLawyers}
-                                            className="p-2.5 bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+                                            className="p-2.5 bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors hidden md:block"
                                             title="刷新"
                                         >
                                             <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
@@ -336,7 +363,61 @@ export function AdminDashboard() {
                                         </div>
                                     ) : (
                                         <>
-                                            <table className="w-full">
+                                            {/* Mobile Card View */}
+                                            <div className="md:hidden divide-y divide-white/10">
+                                                {lawyers.map((lawyer) => (
+                                                    <div key={lawyer.id} className="p-4 space-y-3">
+                                                        <div className="flex items-start justify-between">
+                                                            <div>
+                                                                <h3 className="text-white font-medium">{lawyer.name}</h3>
+                                                                <p className="text-sm text-gray-400">{lawyer.lawFirm}</p>
+                                                            </div>
+                                                            {lawyer.verified ? (
+                                                                <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-500/20 text-green-400 rounded-lg text-xs font-medium">
+                                                                    <CheckCircle className="w-3 h-3" />
+                                                                    已认证
+                                                                </span>
+                                                            ) : (
+                                                                <span className="inline-flex items-center gap-1 px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-lg text-xs font-medium">
+                                                                    <XCircle className="w-3 h-3" />
+                                                                    待认证
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <div className="text-sm text-gray-500 font-mono">
+                                                            {lawyer.licenseNumber}
+                                                        </div>
+                                                        <div className="flex items-center gap-2 pt-2">
+                                                            <button
+                                                                onClick={() => setSelectedLawyer(lawyer)}
+                                                                className="flex-1 py-2 bg-white/5 text-gray-300 hover:text-white hover:bg-white/10 rounded-lg text-sm font-medium transition-colors"
+                                                            >
+                                                                查看详情
+                                                            </button>
+                                                            {lawyer.verified ? (
+                                                                <button
+                                                                    onClick={() => handleVerify(lawyer.id, false)}
+                                                                    disabled={actionLoading === lawyer.id}
+                                                                    className="flex-1 py-2 bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+                                                                >
+                                                                    {actionLoading === lawyer.id ? '...' : '撤销'}
+                                                                </button>
+                                                            ) : (
+                                                                <button
+                                                                    onClick={() => handleVerify(lawyer.id, true)}
+                                                                    disabled={actionLoading === lawyer.id}
+                                                                    className="flex-1 py-2 bg-green-500/20 text-green-400 hover:bg-green-500/30 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+                                                                >
+                                                                    {actionLoading === lawyer.id ? '...' : '认证'}
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            {/* Desktop Table View */}
+                                            <table className="w-full hidden md:table">
                                                 <thead>
                                                     <tr className="border-b border-white/10">
                                                         <th className="px-6 py-4 text-left text-sm font-medium text-gray-400">律师</th>

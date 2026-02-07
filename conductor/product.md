@@ -21,6 +21,7 @@ The AI Legal Assistant is a dual-sided platform designed to democratize access t
 -   **AI Legal Analysis:** Comprehensive reports including win-rate prediction, legal rationale, simulated verdicts, and actionable next steps.
 -   **Lawyer Matching:** Recommendations for lawyers based on case type and analysis results.
 -   **Incentive System:** Earn points through registration, referrals, and daily activity.
+-   **Feedback:** Submit feedback on the platform experience.
 
 ### Lawyer Portal
 -   **Case Lead Marketplace:** Browse anonymized, AI-analyzed case summaries ("Public Sea").
@@ -28,12 +29,14 @@ The AI Legal Assistant is a dual-sided platform designed to democratize access t
 -   **Professional Profile:** Manage credentials, specialties, and classic case history.
 -   **Community Engagement:** Comment on cases to earn points and demonstrate expertise.
 -   **Points Management:** Purchase points or earn them through platform activities.
+-   **Feedback:** Provide suggestions and report issues to platform administrators.
 
 ### Admin Dashboard
 -   **System Monitoring:** Dashboards for user growth, case volume, and points economy.
 -   **User Management:** Controls for user and lawyer accounts (verification, ban/unban).
 -   **Case Oversight:** Monitoring of case statuses and content compliance.
 -   **System Configuration:** Dynamic adjustment of point values, exchange rates, and system settings.
+-   **Feedback Review:** View and manage user and lawyer feedback.
 
 ## Security & Compliance
 -   **Identity Verification:** Email verification and CAPTCHA integration.

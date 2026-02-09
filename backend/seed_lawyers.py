@@ -143,7 +143,8 @@ async def seed_lawyers():
                 "win_rate": round(random.uniform(70.0, 98.0), 1),
                 "location": random.choice(locations),
                 "introduction": f"专业负责的{specialty_sample[0]}领域律师，拥有丰富的实战经验。秉承客户至上的原则，致力于为客户提供优质、高效的法律服务。",
-                "tags": ["专业", "负责", "高效", "经验丰富"]
+                "tags": ["专业", "负责", "高效", "经验丰富"],
+                "is_email_verified": True
             }
             
             stmt = select(Lawyer).where(Lawyer.email == email)

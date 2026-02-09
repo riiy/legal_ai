@@ -4,7 +4,7 @@
 - [x] **Task: Add Dependency**
     - [ ] Add `PyYAML` to `backend/pyproject.toml`.
     - [ ] Run `uv sync` to update the lock file and environment.
-- [ ] **Task: Create Prompts Configuration**
+- [x] **Task: Create Prompts Configuration**
     - [ ] Extract content from `prompts_sample.txt`.
     - [ ] Create `backend/app/prompts.yaml`.
     - [ ] Structure the YAML with keys: `chat_system`, `evidence_analysis`, `case_report`.

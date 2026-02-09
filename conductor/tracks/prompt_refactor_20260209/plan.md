@@ -9,7 +9,7 @@
     - [ ] Create `backend/app/prompts.yaml`.
     - [ ] Structure the YAML with keys: `chat_system`, `evidence_analysis`, `case_report`.
     - [ ] **Critical:** Adapt the raw prompts from the text file to include the *specific JSON output instructions* required by the existing `ai_service.py` (especially for evidence and report), ensuring the "System" persona from the text file is preserved while the "Format" constraints are enforced.
-- [ ] **Task: Implement Prompt Loader (TDD)**
+- [x] **Task: Implement Prompt Loader (TDD)**
     - [ ] Create test `backend/tests/test_prompt_loader.py`.
     - [ ] Define requirements: Load YAML, handle missing file (default/error), support hot-reload (check file mtime or load on call).
     - [ ] Implement `PromptService` or helper in `backend/app/services/prompt_service.py`.

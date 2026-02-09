@@ -88,31 +88,18 @@ class AIService:
         if not self.client:
             return [{"item": "Evidence analysis unavailable", "status": "missing"}]
 
-        prompt = f"""
-        你是一名出色的法律NLP专家，擅长从案情描述中提取关键信息并规划证据清单。
-        
-        【任务目标】
-        请仔细分析以下案情描述，列出3-5项对案件胜诉最关键的证据材料。
-
-        【分析要求】
-        1. 基于案情描述，识别用户可能已经提及或拥有的证据，标记为 "available"。
-        2. 识别为了证明案件事实还需要补充收集的证据，标记为 "missing"。
-        3. 确保证据清单的具体性（例如：不要只说"合同"，要说"劳动合同原件"或"借款协议"）。
-        4. 每一项证据都应是具体、可收集的文件或材料。
-
-        【输出格式】
-        请直接输出一个JSON数组，不要包含任何其他解释或Markdown标记。
-        数组中的每个元素必须包含 "item" (证据名称) 和 "status" (状态: "available" 或 "missing") 两个字段。
-
-        示例：
-        [
-            {{"item": "劳动合同原件", "status": "available"}}, 
-            {{"item": "银行转账记录", "status": "missing"}}
-        ]
-        
-        案情描述：
-        {case_description}
-        """
+        prompt_template = self.prompt_service.get_prompt("evidence_analysis")
+        if prompt_template and "{case_description}" in prompt_template:
+            prompt = prompt_template.format(case_description=case_description)
+        else:
+            # Fallback if prompt missing or invalid
+            logger.warning("Using fallback prompt for evidence analysis")
+            prompt = f"""
+            Analyze the following case description and list 3-5 key pieces of evidence needed.
+            Output JSON array: [{{"item": "name", "status": "available/missing"}}]
+            
+            Case: {case_description}
+            """
 
         try:
             response = await self.client.chat.completions.create(

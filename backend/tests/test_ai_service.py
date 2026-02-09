@@ -126,3 +126,27 @@ async def test_chat_uses_prompt_service():
         system_message = messages[0]['content']
         assert "Custom System Prompt" in system_message
         assert "Test Context" in system_message
+
+@pytest.mark.asyncio
+async def test_analyze_evidence_uses_prompt_service():
+    mock_client = AsyncMock()
+    mock_completion = MagicMock()
+    mock_completion.choices = [MagicMock(message=MagicMock(content='[{"item": "Test Evidence", "status": "missing"}]'))]
+    mock_client.chat.completions.create.return_value = mock_completion
+    
+    with patch('app.services.ai_service.PromptService') as MockPromptService:
+        mock_prompt_service = MockPromptService.return_value
+        mock_prompt_service.get_prompt.return_value = "Evidence Prompt {case_description}"
+        
+        service = AIService()
+        service.client = mock_client
+        
+        await service.analyze_evidence_needs("Test Description")
+        
+        mock_prompt_service.get_prompt.assert_called_with("evidence_analysis")
+        
+        call_args = mock_client.chat.completions.create.call_args
+        messages = call_args.kwargs['messages']
+        user_message = messages[0]['content']
+        assert "Evidence Prompt" in user_message
+        assert "Test Description" in user_message

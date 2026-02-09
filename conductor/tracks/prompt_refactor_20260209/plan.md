@@ -20,7 +20,7 @@
     - [ ] Update `backend/tests/test_ai_service.py` to verify the new system prompt is being used (mocking the OpenAI call or checking the constructed messages).
     - [ ] Modify `backend/app/services/ai_service.py` to use `PromptService` for the `chat` method.
     - [ ] Map `## 生成法律问题` from YAML to the chat context.
-- [ ] **Task: Refactor Evidence Analysis Prompt**
+- [x] **Task: Refactor Evidence Analysis Prompt**
     - [ ] Update `backend/tests/test_ai_service.py` to ensure JSON structure resilience.
     - [ ] Modify `backend/app/services/ai_service.py` to use `PromptService` for `analyze_evidence_needs`.
     - [ ] Ensure the prompt template in YAML includes the `[{"item": "...", "status": "..."}]` JSON instruction.

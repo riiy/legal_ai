@@ -1,10 +1,12 @@
-
-from openai import AsyncOpenAI
-from app.config import settings
 import json
 import re
 import logging
+
+from openai import AsyncOpenAI
 from typing import Optional
+
+from app.config import settings
+from app.services.case_tags_service import CaseTagsService
 
 logger = logging.getLogger(__name__)
 
@@ -150,7 +152,6 @@ class AIService:
         evidence = case_data.get("evidence", [])
         
         # Get available tags to help AI choose the right category
-        from app.services.case_tags_service import CaseTagsService
         tags_service = CaseTagsService()
         flattened_tags = []
         def get_leaf_names(nodes):
@@ -162,7 +163,7 @@ class AIService:
                     names.extend(get_leaf_names(node["children"]))
             return names
         
-        all_tags = get_leaf_names(tags_service.get_tags())
+        all_tags = get_leaf_names(tags_service.get_tags(max_depth=2))
         tags_hint = ", ".join(all_tags[:100]) # Give some examples but not all to avoid token bloat
         
         evidence_list = ', '.join([e['name'] for e in evidence]) if evidence else '暂无'

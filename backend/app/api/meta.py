@@ -11,4 +11,4 @@ def get_case_tags():
     Get the hierarchical structure of case tags (causes of action).
     """
     service = CaseTagsService()
-    return service.get_tags(max_depth=2)
+    return service.get_tags(max_depth=3)

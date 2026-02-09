@@ -163,7 +163,7 @@ class AIService:
                     names.extend(get_leaf_names(node["children"]))
             return names
         
-        all_tags = get_leaf_names(tags_service.get_tags(max_depth=2))
+        all_tags = get_leaf_names(tags_service.get_tags(max_depth=3))
         tags_hint = ", ".join(all_tags[:100]) # Give some examples but not all to avoid token bloat
         
         evidence_list = ', '.join([e['name'] for e in evidence]) if evidence else '暂无'
@@ -181,7 +181,7 @@ class AIService:
 
         - "title": 案件标题（20字以内，简明扼要概括核心纠纷，如"劳动合同纠纷：拖欠工资"）
 
-        - "summary": 案情事实概要（100字以内，使用法律文书风格，客观陈述事实）
+        - "summary": 案情事实概要（200字以内，使用法律文书风格，客观陈述事实）
         
         - "analysis": 法律分析（需包含以下要素）：
           * 适用的法律法规（引用完整名称，如《中华人民共和国民法典》第XXX条）
@@ -202,7 +202,7 @@ class AIService:
         
         - "next_steps": 建议措施列表（按优先级排序，注意提醒重要时效，如诉讼时效、仲裁时效等）
         
-        - "legal_field": 案件所属法律领域。常见分类包括：婚姻家庭、劳动纠纷、交通事故、民间借贷、房产纠纷、刑事辩护、合同纠纷、侵权损害等。请优先从以下列表中选择最合适的一项：{tags_hint}
+        - "legal_field": 案件所属法律领域。常见分类包括：婚姻家庭、、交通事故、民间借贷、房产纠纷、刑事辩护、合同纠纷、侵权损害等。请优先从以下列表中选择最合适的一项：{tags_hint}
         
         - "success_justification": 胜诉概率依据说明列表（每条简短，需引用具体法律规定或司法实践）
 

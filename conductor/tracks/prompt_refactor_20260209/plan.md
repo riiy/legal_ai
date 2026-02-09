@@ -31,8 +31,8 @@
 - [x] **Task: Conductor - User Manual Verification 'Refactor AI Service' (Protocol in workflow.md)**
 
 ## Phase 3: Final Verification
-- [ ] **Task: Full Suite Regression**
+- [x] **Task: Full Suite Regression**
     - [ ] Run `uv run pytest` to ensure no regressions in other services.
-- [ ] **Task: Manual Hot-Reload Check**
+- [x] **Task: Manual Hot-Reload Check**
     - [ ] Manually modify `prompts.yaml` while the server is running and verify the next request picks up the change.
-- [ ] **Task: Conductor - User Manual Verification 'Final Verification' (Protocol in workflow.md)**
+- [x] **Task: Conductor - User Manual Verification 'Final Verification' (Protocol in workflow.md)**

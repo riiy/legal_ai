@@ -16,7 +16,7 @@
 - [x] **Task: Conductor - User Manual Verification 'Infrastructure & Configuration' (Protocol in workflow.md)**
 
 ## Phase 2: Refactor AI Service
-- [ ] **Task: Refactor Chat Prompt**
+- [x] **Task: Refactor Chat Prompt**
     - [ ] Update `backend/tests/test_ai_service.py` to verify the new system prompt is being used (mocking the OpenAI call or checking the constructed messages).
     - [ ] Modify `backend/app/services/ai_service.py` to use `PromptService` for the `chat` method.
     - [ ] Map `## 生成法律问题` from YAML to the chat context.

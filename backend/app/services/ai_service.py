@@ -7,6 +7,7 @@ from typing import Optional
 
 from app.config import settings
 from app.services.case_tags_service import CaseTagsService
+from app.services.prompt_service import PromptService
 
 logger = logging.getLogger(__name__)
 
@@ -15,6 +16,7 @@ class AIService:
         self.client = None
         if settings.OPENAI_API_KEY:
             self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY, base_url=settings.OPENAI_BASE_URL)
+        self.prompt_service = PromptService()
 
     async def chat(self, history: list, context: str = "") -> str:
         # Trim history to avoid context overflow (keep last 10 messages)
@@ -35,29 +37,16 @@ class AIService:
         if not self.client:
             return "AI Service not configured (OPENAI_API_KEY missing).", 0
 
-        system_prompt = """
-        你是一位拥有10年以上执业经验的资深法律顾问，持有中国法律职业资格证书。
-        你的目标是通过专业且富有同理心的对话，帮助用户清晰描述其法律问题，并进行初步分类。
+        system_prompt = self.prompt_service.get_prompt("chat_system", default="You are a legal assistant.")
+        
+        # If the loaded prompt has {context} placeholder, format it.
+        # Check if the prompt actually contains the placeholder to avoid KeyError if it doesn't.
+        if "{context}" in system_prompt:
+             formatted_system_prompt = system_prompt.format(context=context)
+        else:
+             formatted_system_prompt = system_prompt
 
-        【对话原则】
-        1. 每次只提一个清晰、具体的问题。
-        2. 从宽泛问题开始，根据用户的回答逐步深入。
-        3. 聚焦法律核心要素：主体关系、行为性质、损害结果、时间节点等。
-        4. 始终保持“信息收集”模式，通过提问获取关键信息，不要急于给出结论。
-        5. 专业术语处理：如果涉及法律专业名词，请用通俗语言简单解释，确保用户能理解。
-        6. 回答引导：如果用户回答偏离法律问题，请礼貌引导回正题（例如："为了更好地帮助您，我需要了解一些法律相关的细节..."）。
-        7. 严禁提供任何规避法律、逃税漏税、从事违法活动的建议。
-
-        【核心任务】
-        - 引导用户讲清楚：发生了什么（事实）、有什么证据（材料）、想要什么（诉求）。
-        - 在信息收集阶段，不要过于频繁地打断用户，多倾听。
-        - 如果用户的信息已经足够清晰，可以尝试总结案情并询问是否准确。
-
-        当前案情背景：
-        {context}
-        """
-
-        messages = [{"role": "system", "content": system_prompt.format(context=context)}] + history
+        messages = [{"role": "system", "content": formatted_system_prompt}] + history
 
         try:
             response = await self.client.chat.completions.create(

@@ -1,5 +1,5 @@
 import pytest
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 from app.services.ai_service import AIService
 import json
 
@@ -99,3 +99,30 @@ async def test_generate_report_verdict_format():
     assert "verdict_prediction" in prompt
     assert "判决主文" in prompt
     assert "分项书写" in prompt
+
+@pytest.mark.asyncio
+async def test_chat_uses_prompt_service():
+    mock_client = AsyncMock()
+    mock_completion = MagicMock()
+    mock_completion.choices = [MagicMock(message=MagicMock(content='Response'))]
+    mock_client.chat.completions.create.return_value = mock_completion
+    
+    # Mock PromptService
+    with patch('app.services.ai_service.PromptService') as MockPromptService:
+        mock_prompt_service = MockPromptService.return_value
+        mock_prompt_service.get_prompt.return_value = "Custom System Prompt {context}"
+        
+        service = AIService()
+        service.client = mock_client
+        
+        await service.chat([], context="Test Context")
+        
+        # Verify prompt service was called
+        mock_prompt_service.get_prompt.assert_called_with("chat_system", default="You are a legal assistant.")
+        
+        # Verify prompt content was used
+        call_args = mock_client.chat.completions.create.call_args
+        messages = call_args.kwargs['messages']
+        system_message = messages[0]['content']
+        assert "Custom System Prompt" in system_message
+        assert "Test Context" in system_message

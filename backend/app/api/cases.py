@@ -11,6 +11,9 @@ from app.schemas import CaseCreate, CaseResponse, CaseListResponse, ChatRequest
 from app.auth_utils import get_current_user
 from app.services.ai_service import ai_service
 from app.services.point_service import point_service
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/cases", tags=["cases"])
 
@@ -237,3 +240,67 @@ async def generate_case_report(
     await db.commit()
     
     return report
+
+@router.post("/{case_id}/verdict", response_model=dict)
+async def generate_case_verdict(
+    case_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.user_id == current_user.id))
+    case = result.scalars().first()
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found")
+
+    # Check points balance - detailed verdict is a premium feature
+    # Using a higher cost for this, e.g., 50 points (hardcoded for now or use service)
+    VERDICT_COST = 50 
+    
+    # Check if user has enough points
+    # accessing point_service to check balance
+    current_balance = await point_service.get_user_balance(current_user.id, db)
+    if current_balance < VERDICT_COST:
+         raise HTTPException(
+            status_code=402,
+            detail=f"积分不足，生成模拟判决书需要 {VERDICT_COST} 积分。请前去获取更多积分。"
+        )
+
+    # Prepare data for AI
+    description = "\n".join([f"{m['role']}: {m['content']}" for m in case.conversation])
+    case_data = {
+        "description": description,
+        "evidence": case.evidence,
+        "summary": case.analysis.get("summary") if case.analysis else "",
+        "legal_field": case.analysis.get("legal_field") if case.analysis else ""
+    }
+    
+    verdict_text = await ai_service.generate_verdict(case_data)
+    
+    # Store in case analysis
+    if not case.analysis:
+        case.analysis = {}
+    
+    # We need to clone the analysis dict to ensure SQLAlchemy detects the change to the JSON field
+    new_analysis = dict(case.analysis)
+    new_analysis["detailed_verdict"] = verdict_text
+    case.analysis = new_analysis
+    
+    # Deduct points
+    try:
+        await point_service.consume_points(
+            account_type="user",
+            account_id=current_user.id, 
+            amount=VERDICT_COST, 
+            transaction_type="VERDICT_GENERATION",
+            reference_id=case.id,
+            description=f"生成案件 {case.title or case_id} 的模拟判决书",
+            db=db
+        )
+    except Exception as e:
+        logger.error(f"Failed to deduct points for verdict generation: {e}")
+        # Consider whether to fail the request or just log it. For now, log.
+
+    db.add(case)
+    await db.commit()
+    
+    return {"verdict": verdict_text}

@@ -102,6 +102,7 @@ class CaseAnalysis(BaseModel):
     analysis: str
     win_rate: str
     verdict_prediction: str
+    detailed_verdict: Optional[str] = None
     next_steps: List[str]
     legal_field: str
     success_justification: List[str]

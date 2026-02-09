@@ -182,6 +182,36 @@ class AIService:
             logger.error(f"Report Generation Error: {e}", exc_info=True)
             return {"error": "Failed to generate report"}
 
+    async def generate_verdict(self, case_data: dict) -> str:
+        """
+        Generates a detailed simulated judgment verdict.
+        Returns the verdict text string.
+        """
+        if not self.client:
+            return "AI Service not configured"
+
+        # Serialize case_data to JSON for the prompt
+        case_data_json = json.dumps(case_data, indent=2, ensure_ascii=False)
+        
+        # Get prompt
+        prompt_template = self.prompt_service.get_prompt("verdict_generation")
+        if prompt_template and "{case_data_json}" in prompt_template:
+             prompt = prompt_template.format(case_data_json=case_data_json)
+        else:
+             logger.warning("Using fallback prompt for verdict generation")
+             prompt = f"Please generate a detailed simulated judgment for the following case data: {case_data_json}"
+
+        try:
+             response = await self.client.chat.completions.create(
+                model=settings.OPENAI_MODEL, # potentially use a better model if available, but stick to standard for now
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.5
+            )
+             return response.choices[0].message.content
+        except Exception as e:
+             logger.error(f"Verdict Generation Error: {e}", exc_info=True)
+             return "Failed to generate verdict."
+
     def _parse_json(self, content: str):
         """
         Robust JSON parser that handles code blocks and string cleanup.

@@ -28,7 +28,7 @@
     - [ ] Update `backend/tests/test_ai_service.py`.
     - [ ] Modify `backend/app/services/ai_service.py` to use `PromptService` for `generate_report`.
     - [ ] Construct the final prompt by combining the "Judgment" and "Description" sections from YAML, but **strictly** appending the existing JSON schema requirement (`title`, `summary`, `win_rate`, `verdict_prediction`, etc.) to ensure the frontend doesn't break.
-- [ ] **Task: Conductor - User Manual Verification 'Refactor AI Service' (Protocol in workflow.md)**
+- [x] **Task: Conductor - User Manual Verification 'Refactor AI Service' (Protocol in workflow.md)**
 
 ## Phase 3: Final Verification
 - [ ] **Task: Full Suite Regression**

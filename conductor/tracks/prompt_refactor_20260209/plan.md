@@ -13,7 +13,7 @@
     - [ ] Create test `backend/tests/test_prompt_loader.py`.
     - [ ] Define requirements: Load YAML, handle missing file (default/error), support hot-reload (check file mtime or load on call).
     - [ ] Implement `PromptService` or helper in `backend/app/services/prompt_service.py`.
-- [ ] **Task: Conductor - User Manual Verification 'Infrastructure & Configuration' (Protocol in workflow.md)**
+- [x] **Task: Conductor - User Manual Verification 'Infrastructure & Configuration' (Protocol in workflow.md)**
 
 ## Phase 2: Refactor AI Service
 - [ ] **Task: Refactor Chat Prompt**

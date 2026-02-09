@@ -96,7 +96,7 @@ class AIService:
             logger.warning("Using fallback prompt for evidence analysis")
             prompt = f"""
             Analyze the following case description and list 3-5 key pieces of evidence needed.
-            Output JSON array: [{{"item": "name", "status": "available/missing"}}]
+            Output JSON array: [{{"item": "name", "status": "available/missing", "proof_objective": "purpose of evidence"}}]
             
             Case: {case_description}
             """
@@ -163,7 +163,7 @@ class AIService:
             # Fallback prompt
             logger.warning("Using fallback prompt for case report")
             prompt = f"""
-            Analyze the following case and generate a JSON report with title, summary, analysis, win_rate, verdict_prediction, next_steps, legal_field, success_justification, disclaimer.
+            Analyze the following case and generate a JSON report with title, summary, analysis (legal syllogism), win_rate, verdict_prediction (standard civil judgment format), next_steps, legal_field, success_justification, disclaimer.
             
             Case: {description}
             Evidence: {evidence_list}

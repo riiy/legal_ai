@@ -19,6 +19,7 @@
 -   **AI Integration:** OpenAI SDK 2.15+
 -   **Authentication:** python-jose 3.5+ (JWT), Argon2 (Hashing)
 -   **Email:** aiosmtplib 5.1+
+-   **Configuration:** PyYAML 6.0+
 
 ## Infrastructure & DevOps
 -   **Deployment:** Ansible

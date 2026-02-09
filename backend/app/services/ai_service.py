@@ -152,56 +152,23 @@ class AIService:
         
         evidence_list = ', '.join([e['name'] for e in evidence]) if evidence else '暂无'
         
-        prompt = f"""
-        你是一名公正、中立、严谨的法官。你的唯一目标是依据提供的案件材料和法律原则，对案件进行模拟审理并作出专业分析。
-        
-        【案情描述】
-        {description}
-
-        【已提交证据】
-        {evidence_list}
-
-        【核心原则】
-        1. 公正中立：不预设立场，不偏袒任何一方。
-        2. 以事实为依据：严格基于上述案情和证据，不虚构事实。
-        3. 以法律为准绳：引用《中华人民共和国民法典》等现行法律法规。
-        4. 逻辑严密：分析过程层层递进，事实认定清楚，法律适用准确。
-
-        【任务要求】
-        请生成一份专业的案件分析报告，必须严格为JSON格式，包含以下字段：
-
-        1. "title": 案件标题（20字以内，简明扼要概括核心纠纷）。
-        2. "summary": 案情事实概要（200字以内）。请提取关键事实要素(Who, When, Where, What, How)，按时间顺序重构故事线，语言客观。
-        3. "analysis": 法律分析（核心部分）。
-           - 必须包含：法律关系定性、举证责任分配、核心争议焦点。
-           - 必须运用【法律三段论】：大前提（法律规定）-> 小前提（案件事实）-> 结论。
-           - 明确指出案件的优势点和风险点。
-        4. "win_rate": 胜诉概率评估（如"75%"）。需综合考虑证据完整性、法律适用明确性和司法实践倾向。
-        5. "verdict_prediction": 模拟判决主文。
-           - 必须严格模拟法院民事判决书的"判决如下"部分，分项书写。
-           - 格式标准："一、被告XX于本判决生效之日起十日内支付原告XX..."; "二、驳回原告的其他诉讼请求。"
-           - 涉及金钱给付的，需明确金额和计算方式。
-        6. "next_steps": 建议措施列表（3-5条）。按优先级排序，包含具体的行动指引（如"保存微信记录"、"申请财产保全"）和时效提醒。
-        7. "legal_field": 案件所属法律领域。请从以下列表中选择最合适的一项：{tags_hint}
-        8. "success_justification": 胜诉/败诉概率的依据说明列表（每条简短有力，引用法律或事实）。
-        9. "disclaimer": 固定文本 "本报告由AI辅助生成，仅供参考，不构成正式法律意见。具体案情请咨询专业律师。"
-
-        【输出格式】
-        请直接输出JSON对象，不要包含Markdown代码块标记或其他文本。
-
-        示例结构（仅供参考结构，内容需根据实际案情生成）：
-        {{
-            "title": "...",
-            "summary": "...",
-            "analysis": "...",
-            "win_rate": "...",
-            "verdict_prediction": "...",
-            "next_steps": ["..."],
-            "legal_field": "...",
-            "success_justification": ["..."],
-            "disclaimer": "..."
-        }}
-        """
+        prompt_template = self.prompt_service.get_prompt("case_report")
+        if prompt_template:
+            prompt = prompt_template.format(
+                description=description,
+                evidence_list=evidence_list,
+                tags_hint=tags_hint
+            )
+        else:
+            # Fallback prompt
+            logger.warning("Using fallback prompt for case report")
+            prompt = f"""
+            Analyze the following case and generate a JSON report with title, summary, analysis, win_rate, verdict_prediction, next_steps, legal_field, success_justification, disclaimer.
+            
+            Case: {description}
+            Evidence: {evidence_list}
+            Tags Hint: {tags_hint}
+            """
         
         try:
              response = await self.client.chat.completions.create(

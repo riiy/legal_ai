@@ -24,7 +24,7 @@
     - [ ] Update `backend/tests/test_ai_service.py` to ensure JSON structure resilience.
     - [ ] Modify `backend/app/services/ai_service.py` to use `PromptService` for `analyze_evidence_needs`.
     - [ ] Ensure the prompt template in YAML includes the `[{"item": "...", "status": "..."}]` JSON instruction.
-- [ ] **Task: Refactor Case Report Prompt**
+- [x] **Task: Refactor Case Report Prompt**
     - [ ] Update `backend/tests/test_ai_service.py`.
     - [ ] Modify `backend/app/services/ai_service.py` to use `PromptService` for `generate_report`.
     - [ ] Construct the final prompt by combining the "Judgment" and "Description" sections from YAML, but **strictly** appending the existing JSON schema requirement (`title`, `summary`, `win_rate`, `verdict_prediction`, etc.) to ensure the frontend doesn't break.

@@ -36,6 +36,7 @@ interface Analysis {
   verdictPrediction?: string; // Add optional field from backend
   legalField?: string;
   successJustification?: string[];
+  nextSteps?: string[];
 }
 
 
@@ -102,7 +103,8 @@ export function CaseAnalysis({
         verdict: data.verdict_prediction || data.verdict,
         detailedVerdict: data.detailed_verdict,
         legalField: data.legal_field,
-        successJustification: data.success_justification || []
+        successJustification: data.success_justification || [],
+        nextSteps: data.next_steps || []
       };
 
       onUpdateAnalysis(analysis);
@@ -296,36 +298,74 @@ export function CaseAnalysis({
             <h2 className="font-semibold text-gray-900">案情分析报告</h2>
           </div>
 
-          <div className="prose max-w-none">
+          <div className="prose max-w-none mb-6">
             <MarkdownRenderer content={caseData.analysis.summary} className="text-gray-700 leading-relaxed" />
           </div>
 
-          {/* Key Points */}
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <CheckCircle className="w-5 h-5 text-green-600" />
-                <h4 className="font-medium text-green-900">证据充分</h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            {/* Key Reasons */}
+            {caseData.analysis.successJustification && caseData.analysis.successJustification.length > 0 && (
+              <div className="bg-blue-50/50 rounded-lg p-5 border border-blue-100">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+                  胜败诉关键理由
+                </h3>
+                <ul className="space-y-2">
+                  {caseData.analysis.successJustification.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-sm text-gray-700">
+                      <span className="text-blue-500 mt-0.5">•</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <p className="text-sm text-green-700">
+            )}
+
+            {/* Action Recommendations */}
+            {caseData.analysis.nextSteps && caseData.analysis.nextSteps.length > 0 && (
+              <div className="bg-green-50/50 rounded-lg p-5 border border-green-100">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-600"></span>
+                  后续行动建议
+                </h3>
+                <ul className="space-y-2">
+                  {caseData.analysis.nextSteps.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-sm text-gray-700">
+                      <span className="text-green-500 mt-0.5 font-bold">{idx + 1}.</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {/* Key Points */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <CheckCircle className="w-5 h-5 text-gray-600" />
+                <h4 className="font-medium text-gray-900">证据充分</h4>
+              </div>
+              <p className="text-sm text-gray-700">
                 已提交{caseData.evidence.length}项证据材料
               </p>
             </div>
 
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
               <div className="flex items-center gap-2 mb-2">
-                <Clock className="w-5 h-5 text-blue-600" />
-                <h4 className="font-medium text-blue-900">预计周期</h4>
+                <Clock className="w-5 h-5 text-gray-600" />
+                <h4 className="font-medium text-gray-900">预计周期</h4>
               </div>
-              <p className="text-sm text-blue-700">一审约3-6个月</p>
+              <p className="text-sm text-gray-700">一审约3-6个月</p>
             </div>
 
-            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
               <div className="flex items-center gap-2 mb-2">
-                <DollarSign className="w-5 h-5 text-purple-600" />
-                <h4 className="font-medium text-purple-900">诉讼成本</h4>
+                <DollarSign className="w-5 h-5 text-gray-600" />
+                <h4 className="font-medium text-gray-900">诉讼成本</h4>
               </div>
-              <p className="text-sm text-purple-700">评估中等水平</p>
+              <p className="text-sm text-gray-700">评估中等水平</p>
             </div>
           </div>
         </div>

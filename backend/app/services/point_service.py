@@ -1529,7 +1529,8 @@ class PointService:
         user_id: str,
         case_id: str,
         tokens_used: int,
-        db: AsyncSession
+        db: AsyncSession,
+        description_prefix: str = "案件对话"
     ) -> Optional[CasePointUsage]:
         """消耗案件创建的token并扣除积分"""
         tokens_per_point = await self._get_setting("token_cost_ratio", db)
@@ -1545,9 +1546,9 @@ class PointService:
             points_cost,
             "case_chat",
             case_id,
-            f"案件对话消耗{tokens_used}tokens",
+            f"{description_prefix}消耗{tokens_used}tokens",
             db,
-            operation_id=f"case_chat_{case_id}_{user_id}_{tokens_used}"  # Unique operation ID for case chat
+            operation_id=f"case_chat_{case_id}_{user_id}_{tokens_used}_{description_prefix}_{int(time.time())}"  # Unique operation ID
         )
 
         # 记录消耗

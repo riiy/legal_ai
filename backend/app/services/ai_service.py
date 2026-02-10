@@ -80,13 +80,13 @@ class AIService:
                 return val
         return None
 
-    async def analyze_evidence_needs(self, case_description: str) -> list[dict]:
+    async def analyze_evidence_needs(self, case_description: str) -> tuple[list[dict], int]:
         """
         Analyzes the case description to suggest a list of evidence with initial status.
         Returns a list of dicts: [{"item": "Name", "status": "available" | "missing"}]
         """
         if not self.client:
-            return [{"item": "Evidence analysis unavailable", "status": "missing"}]
+            return [{"item": "Evidence analysis unavailable", "status": "missing"}], 0
 
         prompt_template = self.prompt_service.get_prompt("evidence_analysis")
         if prompt_template and "{case_description}" in prompt_template:
@@ -111,26 +111,30 @@ class AIService:
             content = response.choices[0].message.content
             data = self._parse_json(content)
             
+            tokens_used = 0
+            if hasattr(response, 'usage') and response.usage:
+                tokens_used = response.usage.total_tokens
+            
             if isinstance(data, list):
-                return data
+                return data, tokens_used
             
             # If wrapped in a key (common with json_object mode)
             if isinstance(data, dict) and data:
                 first_key = list(data.keys())[0]
                 if isinstance(data[first_key], list):
-                    return data[first_key]
+                    return data[first_key], tokens_used
                 
-            return []
+            return [], tokens_used
         except Exception as e:
             logger.error(f"OpenAI Evidence Error: {e}", exc_info=True)
-            return [{"item": "Error gathering evidence suggestions", "status": "missing"}]
+            return [{"item": "Error gathering evidence suggestions", "status": "missing"}], 0
 
-    async def generate_report(self, case_data: dict) -> dict:
+    async def generate_report(self, case_data: dict) -> tuple[dict, int]:
         """
         Generates a case analysis report including win rate and verification.
         """
         if not self.client:
-            return {"error": "AI Service not configured"}
+            return {"error": "AI Service not configured"}, 0
             
         description = case_data.get("description", "")
         evidence = case_data.get("evidence", [])
@@ -171,16 +175,22 @@ class AIService:
             """
         
         try:
-             response = await self.client.chat.completions.create(
+            response = await self.client.chat.completions.create(
                 model=settings.OPENAI_MODEL,
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.4,
                 response_format={"type": "json_object"}
             )
-             return self._parse_json(response.choices[0].message.content)
+             
+            tokens_used = 0
+            if hasattr(response, 'usage') and response.usage:
+                tokens_used = response.usage.total_tokens
+                
+            report_data = self._parse_json(response.choices[0].message.content)
+            return report_data, tokens_used
         except Exception as e:
             logger.error(f"Report Generation Error: {e}", exc_info=True)
-            return {"error": "Failed to generate report"}
+            return {"error": "Failed to generate report"}, 0
 
     async def generate_verdict(self, case_data: dict) -> str:
         """

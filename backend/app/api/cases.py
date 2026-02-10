@@ -204,11 +204,31 @@ async def analyze_evidence_needs(
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
         
+    # 检查用户积分余额
+    if not await point_service.can_user_create_case(current_user.id, db):
+         raise HTTPException(
+            status_code=402,
+            detail="积分不足，无法分析证据需求。请通过邀请好友或每日打卡获取积分。"
+        )
+
     # Compile case description from conversation
     description = "\n".join([f"{m['role']}: {m['content']}" for m in case.conversation])
     
-    suggestions = await ai_service.analyze_evidence_needs(description)
+    suggestions, tokens_used = await ai_service.analyze_evidence_needs(description)
     
+    # Deduct points if tokens were used
+    if tokens_used > 0:
+        try:
+            await point_service.consume_case_tokens(
+                current_user.id, 
+                case_id, 
+                tokens_used, 
+                db, 
+                description_prefix="案件证据分析"
+            )
+        except Exception as e:
+            logger.error(f"Failed to deduct points for evidence analysis on case {case_id}: {e}")
+
     # We could store this in the case object if we had a field, or just return it
     # For now, let's just return it to the frontend
     return {"suggestions": suggestions}
@@ -224,6 +244,13 @@ async def generate_case_report(
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
 
+    # 检查用户积分余额
+    if not await point_service.can_user_create_case(current_user.id, db):
+        raise HTTPException(
+            status_code=402,
+            detail="积分不足，无法生成报告。请通过邀请好友或每日打卡获取积分。"
+        )
+
     # Prepare data for AI
     description = "\n".join([f"{m['role']}: {m['content']}" for m in case.conversation])
     case_data = {
@@ -231,7 +258,24 @@ async def generate_case_report(
         "evidence": case.evidence
     }
     
-    report = await ai_service.generate_report(case_data)
+    report, tokens_used = await ai_service.generate_report(case_data)
+    logger.info(f"Report generation for case {case_id} consumed {tokens_used} tokens.")
+    
+    # Deduct points if tokens were used
+    if tokens_used > 0:
+        try:
+            await point_service.consume_case_tokens(
+                current_user.id, 
+                case_id, 
+                tokens_used, 
+                db, 
+                description_prefix="案件报告生成"
+            )
+        except Exception as e:
+            logger.error(f"Failed to deduct points for report generation on case {case_id}: {e}")
+            # We choose not to fail the request if point deduction fails after successful generation,
+            # but we log the error.
+
     
     case.analysis = report
     case.win_rate = ai_service.extract_win_rate(report.get("win_rate", ""))

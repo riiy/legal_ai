@@ -126,6 +126,7 @@ class PointsMetricsCollector:
             handler.setFormatter(formatter)
             self.logger.addHandler(handler)
             self.logger.setLevel(logging.INFO)
+            self.logger.propagate = False
     
     def record_operation_start(
         self,

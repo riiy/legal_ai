@@ -34,6 +34,7 @@ class PointsAuditLogger:
             handler.setFormatter(formatter)
             self.logger.addHandler(handler)
             self.logger.setLevel(logging.INFO)
+            self.logger.propagate = False
     
     async def log_operation_start(
         self,

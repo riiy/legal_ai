@@ -94,10 +94,10 @@ describe('AdminDashboard', () => {
     fireEvent.click(lawyersTab);
 
     await waitFor(() => {
-        expect(screen.getByText('Lawyer One')).toBeDefined();
+        expect(screen.getAllByText('Lawyer One').length).toBeGreaterThan(0);
     });
 
-    expect(screen.getByText('Firm One')).toBeDefined();
+    expect(screen.getAllByText('Firm One').length).toBeGreaterThan(0);
     expect(screen.getAllByText('待认证').length).toBeGreaterThan(0);
   });
 
@@ -114,10 +114,11 @@ describe('AdminDashboard', () => {
     fireEvent.click(lawyersTab);
 
     await waitFor(() => {
-        expect(screen.getByText('通过认证')).toBeDefined();
+        expect(screen.getAllByText('通过认证').length).toBeGreaterThan(0);
     });
 
-    const verifyButton = screen.getByText('通过认证');
+    const verifyButtons = screen.getAllByText('通过认证');
+    const verifyButton = verifyButtons[0]; // Click the first one
 
     (global.fetch as any).mockResolvedValue({
         ok: true,

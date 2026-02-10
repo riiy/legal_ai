@@ -297,16 +297,14 @@ async def generate_case_verdict(
         raise HTTPException(status_code=404, detail="Case not found")
 
     # Check points balance - detailed verdict is a premium feature
-    # Using a higher cost for this, e.g., 50 points (hardcoded for now or use service)
-    VERDICT_COST = 50 
+    # Using token based cost now
     
     # Check if user has enough points
     # accessing point_service to check balance
-    current_balance = await point_service.get_user_balance(current_user.id, db)
-    if current_balance < VERDICT_COST:
+    if not await point_service.can_user_create_case(current_user.id, db):
          raise HTTPException(
             status_code=402,
-            detail=f"积分不足，生成模拟判决书需要 {VERDICT_COST} 积分。请前去获取更多积分。"
+            detail="积分不足，无法生成模拟判决书。请通过邀请好友或每日打卡获取积分。"
         )
 
     # Prepare data for AI
@@ -318,7 +316,7 @@ async def generate_case_verdict(
         "legal_field": case.analysis.get("legal_field") if case.analysis else ""
     }
     
-    verdict_text = await ai_service.generate_verdict(case_data)
+    verdict_text, tokens_used = await ai_service.generate_verdict(case_data)
     
     # Store in case analysis
     if not case.analysis:
@@ -330,19 +328,18 @@ async def generate_case_verdict(
     case.analysis = new_analysis
     
     # Deduct points
-    try:
-        await point_service.consume_points(
-            account_type="user",
-            account_id=current_user.id, 
-            amount=VERDICT_COST, 
-            transaction_type="VERDICT_GENERATION",
-            reference_id=case.id,
-            description=f"生成案件 {case.title or case_id} 的模拟判决书",
-            db=db
-        )
-    except Exception as e:
-        logger.error(f"Failed to deduct points for verdict generation: {e}")
-        # Consider whether to fail the request or just log it. For now, log.
+    if tokens_used > 0:
+        try:
+            await point_service.consume_case_tokens(
+                current_user.id, 
+                case_id, 
+                tokens_used, 
+                db, 
+                description_prefix="模拟判决书生成"
+            )
+        except Exception as e:
+            logger.error(f"Failed to deduct points for verdict generation: {e}")
+            # Consider whether to fail the request or just log it. For now, log.
 
     db.add(case)
     await db.commit()

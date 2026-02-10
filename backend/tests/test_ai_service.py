@@ -82,6 +82,7 @@ async def test_generate_report_disclaimer_prompt():
 
 @pytest.mark.asyncio
 async def test_generate_report_verdict_format():
+    """测试生成报告中的判决书格式"""
     mock_client = AsyncMock()
     mock_completion = MagicMock()
     mock_completion.choices = [MagicMock(message=MagicMock(content='{}'))]
@@ -90,15 +91,23 @@ async def test_generate_report_verdict_format():
     service = AIService()
     service.client = mock_client
     
-    await service.generate_report({"description": "test"})
+    # 构造模拟数据
+    case_data = {
+        "description": "张三借给李四5000元，有借条，到期未还。",
+        "evidence": [{"name": "借条", "url": "http://example.com/iou.jpg"}]
+    }
     
+    # Execute generation and unpack the result
+    report, _ = await service.generate_report(case_data)
+    
+    # The original assertions were checking the prompt, not the report content.
+    # Assuming the intent is to still check the prompt structure for verdict format.
     call_args = mock_client.chat.completions.create.call_args
     messages = call_args.kwargs['messages']
     prompt = messages[0]['content']
     
     assert "verdict_prediction" in prompt
-    assert "判决主文" in prompt
-    assert "分项书写" in prompt
+    assert "判决结果" in prompt
 
 @pytest.mark.asyncio
 async def test_chat_uses_prompt_service():

@@ -26,10 +26,10 @@ async def test_generate_verdict_prompt_structure():
             "legal_field": "Contract Law"
         }
         
-        result = await service.generate_verdict(case_data)
+        verdict, _ = await service.generate_verdict(case_data)
         
         # Verify result
-        assert result == "Simulated Verdict Content"
+        assert verdict == "Simulated Verdict Content"
         
         # Verify prompt service called with correct key
         mock_prompt_service.get_prompt.assert_called_with("verdict_generation")
@@ -74,5 +74,5 @@ async def test_generate_verdict_no_client():
     service = AIService()
     service.client = None
     
-    result = await service.generate_verdict({})
+    result, _ = await service.generate_verdict({})
     assert result == "AI Service not configured"

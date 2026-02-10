@@ -192,13 +192,13 @@ class AIService:
             logger.error(f"Report Generation Error: {e}", exc_info=True)
             return {"error": "Failed to generate report"}, 0
 
-    async def generate_verdict(self, case_data: dict) -> str:
+    async def generate_verdict(self, case_data: dict) -> tuple[str, int]:
         """
         Generates a detailed simulated judgment verdict.
         Returns the verdict text string.
         """
         if not self.client:
-            return "AI Service not configured"
+            return "AI Service not configured", 0
 
         # Serialize case_data to JSON for the prompt
         case_data_json = json.dumps(case_data, indent=2, ensure_ascii=False)
@@ -212,15 +212,19 @@ class AIService:
              prompt = f"Please generate a detailed simulated judgment for the following case data: {case_data_json}"
 
         try:
-             response = await self.client.chat.completions.create(
+            response = await self.client.chat.completions.create(
                 model=settings.OPENAI_MODEL, # potentially use a better model if available, but stick to standard for now
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.5
             )
-             return response.choices[0].message.content
+            tokens_used = 0
+            if hasattr(response, 'usage') and response.usage:
+                tokens_used = response.usage.total_tokens
+            
+            return response.choices[0].message.content, tokens_used
         except Exception as e:
              logger.error(f"Verdict Generation Error: {e}", exc_info=True)
-             return "Failed to generate verdict."
+             return "Failed to generate verdict.", 0
 
     def _parse_json(self, content: str):
         """

@@ -98,7 +98,7 @@ async def test_generate_case_report_win_rate(client: AsyncClient, session: Async
         "success_justification": []
     }
     
-    with patch("app.api.cases.ai_service.generate_report", return_value=mock_report):
+    with patch("app.api.cases.ai_service.generate_report", return_value=(mock_report, 100)):
         response = await client.post(
             f"/api/cases/{case_id}/report",
             headers={"Authorization": f"Bearer {token}"}

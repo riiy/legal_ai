@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { PointsProvider } from '../contexts/PointsContext';
 import { LandingPage } from './LandingPage';
 import { AuthPage } from './AuthPage';
 import { MainApp } from './MainApp';
@@ -98,7 +99,9 @@ export function UserAppWithAuth({ onSwitchToLawyer }: UserAppWithAuthProps) {
                     )}
                 </div>
             ) : (
-                <MainApp />
+                <PointsProvider>
+                    <MainApp />
+                </PointsProvider>
             )}
 
             {verificationNeeded && (

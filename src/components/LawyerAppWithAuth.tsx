@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLawyerAuth } from '../contexts/LawyerAuthContext';
+import { PointsProvider } from '../contexts/PointsContext';
 import { LawyerAuthPage } from './LawyerAuthPage';
 import { LawyerDashboard } from './LawyerDashboard';
 import { EmailVerificationModal } from './EmailVerificationModal';
@@ -91,7 +92,9 @@ export function LawyerAppWithAuth() {
                     )}
                 </div>
             ) : (
-                <LawyerDashboard />
+                <PointsProvider>
+                    <LawyerDashboard />
+                </PointsProvider>
             )}
 
             {verificationNeeded && (

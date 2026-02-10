@@ -18,6 +18,7 @@ export interface CaseData {
         verdictPrediction?: string;
         legalField?: string;
         successJustification?: string[];
+        nextSteps?: string[];
     };
     createdAt?: string;
     updatedAt?: string;
@@ -87,7 +88,8 @@ export function CasesProvider({ children }: { children: ReactNode }) {
                     detailedVerdict: (c.analysis as any).detailed_verdict || (c.analysis as any).detailedVerdict,
                     verdictPrediction: c.analysis.verdict_prediction || (c.analysis as any).verdictPrediction, // preserve original field name
                     legalField: c.analysis.legal_field || c.analysis.legalField || (c.analysis as any).legalField,
-                    successJustification: c.analysis.success_justification || (c.analysis as any).successJustification
+                    successJustification: c.analysis.success_justification || (c.analysis as any).successJustification,
+                    nextSteps: c.analysis.next_steps || (c.analysis as any).nextSteps
                 } : undefined
             }));
             setCases(mappedCases);

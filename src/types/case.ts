@@ -13,6 +13,7 @@ export interface CaseData {
         winRate: number;
         summary: string;
         verdict: string;
+        detailedVerdict?: string;
         legalField?: string;
         successJustification?: string[];
     };

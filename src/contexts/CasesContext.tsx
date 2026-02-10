@@ -14,6 +14,7 @@ export interface CaseData {
         winRate: number;
         summary: string;
         verdict: string;
+        detailedVerdict?: string;
         verdictPrediction?: string;
         legalField?: string;
         successJustification?: string[];
@@ -83,6 +84,7 @@ export function CasesProvider({ children }: { children: ReactNode }) {
                         ? parseInt(c.analysis.win_rate)
                         : (c.analysis.win_rate ?? (typeof (c.analysis as any).winRate === 'string' ? parseInt((c.analysis as any).winRate) : (c.analysis as any).winRate)),
                     verdict: c.analysis.verdict_prediction || (c.analysis as any).verdict || (c.analysis as any).verdictPrediction,
+                    detailedVerdict: (c.analysis as any).detailed_verdict || (c.analysis as any).detailedVerdict,
                     verdictPrediction: c.analysis.verdict_prediction || (c.analysis as any).verdictPrediction, // preserve original field name
                     legalField: c.analysis.legal_field || c.analysis.legalField || (c.analysis as any).legalField,
                     successJustification: c.analysis.success_justification || (c.analysis as any).successJustification

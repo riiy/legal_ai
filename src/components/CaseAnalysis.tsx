@@ -31,6 +31,7 @@ interface Analysis {
   winRate: number;
   summary: string;
   verdict: string;
+  detailedVerdict?: string;
   verdict_prediction?: string;
   verdictPrediction?: string; // Add optional field from backend
   legalField?: string;
@@ -99,6 +100,7 @@ export function CaseAnalysis({
         winRate: typeof data.win_rate === 'string' ? parseInt(data.win_rate) : data.win_rate,
         summary: data.summary,
         verdict: data.verdict_prediction || data.verdict,
+        detailedVerdict: data.detailed_verdict,
         legalField: data.legal_field,
         successJustification: data.success_justification || []
       };
@@ -109,6 +111,59 @@ export function CaseAnalysis({
       setError(err instanceof Error ? err.message : '分析过程中发生错误');
     } finally {
       setIsAnalyzing(false);
+    }
+  };
+
+  const [isGeneratingVerdict, setIsGeneratingVerdict] = useState(false);
+  const [verdictError, setVerdictError] = useState<string | null>(null);
+
+  const generateDetailedVerdict = async () => {
+    if (!caseData.id || !session) return;
+
+    // Confirm with user about points
+    if (!window.confirm('生成详细的模拟判决书将消耗50积分，是否继续？')) {
+      return;
+    }
+
+    setIsGeneratingVerdict(true);
+    setVerdictError(null);
+
+    try {
+      const response = await fetch(`${API_BASE}/api/cases/${caseData.id}/verdict`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+      });
+
+      if (response.status === 402) {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || '积分不足，请先获取积分');
+      }
+
+      if (!response.ok) {
+        throw new Error('生成判决书失败');
+      }
+
+      const data = await response.json();
+
+      // Update local analysis state via parent callback
+      if (caseData.analysis) {
+        const updatedAnalysis: Analysis = {
+          ...caseData.analysis,
+          detailedVerdict: data.verdict
+        };
+        onUpdateAnalysis(updatedAnalysis);
+      }
+
+      setShowVerdict(true);
+
+    } catch (err) {
+      console.error('Verdict generation failed:', err);
+      setVerdictError(err instanceof Error ? err.message : '生成过程中发生错误');
+      alert(err instanceof Error ? err.message : '生成过程中发生错误');
+    } finally {
+      setIsGeneratingVerdict(false);
     }
   };
 
@@ -298,7 +353,46 @@ export function CaseAnalysis({
 
           {showVerdict && (
             <div className="bg-gray-50 rounded-lg p-6 border border-gray-200">
-              <MarkdownRenderer content={(caseData.analysis.verdict || caseData.analysis.verdict_prediction || caseData.analysis.verdictPrediction || '').replace(/\n/g, '\n\n')} className="text-sm text-gray-800 font-mono leading-relaxed" />
+              {caseData.analysis.detailedVerdict ? (
+                <MarkdownRenderer content={caseData.analysis.detailedVerdict} className="text-sm text-gray-800 font-mono leading-relaxed" />
+              ) : (
+                <div className="text-center py-8">
+                  <AlertTriangle className="w-12 h-12 text-blue-500 mx-auto mb-3 opacity-50" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">生成详细模拟判决书</h3>
+                  <p className="text-gray-500 mb-6 max-w-md mx-auto">
+                    AI将扮演法官角色，基于您的案情生成一份完整的民事判决书，包含法理分析、判决结果等详细内容。
+                  </p>
+                  <div className="flex flex-col items-center gap-2">
+                    <button
+                      onClick={generateDetailedVerdict}
+                      disabled={isGeneratingVerdict}
+                      className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                      {isGeneratingVerdict ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          正在撰写判决书...
+                        </>
+                      ) : (
+                        <>
+                          <FileText className="w-4 h-4" />
+                          生成判决书 (50积分)
+                        </>
+                      )}
+                    </button>
+                    {verdictError && (
+                      <p className="text-sm text-red-600 mt-2">{verdictError}</p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {!caseData.analysis.detailedVerdict && (
+                <div className="mt-8 pt-6 border-t border-gray-200">
+                  <h4 className="text-sm font-medium text-gray-700 mb-3">简要判决预测</h4>
+                  <MarkdownRenderer content={(caseData.analysis.verdict || caseData.analysis.verdict_prediction || caseData.analysis.verdictPrediction || '').replace(/\n/g, '\n\n')} className="text-sm text-gray-600 font-mono leading-relaxed opacity-75" />
+                </div>
+              )}
             </div>
           )}
         </div>

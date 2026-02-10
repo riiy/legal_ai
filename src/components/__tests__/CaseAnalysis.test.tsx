@@ -37,6 +37,7 @@ describe('CaseAnalysis', () => {
       legalField: 'Test Field',
       successJustification: ['Justification 1'],
       nextSteps: ['Step 1'],
+      analysis: 'Test Analysis Content',
       detailedVerdict: undefined
     };
 
@@ -46,7 +47,8 @@ describe('CaseAnalysis', () => {
       verdict_prediction: 'Test Verdict',
       legal_field: 'Test Field',
       success_justification: ['Justification 1'],
-      next_steps: ['Step 1']
+      next_steps: ['Step 1'],
+      analysis: 'Test Analysis Content'
     };
 
     (global.fetch as any).mockResolvedValue({
@@ -77,6 +79,7 @@ describe('CaseAnalysis', () => {
     }, { timeout: 3000 });
 
     expect(screen.getByText('Test Summary')).toBeDefined();
+    expect(screen.getByText('Test Analysis Content')).toBeDefined();
     expect(mockHandlers.onUpdateAnalysis).toHaveBeenCalledWith(mockReport);
   });
 });

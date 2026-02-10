@@ -37,6 +37,7 @@ interface Analysis {
   legalField?: string;
   successJustification?: string[];
   nextSteps?: string[];
+  analysis?: string;
 }
 
 
@@ -104,7 +105,8 @@ export function CaseAnalysis({
         detailedVerdict: data.detailed_verdict,
         legalField: data.legal_field,
         successJustification: data.success_justification || [],
-        nextSteps: data.next_steps || []
+        nextSteps: data.next_steps || [],
+        analysis: data.analysis
       };
 
       onUpdateAnalysis(analysis);
@@ -275,15 +277,10 @@ export function CaseAnalysis({
               <p className="text-sm text-blue-50 mb-2">
                 该评估综合考虑了案件事实、证据强度、法律适用、司法实践等多个维度。实际结果可能受到具体审理法院、法官自由裁量等因素影响。
               </p>
-              {caseData.analysis?.successJustification && caseData.analysis.successJustification.length > 0 && (
-                <ul className="mt-3 space-y-2 border-t border-white/10 pt-3">
-                  {caseData.analysis.successJustification.map((item, idx) => (
-                    <li key={idx} className="text-xs text-blue-100 flex items-start gap-2">
-                      <div className="w-1.5 h-1.5 bg-blue-400 rounded-full mt-1 flex-shrink-0" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+              {caseData.analysis?.analysis && (
+                <div className="mt-3 border-t border-white/10 pt-3 text-sm text-blue-50 leading-relaxed font-light">
+                  <MarkdownRenderer content={caseData.analysis.analysis} className="prose-invert text-blue-50" />
+                </div>
               )}
             </div>
           </div>

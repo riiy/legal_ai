@@ -28,11 +28,10 @@ async def create_or_update_case(
         result = await db.execute(select(Case).where(Case.id == case_data.id, Case.user_id == current_user.id))
         existing_case = result.scalars().first()
         
-        if existing_case and existing_case.status != "analysis":
+        if existing_case:
             existing_case.conversation = case_data.conversation
             existing_case.evidence = case_data.evidence
             existing_case.evidence_checklist = case_data.evidence_checklist
-            existing_case.analysis = case_data.analysis
             existing_case.status = case_data.status
             # created_at/updated_at handled by DB/ORM
             
@@ -48,7 +47,6 @@ async def create_or_update_case(
         conversation=case_data.conversation,
         evidence=case_data.evidence,
         evidence_checklist=case_data.evidence_checklist,
-        analysis=case_data.analysis,
         status=case_data.status
     )
     db.add(new_case)

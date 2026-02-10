@@ -10,6 +10,11 @@ class Settings(BaseSettings):
     OPENAI_BASE_URL: Optional[str] = None
     OPENAI_MODEL: str = ""
     OPENAI_EMBEDDING_MODEL: str = "text-embedding-v4"
+
+    # AI Provider Settings
+    AI_PROVIDER: str = "openai"  # openai | gemini
+    GEMINI_API_KEY: Optional[str] = None
+    GEMINI_MODEL: str = "gemini-2.0-flash"
     
     # 数据库连接池配置
     DB_POOL_SIZE: int = 10

@@ -35,7 +35,7 @@ interface LawyerRegisterData {
 // Create Auth Context using Factory
 // ============================================================================
 
-const { AuthProvider: BaseLawyerAuthProvider, useAuthHook, AuthContext } = createAuthContext<Lawyer, LawyerRegisterData>({
+const { AuthProvider: BaseLawyerAuthProvider, useAuthHook } = createAuthContext<Lawyer, LawyerRegisterData>({
   role: 'lawyer',
   apiPrefix: '/api/lawyer/auth',
   storageKeys: { user: 'legal_ai_lawyer', session: 'legal_ai_lawyer_session' },

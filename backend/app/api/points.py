@@ -251,8 +251,7 @@ async def check_invitation_code(
     if not invitation:
         raise HTTPException(status_code=404, detail="邀请码不存在")
     
-    # Removed status check (codes are reusable)
-    # Status check logic removed
+
 
     
     return {

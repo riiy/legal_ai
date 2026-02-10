@@ -5,14 +5,13 @@ import {
     ChevronDown,
     ChevronUp,
     Scale,
-    Search,
     Book,
     Gavel,
     Calendar,
     Building2,
     Tag
 } from 'lucide-react';
-import { cn } from '../utils/cn'; // Assuming utils/cn exists or I'll implement inline helper
+import { cn } from './ui/utils';
 
 interface SimilarCasesProps {
     query: string;
@@ -191,10 +190,4 @@ export function SimilarCases({ query, caseType }: SimilarCasesProps) {
             </div>
         </div>
     );
-}
-
-// Simple fallback for classnames util if it doesn't exist
-// User should check if they have a proper cn utility
-function cn(...classes: (string | undefined | null | false)[]) {
-    return classes.filter(Boolean).join(' ');
 }

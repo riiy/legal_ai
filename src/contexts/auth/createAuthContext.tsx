@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode, Context } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { API_BASE } from '../../utils/api';
 
 // ============================================================================

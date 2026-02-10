@@ -5,6 +5,7 @@ import { Case as CaseResponse, CaseListResponse } from '../types/api';
 import { API_BASE } from '../utils/api';
 export interface CaseData {
     id?: string;
+    title?: string;
     conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
     evidence: Array<{ id: string; name: string; type: string; url?: string; file?: File }>;
     evidenceChecklist?: Array<{ item: string; status: 'available' | 'missing' }>;
@@ -71,6 +72,7 @@ export function CasesProvider({ children }: { children: ReactNode }) {
             // Map backend snake_case to frontend camelCase
             const mappedCases: CaseData[] = (data.cases || []).map((c: CaseResponse) => ({
                 id: c.id,
+                title: c.analysis?.title,
                 status: c.status as 'draft' | 'completed',
                 conversation: c.conversation,
                 evidence: c.evidence,

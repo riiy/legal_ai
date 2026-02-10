@@ -46,6 +46,12 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
   const [selectedCaseForComments, setSelectedCaseForComments] = useState<CaseData | null>(null);
 
   const getCaseTitle = (caseItem: CaseData) => {
+    // Priority 0: Explicitly set title
+    if (caseItem.title) {
+      return caseItem.title;
+    }
+
+    // Priority 1: First user message
     const firstUserMessage = caseItem.conversation.find(
       (m: any) => m.role === 'user'
     );

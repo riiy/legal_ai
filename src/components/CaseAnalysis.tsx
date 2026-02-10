@@ -32,7 +32,6 @@ interface Analysis {
   summary: string;
   verdict: string;
   detailedVerdict?: string;
-  verdict_prediction?: string;
   verdictPrediction?: string; // Add optional field from backend
   legalField?: string;
   successJustification?: string[];
@@ -427,7 +426,7 @@ export function CaseAnalysis({
               {!caseData.analysis.detailedVerdict && (
                 <div className="mt-8 pt-6 border-t border-gray-200">
                   <h4 className="text-sm font-medium text-gray-700 mb-3">简要判决预测</h4>
-                  <MarkdownRenderer content={(caseData.analysis.verdict || caseData.analysis.verdict_prediction || caseData.analysis.verdictPrediction || '').replace(/\n/g, '\n\n')} className="text-sm text-gray-600 font-mono leading-relaxed opacity-75" />
+                  <MarkdownRenderer content={(caseData.analysis.verdict || caseData.analysis.verdictPrediction || '').replace(/\n/g, '\n\n')} className="text-sm text-gray-600 font-mono leading-relaxed opacity-75" />
                 </div>
               )}
             </div>

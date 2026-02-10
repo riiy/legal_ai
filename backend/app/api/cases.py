@@ -6,7 +6,6 @@ from sqlalchemy.orm import selectinload
 from typing import List
 from app.database import get_db
 from app.models import Case, User
-from app.point_models import CasePointUsage, LawyerCaseAccess
 from app.schemas import CaseCreate, CaseResponse, CaseListResponse, ChatRequest
 from app.auth_utils import get_current_user
 from app.services.ai_service import ai_service
@@ -294,11 +293,7 @@ async def generate_case_verdict(
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
 
-    # Check points balance - detailed verdict is a premium feature
-    # Using token based cost now
-    
     # Check if user has enough points
-    # accessing point_service to check balance
     if not await point_service.can_user_create_case(current_user.id, db):
          raise HTTPException(
             status_code=402,

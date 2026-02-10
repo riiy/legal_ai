@@ -21,10 +21,15 @@ class CaseSearchService:
     
     def __init__(self):
         self.client = None
-        if settings.OPENAI_API_KEY:
+        
+        # Prefer EMBEDDING_* settings, fall back to OPENAI_*
+        api_key = settings.EMBEDDING_API_KEY or settings.OPENAI_API_KEY
+        base_url = settings.EMBEDDING_BASE_URL or settings.OPENAI_BASE_URL
+        
+        if api_key:
             self.client = AsyncOpenAI(
-                api_key=settings.OPENAI_API_KEY,
-                base_url=settings.OPENAI_BASE_URL
+                api_key=api_key,
+                base_url=base_url
             )
         self._pgvector_available: Optional[bool] = None
     
@@ -40,9 +45,9 @@ class CaseSearchService:
             List of floats representing the embedding vector (dimensions depend on model, e.g. 1536 or 1024)
         """
         if not self.client:
-            raise ValueError("OpenAI client not configured")
+            raise ValueError("Embedding client not configured")
             
-        model = model or settings.OPENAI_EMBEDDING_MODEL
+        model = model or settings.EMBEDDING_MODEL or settings.OPENAI_EMBEDDING_MODEL
         
         # Truncate text if too long (embedding models have token limits)
         max_chars = 8000  # Conservative limit

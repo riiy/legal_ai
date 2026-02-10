@@ -1,7 +1,11 @@
 
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from sqlalchemy.orm import DeclarativeBase
+import uuid
 from app.config import settings
+
+def generate_uuid():
+    return str(uuid.uuid4())
 
 # 创建异步引擎，配置连接池
 engine = create_async_engine(

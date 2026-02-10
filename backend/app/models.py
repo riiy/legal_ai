@@ -3,8 +3,10 @@ from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, J
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from sqlalchemy.dialects.postgresql import JSONB
-from app.database import Base
-import uuid
+from app.database import Base, generate_uuid
+import uuid 
+
+# generate_uuid was defined in line 17.
 
 # Try to import pgvector, but make it optional for testing
 try:
@@ -14,8 +16,6 @@ except ImportError:
     Vector = None
     PGVECTOR_AVAILABLE = False
 
-def generate_uuid():
-    return str(uuid.uuid4())
 
 class IPRateLimit(Base):
     __tablename__ = "ip_rate_limits"

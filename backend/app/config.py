@@ -9,7 +9,12 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: Optional[str] = None
     OPENAI_BASE_URL: Optional[str] = None
     OPENAI_MODEL: str = ""
-    OPENAI_EMBEDDING_MODEL: str = "text-embedding-v4"
+    
+    # Embedding Settings (defaults to OpenAI if not set)
+    EMBEDDING_API_KEY: Optional[str] = None
+    EMBEDDING_BASE_URL: Optional[str] = None
+    OPENAI_EMBEDDING_MODEL: str = "text-embedding-3-small" # Keep for backward compatibility or as default
+    EMBEDDING_MODEL: Optional[str] = None # specific embedding model override
 
     # AI Provider Settings
     AI_PROVIDER: str = "openai"  # openai | gemini

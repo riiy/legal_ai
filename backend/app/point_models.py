@@ -7,12 +7,8 @@
 from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, Date, Float, UniqueConstraint, CheckConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-from app.database import Base
+from app.database import Base, generate_uuid
 import uuid
-
-
-def generate_uuid():
-    return str(uuid.uuid4())
 
 
 def generate_invitation_code():

@@ -8,8 +8,7 @@ with support for both full-text search (TSVECTOR) and semantic search (pgvector)
 from sqlalchemy import Column, String, Text, Date, Index, event, JSON
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 from sqlalchemy.sql import func
-from app.database import Base
-from app.models import generate_uuid
+from app.database import Base, generate_uuid
 
 # Try to import pgvector, but make it optional for testing
 try:

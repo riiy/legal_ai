@@ -7,12 +7,8 @@
 from sqlalchemy import Column, String, Boolean, ForeignKey, DateTime, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-from app.database import Base
-import uuid
-
-
-def generate_uuid():
-    return str(uuid.uuid4())
+from app.database import Base, generate_uuid
+import uuid # keep for compatibility if needed, but generate_uuid uses it internally in database.py
 
 
 class CaseComment(Base):

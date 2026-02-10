@@ -183,3 +183,55 @@ async def test_generate_report_uses_prompt_service():
         user_message = messages[0]['content']
         assert "Report Prompt" in user_message
         assert "Test Desc" in user_message
+
+@pytest.mark.asyncio
+async def test_generate_report_missing_next_steps():
+    # Mock the AI client response
+    mock_client = AsyncMock()
+    mock_response = MagicMock()
+    mock_response.choices = [MagicMock()]
+    # Return JSON without next_steps
+    mock_response.choices[0].message.content = '{"summary": "Test Summary", "win_rate": "80%"}'
+    mock_response.usage.total_tokens = 100
+    mock_client.chat.completions.create.return_value = mock_response
+
+    with patch('app.services.ai_service.settings') as mock_settings:
+        mock_settings.AI_PROVIDER = "openai"
+        mock_settings.OPENAI_API_KEY = "test_key"
+        mock_settings.OPENAI_BASE_URL = "http://test-url"
+        
+        service = AIService()
+        service.client = mock_client
+        
+        # Test generate_report
+        case_data = {"description": "test case", "evidence": []}
+        report, tokens = await service.generate_report(case_data)
+        
+        # Verify next_steps is added
+        assert "next_steps" in report
+        assert len(report["next_steps"]) == 3
+        assert report["summary"] == "Test Summary"
+
+@pytest.mark.asyncio
+async def test_generate_report_with_next_steps():
+    # Mock response WITH next_steps
+    mock_client = AsyncMock()
+    mock_response = MagicMock()
+    mock_response.choices = [MagicMock()]
+    mock_response.choices[0].message.content = '{"summary": "Test Summary", "next_steps": ["Step 1", "Step 2"]}'
+    mock_response.usage.total_tokens = 100
+    mock_client.chat.completions.create.return_value = mock_response
+
+    with patch('app.services.ai_service.settings') as mock_settings:
+        mock_settings.AI_PROVIDER = "openai"
+        mock_settings.OPENAI_API_KEY = "test_key"
+        mock_settings.OPENAI_BASE_URL = "http://test-url"
+        
+        service = AIService()
+        service.client = mock_client
+        
+        report, tokens = await service.generate_report({"description": "test", "evidence": []})
+        
+        # Verify original next_steps preserved
+        assert "next_steps" in report
+        assert report["next_steps"] == ["Step 1", "Step 2"]

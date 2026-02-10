@@ -243,8 +243,19 @@ class AIService:
         try:
             messages = [{"role": "user", "content": prompt}]
             content, tokens_used = await self._generate_response(messages, temperature=0.4, response_format="json_object")
+            logger.info(f"Report Generation Raw Output: {content}")
 
             report_data = self._parse_json(content)
+            logger.info(f"Report Generation Parsed Output: {report_data}")
+            # Ensure next_steps exists
+            if "next_steps" not in report_data:
+                logger.warning("AI response missing 'next_steps', adding default.")
+                report_data["next_steps"] = [
+                    "建议您即刻收集并保存所有相关证据，避免灭失。",
+                    "尝试与对方进行友好协商，必要时可发送律师函。",
+                    "如协商不成，请准备好起诉状向法院提起诉讼。"
+                ]
+            
             return report_data, tokens_used
         except Exception:
             return {"error": "Failed to generate report"}, 0

@@ -96,7 +96,7 @@ describe('ProblemDescription', () => {
 
         expect(stopRecordingMock).toHaveBeenCalled();
         
-        const textarea = screen.getByPlaceholderText('输入您的问题或回答...');
+        const textarea = screen.getByPlaceholderText('输入您的问题...');
         expect((textarea as HTMLTextAreaElement).value).toContain('Recognized text');
     });
 

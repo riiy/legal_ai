@@ -1,5 +1,5 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { EmailVerificationModal } from '../EmailVerificationModal';
 
 // Mock ResizeObserver for input-otp
@@ -8,6 +8,22 @@ global.ResizeObserver = class ResizeObserver {
   unobserve() { }
   disconnect() { }
 };
+
+// Mock window.document for input-otp library
+const originalWindow = global.window;
+
+beforeEach(() => {
+  // Ensure window is defined for all tests
+  if (typeof window === 'undefined') {
+    (global as any).window = originalWindow;
+  }
+});
+
+afterEach(() => {
+  cleanup();
+  // Clear any pending timers from input-otp
+  vi.clearAllTimers();
+});
 
 // Mock sonner toast
 vi.mock('sonner', () => ({

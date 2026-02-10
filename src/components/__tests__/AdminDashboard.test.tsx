@@ -88,7 +88,11 @@ describe('AdminDashboard', () => {
     });
 
     render(<AdminDashboard />);
-    
+
+    // Switch to lawyers tab
+    const lawyersTab = screen.getByText('律师管理');
+    fireEvent.click(lawyersTab);
+
     await waitFor(() => {
         expect(screen.getByText('Lawyer One')).toBeDefined();
     });
@@ -104,13 +108,17 @@ describe('AdminDashboard', () => {
     });
 
     render(<AdminDashboard />);
-    
+
+    // Switch to lawyers tab
+    const lawyersTab = screen.getByText('律师管理');
+    fireEvent.click(lawyersTab);
+
     await waitFor(() => {
         expect(screen.getByText('通过认证')).toBeDefined();
     });
 
     const verifyButton = screen.getByText('通过认证');
-    
+
     (global.fetch as any).mockResolvedValue({
         ok: true,
         json: async () => ({ success: true })

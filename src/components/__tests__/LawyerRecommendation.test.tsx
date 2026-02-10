@@ -1,6 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { LawyerRecommendation } from '../LawyerRecommendation';
+import { TestProviders } from '../../test-utils/test-providers';
+import * as AuthContext from '../../contexts/AuthContext';
+
+// Mock AuthContext
+vi.mock('../../contexts/AuthContext', () => ({
+    useAuth: vi.fn(),
+}));
 
 // Mock matchMedia
 Object.defineProperty(window, 'matchMedia', {
@@ -41,8 +48,16 @@ const mockLawyerResponse = [
 global.fetch = vi.fn();
 
 describe('LawyerRecommendation API Integration', () => {
+    const mockSession = {
+        access_token: 'fake-token',
+        token_type: 'bearer',
+    };
+
     beforeEach(() => {
         vi.clearAllMocks();
+        (AuthContext.useAuth as any).mockReturnValue({
+            session: mockSession,
+        });
         (global.fetch as any).mockResolvedValue({
             ok: true,
             json: async () => mockLawyerResponse,
@@ -62,7 +77,11 @@ describe('LawyerRecommendation API Integration', () => {
             id: 'case-123'
         };
 
-        render(<LawyerRecommendation caseData={caseData as any} onPrev={vi.fn()} />);
+        render(
+            <TestProviders>
+                <LawyerRecommendation caseData={caseData as any} onPrev={vi.fn()} />
+            </TestProviders>
+        );
 
         await waitFor(() => {
             expect(global.fetch).toHaveBeenCalledWith(
@@ -93,7 +112,11 @@ describe('LawyerRecommendation API Integration', () => {
             id: 'case-456'
         };
 
-        render(<LawyerRecommendation caseData={caseData as any} onPrev={vi.fn()} />);
+        render(
+            <TestProviders>
+                <LawyerRecommendation caseData={caseData as any} onPrev={vi.fn()} />
+            </TestProviders>
+        );
 
         await waitFor(() => {
             expect(global.fetch).toHaveBeenCalledWith(
@@ -114,7 +137,11 @@ describe('LawyerRecommendation API Integration', () => {
             id: 'case-1'
         };
 
-        render(<LawyerRecommendation caseData={caseData as any} onPrev={vi.fn()} />);
+        render(
+            <TestProviders>
+                <LawyerRecommendation caseData={caseData as any} onPrev={vi.fn()} />
+            </TestProviders>
+        );
 
         await waitFor(() => {
             expect(screen.getByText('Test Lawyer')).toBeTruthy();
@@ -137,7 +164,11 @@ describe('LawyerRecommendation API Integration', () => {
             id: 'case-1'
         };
 
-        render(<LawyerRecommendation caseData={caseData as any} onPrev={vi.fn()} />);
+        render(
+            <TestProviders>
+                <LawyerRecommendation caseData={caseData as any} onPrev={vi.fn()} />
+            </TestProviders>
+        );
         
         await waitFor(() => {
             expect(screen.getByText('Test Lawyer')).toBeTruthy();

@@ -3,6 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { useCases } from '../useCases';
 import * as AuthContext from '../../contexts/AuthContext';
+import { createWrapper } from '../../test-utils/test-providers';
 
 // Mock AuthContext
 vi.mock('../../contexts/AuthContext', () => ({
@@ -55,7 +56,7 @@ describe('useCases mapping', () => {
             json: async () => mockCasesResponse,
         });
 
-        const { result } = renderHook(() => useCases());
+        const { result } = renderHook(() => useCases(), { wrapper: createWrapper() });
 
         await waitFor(() => {
             expect(result.current.cases).toHaveLength(1);
@@ -101,7 +102,7 @@ describe('useCases mapping', () => {
             json: async () => mockCasesResponse,
         });
 
-        const { result } = renderHook(() => useCases());
+        const { result } = renderHook(() => useCases(), { wrapper: createWrapper() });
 
         await waitFor(() => {
             expect(result.current.cases).toHaveLength(1);

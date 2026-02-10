@@ -2,9 +2,14 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { AdminDashboard } from '../AdminDashboard';
 import * as AdminAuthContext from '../../contexts/AdminAuthContext';
+import * as useAdminStatsHook from '../../hooks/useAdminStats';
 
 vi.mock('../../contexts/AdminAuthContext', () => ({
   useAdminAuth: vi.fn(),
+}));
+
+vi.mock('../../hooks/useAdminStats', () => ({
+  useAdminStats: vi.fn(),
 }));
 
 describe('AdminDashboard', () => {
@@ -32,11 +37,45 @@ describe('AdminDashboard', () => {
     page_size: 10,
   };
 
+  const mockStats = {
+    users: {
+      total: 100,
+      new_week: 10,
+      new_month: 25,
+    },
+    lawyers: {
+      total: 50,
+      verified: 30,
+      unverified: 20,
+      new_week: 5,
+      new_month: 12,
+    },
+    cases: {
+      total: 200,
+      draft: 50,
+      analyzed: 100,
+      completed: 50,
+      new_week: 20,
+      new_month: 45,
+    },
+    points: {
+      total_issued: 10000,
+      total_spent: 3000,
+      circulating: 7000,
+    },
+  };
+
   beforeEach(() => {
     (AdminAuthContext.useAdminAuth as any).mockReturnValue({
       admin: mockAdmin,
       session: { access_token: 'admin-token' },
       logout: vi.fn(),
+    });
+    (useAdminStatsHook.useAdminStats as any).mockReturnValue({
+      stats: mockStats,
+      isLoading: false,
+      error: null,
+      fetchStats: vi.fn(),
     });
     global.fetch = vi.fn();
     vi.clearAllMocks();

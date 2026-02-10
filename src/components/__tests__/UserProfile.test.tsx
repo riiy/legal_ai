@@ -83,12 +83,12 @@ describe('UserProfile', () => {
     expect(mockHandlers.onNewCase).toHaveBeenCalled();
   });
 
-  it('calls onLoadCase when "查看" button is clicked', () => {
+  it('calls onLoadCase when "查看详情" button is clicked', () => {
     render(<UserProfile {...mockHandlers} cases={mockCases} />);
-    
-    const viewButton = screen.getByText('查看');
+
+    const viewButton = screen.getByText('查看详情');
     fireEvent.click(viewButton);
-    
+
     expect(mockHandlers.onLoadCase).toHaveBeenCalledWith(mockCases[0]);
   });
 

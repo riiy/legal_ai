@@ -256,34 +256,7 @@ class AccountNotFoundError(PointsSystemError):
         return "Your points account could not be found. Please contact support."
 
 
-class InvalidOperationError(PointsSystemError):
-    """Raised when an invalid operation is attempted"""
-    
-    def __init__(
-        self,
-        message: str = "Invalid operation",
-        operation_type: Optional[str] = None,
-        reason: Optional[str] = None
-    ):
-        context = {}
-        if operation_type:
-            context["operation_type"] = operation_type
-        if reason:
-            context["reason"] = reason
-            
-        super().__init__(
-            message=message,
-            error_code="INVALID_OPERATION",
-            category=ErrorCategory.VALIDATION,
-            severity=ErrorSeverity.LOW,
-            context=context
-        )
-    
-    def _generate_user_message(self) -> str:
-        reason = self.context.get("reason")
-        if reason:
-            return f"Invalid operation: {reason}"
-        return "The requested operation is not valid."
+
 
 
 class MaxRetriesExceededError(PointsSystemError):

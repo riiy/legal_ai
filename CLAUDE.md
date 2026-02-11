@@ -76,24 +76,48 @@ Each role has its own:
 
 ### Backend Structure
 
+**Core Infrastructure** (`backend/app/core/`):
+- `enums.py`: Role, status, and transaction type enums (`UserRole`, `CaseStatus`, `PointTransactionType`, etc.)
+- `exceptions.py`: Custom exception hierarchy (`AppException` base, `ResourceNotFoundError`, `InsufficientPointsError`, etc.)
+- `messages.py`: Centralized Chinese error message constants
+- `business_rules.py`: Points economy constants (`USER_REGISTRATION_POINTS`, `TOKENS_PER_POINT`, etc.)
+- `constants.py`: API constants (pagination defaults)
+- `security.py`: JWT auth, password hashing (Argon2), FastAPI auth dependencies (`get_current_user`, `get_current_lawyer`, `get_current_admin`)
+
+**Utilities** (`backend/app/utils/`):
+- `db_utils.py`: `get_or_404()` generic query helper, `get_by_role_and_email()`
+- `datetime_utils.py`: `ensure_utc_aware()`, `is_within_cooldown()`
+- `validation_utils.py`: `get_model_by_role()` for role-to-model mapping
+
 **API Layer** (`backend/app/api/`):
-- 14+ router modules organized by domain (auth, cases, lawyer, admin, points, etc.)
-- All routers are registered in `app/main.py` with `/api` prefix
+- 13 router modules organized by domain
+- Admin endpoints split into sub-package (`admin/auth.py`, `admin/users.py`, `admin/lawyers.py`, `admin/cases.py`, `admin/stats.py`)
+- All routers registered in `app/main.py` with `/api` prefix
 
 **Services Layer** (`backend/app/services/`):
-- Business logic separated from API routes
-- Key services:
-  - `ai_service.py`: AI case analysis using OpenAI and Google Gemini APIs
-  - `point_service.py`: Points economy system managing credits across user types
-  - `email_service.py`: Async email sending with retry mechanism
-  - `captcha_service.py`: Google CAPTCHA verification
-  - `verification_service.py`: Email verification code generation and validation
+- `auth_service.py`: Unified `register_account()` and `login_account()` for both users and lawyers
+- `ai_service.py`: AI case analysis using OpenAI and Google Gemini APIs
+- `points/` package: Points economy system split into focused modules:
+  - `common.py`: Base class with account CRUD and retry logic
+  - `transaction_service.py`: Point add/consume with audit logging
+  - `invitation_service.py`: Invitation code generation and usage
+  - `checkin_service.py`: Daily check-in logic
+  - `calculation_service.py`: Case point calculations, unlock logic
+  - `validation_service.py`: Balance validation and constraints
+  - `integrity_service.py`: Data consistency auditing
+  - `enhanced_operations.py`: Atomic operations and rollback
+- `email_service.py`: Async email sending with retry mechanism
+- `captcha_service.py`: Google CAPTCHA verification
 
 **Database Layer**:
 - Async SQLAlchemy 2.0 with PostgreSQL
-- Models split across `models.py` (core entities) and `point_models.py` (points system)
+- Models split across `models.py` (core entities) and `point_models.py` (points system), both with type annotations and docstrings
 - `database.py` manages async session configuration
 - Alembic for migrations in `backend/alembic/`
+
+**Backward Compatibility**:
+- `app/auth_utils.py` re-exports from `app/core/security.py`
+- `app/services/point_service.py` re-exports from `app/services/points/`
 
 ### Frontend Structure
 

@@ -5,6 +5,7 @@ from sqlalchemy import text
 from app.database import get_db
 from app.api import auth, cases, lawyer, public, points, lawyer_cases, admin, settings, meta, leads, case_comments, lawyer_classic_cases, legal_cases, feedback
 from app.config import settings as app_settings
+from app.core.exceptions import AppException
 import uvicorn
 import logging
 import os
@@ -43,6 +44,13 @@ app.add_middleware(
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # 全局异常处理
+@app.exception_handler(AppException)
+async def app_exception_handler(request: Request, exc: AppException):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.message, "status_code": exc.status_code}
+    )
+
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):
     return JSONResponse(

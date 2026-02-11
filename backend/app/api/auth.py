@@ -8,8 +8,16 @@ from datetime import datetime, timedelta, timezone
 from app.database import get_db
 from app.models import User, Lawyer
 from app.schemas import UserCreate, UserLogin, AuthResponse, UserResponse, VerificationRequest, VerificationVerify
-from app.auth_utils import get_password_hash, verify_password, create_access_token, get_current_user
-from app.services.point_service import point_service
+from app.core.security import get_password_hash, verify_password, create_access_token, get_current_user
+from app.core.messages import (
+    RATE_LIMIT_DAILY, CAPTCHA_FAILED, INVALID_ROLE, ACCOUNT_NOT_FOUND,
+    EMAIL_ALREADY_VERIFIED, RATE_LIMIT_EXCEEDED, VERIFICATION_CODE_SENT,
+    VERIFICATION_CODE_INVALID, VERIFICATION_CODE_EXPIRED, VERIFICATION_SUCCESS,
+)
+from app.utils.validation_utils import get_model_by_role
+from app.utils.datetime_utils import is_within_cooldown, ensure_utc_aware
+from app.core.business_rules import VERIFICATION_CODE_COOLDOWN_SECONDS, VERIFICATION_CODE_EXPIRY_MINUTES
+from app.services.auth_service import register_account, login_account
 from app.services.rate_limit_service import check_rate_limit
 from app.services.email_service import send_verification_email
 from app.services.captcha_service import validate_captcha
@@ -23,56 +31,50 @@ async def request_verification(
     db: AsyncSession = Depends(get_db)
 ):
     ip_address = request.client.host
-    
+
     # Check IP rate limit (10 per day)
     if not await check_rate_limit(ip_address, db):
-        raise HTTPException(status_code=429, detail="今日请求次数已达上限")
-    
+        raise HTTPException(status_code=429, detail=RATE_LIMIT_DAILY)
+
     # CAPTCHA validation
     if not await validate_captcha(request_data.captcha_token):
-        raise HTTPException(status_code=400, detail="人机验证失败")
+        raise HTTPException(status_code=400, detail=CAPTCHA_FAILED)
 
     # Determine model based on role
-    if request_data.role == "user":
-        model = User
-    elif request_data.role == "lawyer":
-        model = Lawyer
-    else:
-        raise HTTPException(status_code=400, detail="无效的角色")
+    try:
+        model = get_model_by_role(request_data.role)
+    except Exception:
+        raise HTTPException(status_code=400, detail=INVALID_ROLE)
 
     # Find account
     result = await db.execute(select(model).where(model.email == request_data.email))
     account = result.scalars().first()
     if not account:
-        raise HTTPException(status_code=404, detail="未找到该账号")
-    
+        raise HTTPException(status_code=404, detail=ACCOUNT_NOT_FOUND)
+
     if account.is_email_verified:
-        return {"message": "邮箱已验证"}
+        return {"message": EMAIL_ALREADY_VERIFIED}
 
     # Check resend limit (60s)
-    if account.last_verification_sent_at:
-        # Ensure we are comparing offset-aware or offset-naive consistently
-        now = datetime.now(timezone.utc)
-        last_sent = account.last_verification_sent_at.replace(tzinfo=timezone.utc) if account.last_verification_sent_at.tzinfo is None else account.last_verification_sent_at
-        if now - last_sent < timedelta(seconds=60):
-            raise HTTPException(status_code=429, detail="请求过于频繁，请在60秒后再试")
+    if is_within_cooldown(account.last_verification_sent_at, VERIFICATION_CODE_COOLDOWN_SECONDS):
+        raise HTTPException(status_code=429, detail=RATE_LIMIT_EXCEEDED)
 
     # Generate 6-digit code
     code = "".join([str(random.randint(0, 9)) for _ in range(6)])
-    expires_at = datetime.now(timezone.utc) + timedelta(minutes=10)
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=VERIFICATION_CODE_EXPIRY_MINUTES)
 
     # Update account
     account.email_verification_code = code
     account.email_verification_expires_at = expires_at
     account.last_verification_sent_at = datetime.now(timezone.utc)
-    
+
     email = account.email
     await db.commit()
 
     # Send Email
     await send_verification_email(email, code, db=db)
 
-    return {"message": "验证码已发送"}
+    return {"message": VERIFICATION_CODE_SENT}
 
 @router.post("/verify-code")
 async def verify_code(
@@ -80,31 +82,29 @@ async def verify_code(
     db: AsyncSession = Depends(get_db)
 ):
     # Determine model based on role
-    if request_data.role == "user":
-        model = User
-    elif request_data.role == "lawyer":
-        model = Lawyer
-    else:
-        raise HTTPException(status_code=400, detail="无效的角色")
+    try:
+        model = get_model_by_role(request_data.role)
+    except Exception:
+        raise HTTPException(status_code=400, detail=INVALID_ROLE)
 
     # Find account
     result = await db.execute(select(model).where(model.email == request_data.email))
     account = result.scalars().first()
     if not account:
-        raise HTTPException(status_code=404, detail="未找到该账号")
+        raise HTTPException(status_code=404, detail=ACCOUNT_NOT_FOUND)
 
     if account.is_email_verified:
-        return {"message": "邮箱已验证"}
+        return {"message": EMAIL_ALREADY_VERIFIED}
 
     # Check code
     if not account.email_verification_code or account.email_verification_code != request_data.code:
-        raise HTTPException(status_code=400, detail="验证码错误")
+        raise HTTPException(status_code=400, detail=VERIFICATION_CODE_INVALID)
 
     # Check expiration
     now = datetime.now(timezone.utc)
-    expires_at = account.email_verification_expires_at.replace(tzinfo=timezone.utc) if account.email_verification_expires_at.tzinfo is None else account.email_verification_expires_at
+    expires_at = ensure_utc_aware(account.email_verification_expires_at)
     if now > expires_at:
-        raise HTTPException(status_code=400, detail="验证码已过期")
+        raise HTTPException(status_code=400, detail=VERIFICATION_CODE_EXPIRED)
 
     # Mark as verified
     account.is_email_verified = True
@@ -112,7 +112,7 @@ async def verify_code(
     account.email_verification_expires_at = None
     await db.commit()
 
-    return {"message": "验证成功"}
+    return {"message": VERIFICATION_SUCCESS}
 
 @router.post("/register", response_model=AuthResponse)
 async def register(
@@ -120,54 +120,15 @@ async def register(
     db: AsyncSession = Depends(get_db),
     invitation_code: Optional[str] = Query(None, description="邀请码")
 ):
-    result = await db.execute(select(User).where(User.email == user.email))
-    if result.scalars().first():
-        raise HTTPException(status_code=400, detail="该邮箱已被注册")
+    new_user, access_token = await register_account(
+        role="user",
+        email=user.email,
+        password=user.password,
+        name=user.name,
+        invitation_code=invitation_code,
+        db=db,
+    )
 
-    # 如果有邀请码，验证它
-    if invitation_code:
-        invitation = await point_service.get_invitation_code(invitation_code, db)
-        if not invitation:
-            raise HTTPException(status_code=400, detail="邀请码无效")
-
-    hashed_password = get_password_hash(user.password)
-    new_user = User(email=user.email, name=user.name, hashed_password=hashed_password)
-    db.add(new_user)
-    await db.flush()  # 获取新用户ID
-
-    # 创建积分账户并赠送初始积分
-    await point_service.create_user_account(new_user.id, db, initial_points=0)
-    reg_points = await point_service.get_user_register_points(db)
-    
-    try:
-        await point_service.add_points(
-            "user", new_user.id,
-            reg_points,
-            "register", new_user.id,
-            "新用户注册赠送",
-            db
-        )
-    except Exception as e:
-        # If points operation fails, still allow registration but log the error
-        import logging
-        logging.error(f"Failed to add registration points for user {new_user.id}: {str(e)}")
-        # Continue with registration - points can be added later if needed
-
-    # 如果有邀请码，处理邀请奖励
-    if invitation_code:
-        try:
-            await point_service.use_invitation_code(invitation_code, new_user.id, "user", db)
-        except Exception as e:
-            # If invitation code processing fails, log but don't fail registration
-            import logging
-            logging.error(f"Failed to process invitation code {invitation_code} for user {new_user.id}: {str(e)}")
-            # Continue with registration - invitation rewards can be processed later if needed
-
-    await db.commit()
-    await db.refresh(new_user)
-    
-    access_token = create_access_token(data={"sub": new_user.email, "role": "user"})
-    
     return {
         "user": new_user,
         "session": {"access_token": access_token, "token_type": "bearer"}
@@ -175,23 +136,13 @@ async def register(
 
 @router.post("/login", response_model=AuthResponse)
 async def login(user_credentials: UserLogin, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(User).where(User.email == user_credentials.email))
-    user = result.scalars().first()
-    
-    if not user or not verify_password(user_credentials.password, user.hashed_password):
-        raise HTTPException(status_code=401, detail="邮箱或密码错误")
-    
-    if not user.is_email_verified:
-        raise HTTPException(status_code=403, detail="请先验证邮箱")
-    
-    access_token = create_access_token(data={"sub": user.email, "role": "user"})
-    
-    return {
-        "user": user,
-        "session": {"access_token": access_token, "token_type": "bearer"}
-    }
+    return await login_account(
+        role="user",
+        email=user_credentials.email,
+        password=user_credentials.password,
+        db=db,
+    )
 
 @router.get("/me", response_model=UserResponse)
 async def read_users_me(current_user: User = Depends(get_current_user)):
     return current_user
-

@@ -108,25 +108,52 @@ npm run dev
 ```
 ├── backend/                # Python FastAPI 后端
 │   ├── app/
-│   │   ├── api/            # 路由定义 (12个模块)
-│   │   │   ├── auth.py     # 用户/律师认证
-│   │   │   ├── cases.py    # 案件 CRUD & AI 分析
-│   │   │   ├── admin.py    # 管理后台
-│   │   │   ├── points.py   # 积分操作
-│   │   │   ├── lawyer.py   # 律师资料
-│   │   │   ├── lawyer_cases.py      # 律师案件交互
-│   │   │   ├── lawyer_classic_cases.py  # 经典案例
-│   │   │   ├── case_comments.py     # 案件评论
-│   │   │   ├── leads.py    # 线索管理
-│   │   │   └── settings.py # 系统设置
-│   │   ├── services/       # 业务逻辑 (14个服务)
+│   │   ├── core/           # 核心基础设施
+│   │   │   ├── enums.py        # 角色、状态等枚举定义
+│   │   │   ├── exceptions.py   # 自定义异常层级
+│   │   │   ├── messages.py     # 统一错误消息常量
+│   │   │   ├── business_rules.py # 积分规则等业务常量
+│   │   │   ├── constants.py    # API 常量 (分页等)
+│   │   │   └── security.py     # JWT/密码哈希/认证依赖
+│   │   ├── utils/          # 共享工具函数
+│   │   │   ├── db_utils.py     # get_or_404 等数据库工具
+│   │   │   ├── datetime_utils.py # 时区处理/冷却时间判断
+│   │   │   ├── validation_utils.py # 角色→模型映射
+│   │   │   └── ip_utils.py     # IP 地址工具
+│   │   ├── api/            # 路由定义 (13个模块)
+│   │   │   ├── auth.py         # 用户认证 (注册/登录/验证)
+│   │   │   ├── cases.py        # 案件 CRUD & AI 分析
+│   │   │   ├── admin/          # 管理后台 (拆分为包)
+│   │   │   │   ├── auth.py     #   管理员登录
+│   │   │   │   ├── users.py    #   用户管理
+│   │   │   │   ├── lawyers.py  #   律师管理
+│   │   │   │   ├── cases.py    #   案件管理
+│   │   │   │   └── stats.py    #   统计概览
+│   │   │   ├── points.py       # 积分操作
+│   │   │   ├── lawyer.py       # 律师认证 & 资料
+│   │   │   ├── lawyer_cases.py # 律师案件交互
+│   │   │   ├── lawyer_classic_cases.py # 经典案例
+│   │   │   ├── case_comments.py # 案件评论
+│   │   │   ├── leads.py        # 线索管理
+│   │   │   ├── feedback.py     # 反馈系统
+│   │   │   └── settings.py     # 系统设置
+│   │   ├── services/       # 业务逻辑层
+│   │   │   ├── auth_service.py     # 统一注册/登录服务
 │   │   │   ├── ai_service.py       # AI 分析 & 提示工程
-│   │   │   ├── point_service.py    # 积分经济系统
+│   │   │   ├── points/             # 积分系统 (拆分为包)
+│   │   │   │   ├── common.py       #   账户 CRUD 基类
+│   │   │   │   ├── transaction_service.py  # 积分增减事务
+│   │   │   │   ├── invitation_service.py   # 邀请码逻辑
+│   │   │   │   ├── checkin_service.py      # 每日签到
+│   │   │   │   ├── calculation_service.py  # 案件积分计算
+│   │   │   │   ├── validation_service.py   # 余额校验
+│   │   │   │   ├── integrity_service.py    # 数据完整性审计
+│   │   │   │   └── enhanced_operations.py  # 原子操作/回滚
 │   │   │   ├── email_service.py    # 异步邮件发送
 │   │   │   ├── captcha_service.py  # 人机验证
 │   │   │   └── ...
-│   │   ├── models.py       # 核心数据库模型
-│   │   ├── point_models.py # 积分系统模型
+│   │   ├── models.py       # 核心数据库模型 (含类型注解)
+│   │   ├── point_models.py # 积分系统模型 (含类型注解)
 │   │   └── database.py     # 数据库连接配置
 │   ├── alembic/            # 数据库迁移文件
 │   └── tests/              # 后端测试 (34个文件)

@@ -98,7 +98,6 @@ The system provides three distinct interfaces:
 │   │   └── AdminAuthContext.tsx # Admin auth
 │   └── utils/                  # API config & helpers
 ├── deploy/                     # Ansible deployment (roles, playbooks)
-├── conductor/                  # Product & technical documentation
 └── tests/                      # Frontend integration tests
 ```
 

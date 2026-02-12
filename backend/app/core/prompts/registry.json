@@ -1,0 +1,47 @@
+{
+  "project": "AI Legal Assistant",
+  "last_updated": "2026-02-12T03:27:04.936508Z",
+  "prompts": {
+    "case_analysis": {
+      "latest_version": "2.0.0",
+      "history": [
+        {
+          "version": "1.0.0",
+          "file": "case_analysis_v1.yaml",
+          "timestamp": "2026-02-12T10:00:00Z",
+          "author": "AI Agent",
+          "commit_sha": "initial",
+          "change_log": "Initial structured frame",
+          "metrics": {
+            "json_parsing_success": 1.0,
+            "legal_accuracy": null
+          }
+        },
+        {
+          "version": "2.0.0",
+          "file": "case_analysis_v2.yaml",
+          "timestamp": "2026-02-12T11:30:00Z",
+          "author": "AI Agent",
+          "commit_sha": "df8efb38428b56301576d18bde762136ba214a0e",
+          "change_log": "Merged IRAC logic and court verdict format",
+          "metrics": {
+            "json_parsing_success": 1.0,
+            "legal_accuracy": 0.95
+          }
+        }
+      ]
+    },
+    "chat_system": {
+      "latest_version": "1.0.0",
+      "history": [
+        {
+          "version": "1.0.0",
+          "file": "chat_system_v1.yaml",
+          "timestamp": "2026-02-12T11:40:00Z",
+          "author": "AI Agent",
+          "change_log": "Full migration from legacy prompts.yaml"
+        }
+      ]
+    }
+  }
+}

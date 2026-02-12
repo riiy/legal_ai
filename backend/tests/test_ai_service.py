@@ -15,13 +15,17 @@ async def test_generate_report_prompt_structure():
     
     await service.generate_report({"description": "test"})
     
-    # Verify the prompt contains new instructions
+    # Verify the prompt contains expected structure descriptions from v2 prompt
     call_args = mock_client.chat.completions.create.call_args
     messages = call_args.kwargs['messages']
-    prompt = messages[0]['content']
+    # The persona/goal are in system message
+    assert "资深法官" in messages[0]['content']
+    # The structured instruction is in the last user message
+    prompt = messages[-1]['content']
     
-    assert "legal_field" in prompt
-    assert "success_justification" in prompt
+    # These are part of the structured case_analysis_v2 template or schema
+    assert "案情输入" in prompt
+    assert "核心分析指令" in prompt
 
 def test_extract_win_rate():
     service = AIService()
@@ -76,8 +80,9 @@ async def test_generate_report_disclaimer_prompt():
     
     call_args = mock_client.chat.completions.create.call_args
     messages = call_args.kwargs['messages']
-    prompt = messages[0]['content']
+    prompt = messages[-1]['content']
     
+    # v2 schema includes disclaimer field description
     assert "disclaimer" in prompt
 
 @pytest.mark.asyncio
@@ -100,14 +105,12 @@ async def test_generate_report_verdict_format():
     # Execute generation and unpack the result
     report, _ = await service.generate_report(case_data)
     
-    # The original assertions were checking the prompt, not the report content.
-    # Assuming the intent is to still check the prompt structure for verdict format.
     call_args = mock_client.chat.completions.create.call_args
     messages = call_args.kwargs['messages']
-    prompt = messages[0]['content']
+    prompt = messages[-1]['content']
     
-    assert "verdict_prediction" in prompt
-    assert "判决结果" in prompt
+    # v2 uses verdict_forecast instead of verdict_prediction
+    assert "verdict_forecast" in prompt
 
 @pytest.mark.asyncio
 async def test_chat_uses_prompt_service():
@@ -119,22 +122,26 @@ async def test_chat_uses_prompt_service():
     # Mock PromptService
     with patch('app.services.ai_service.PromptService') as MockPromptService:
         mock_prompt_service = MockPromptService.return_value
-        mock_prompt_service.get_prompt.return_value = "Custom System Prompt {context}"
+        # Mock structured prompt config
+        mock_prompt_service.load_versioned_prompt.return_value = {
+            "meta": {"persona": "Lawyer", "goal": "Help"},
+            "structure": {"constraints": ["Be nice"]},
+            "prompt_template": "Context: {{context}}"
+        }
         
         service = AIService()
         service.client = mock_client
         
         await service.chat([], context="Test Context")
         
-        # Verify prompt service was called
-        mock_prompt_service.get_prompt.assert_called_with("chat_system", default="You are a legal assistant.")
+        # Verify load_versioned_prompt was called
+        mock_prompt_service.load_versioned_prompt.assert_called_with("chat_system", "v1")
         
-        # Verify prompt content was used
+        # Verify prompt content was rendered
         call_args = mock_client.chat.completions.create.call_args
         messages = call_args.kwargs['messages']
-        system_message = messages[0]['content']
-        assert "Custom System Prompt" in system_message
-        assert "Test Context" in system_message
+        user_message = messages[-1]['content']
+        assert "Context: Test Context" in user_message
 
 @pytest.mark.asyncio
 async def test_analyze_evidence_uses_prompt_service():
@@ -145,20 +152,23 @@ async def test_analyze_evidence_uses_prompt_service():
     
     with patch('app.services.ai_service.PromptService') as MockPromptService:
         mock_prompt_service = MockPromptService.return_value
-        mock_prompt_service.get_prompt.return_value = "Evidence Prompt {case_description}"
+        mock_prompt_service.load_versioned_prompt.return_value = {
+            "meta": {"persona": "Lawyer", "goal": "Evidence"},
+            "structure": {"constraints": []},
+            "prompt_template": "Desc: {{case_description}}"
+        }
         
         service = AIService()
         service.client = mock_client
         
         await service.analyze_evidence_needs("Test Description")
         
-        mock_prompt_service.get_prompt.assert_called_with("evidence_analysis")
+        mock_prompt_service.load_versioned_prompt.assert_called_with("evidence_analysis", "v1")
         
         call_args = mock_client.chat.completions.create.call_args
         messages = call_args.kwargs['messages']
-        user_message = messages[0]['content']
-        assert "Evidence Prompt" in user_message
-        assert "Test Description" in user_message
+        user_message = messages[-1]['content']
+        assert "Desc: Test Description" in user_message
 
 @pytest.mark.asyncio
 async def test_generate_report_uses_prompt_service():
@@ -169,20 +179,23 @@ async def test_generate_report_uses_prompt_service():
     
     with patch('app.services.ai_service.PromptService') as MockPromptService:
         mock_prompt_service = MockPromptService.return_value
-        mock_prompt_service.get_prompt.return_value = "Report Prompt {description} {evidence_list} {tags_hint}"
+        mock_prompt_service.load_versioned_prompt.return_value = {
+            "meta": {"persona": "Judge", "goal": "Report"},
+            "structure": {"constraints": []},
+            "prompt_template": "Desc: {{case_description}}"
+        }
         
         service = AIService()
         service.client = mock_client
         
         await service.generate_report({"description": "Test Desc", "evidence": []})
         
-        mock_prompt_service.get_prompt.assert_called_with("case_report")
+        mock_prompt_service.load_versioned_prompt.assert_called_with("case_analysis", "v2")
         
         call_args = mock_client.chat.completions.create.call_args
         messages = call_args.kwargs['messages']
-        user_message = messages[0]['content']
-        assert "Report Prompt" in user_message
-        assert "Test Desc" in user_message
+        user_message = messages[-1]['content']
+        assert "Desc: Test Desc" in user_message
 
 @pytest.mark.asyncio
 async def test_generate_report_missing_next_steps():
@@ -191,7 +204,7 @@ async def test_generate_report_missing_next_steps():
     mock_response = MagicMock()
     mock_response.choices = [MagicMock()]
     # Return JSON without next_steps
-    mock_response.choices[0].message.content = '{"summary": "Test Summary", "win_rate": "80%"}'
+    mock_response.choices[0].message.content = '{"summary": "Test Summary", "win_rate": 80}'
     mock_response.usage.total_tokens = 100
     mock_client.chat.completions.create.return_value = mock_response
 
@@ -207,7 +220,7 @@ async def test_generate_report_missing_next_steps():
         case_data = {"description": "test case", "evidence": []}
         report, tokens = await service.generate_report(case_data)
         
-        # Verify next_steps is added
+        # Verify next_steps is added via safety check
         assert "next_steps" in report
         assert len(report["next_steps"]) == 3
         assert report["summary"] == "Test Summary"

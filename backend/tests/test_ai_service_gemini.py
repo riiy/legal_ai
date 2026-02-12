@@ -44,12 +44,16 @@ async def test_chat_gemini(gemini_settings):
         mock_client_instance.aio.models.generate_content.assert_called_once()
         call_kwargs = mock_client_instance.aio.models.generate_content.call_args.kwargs
         assert call_kwargs['model'] == "gemini-2.0-flash"
+        
+        # We now send history + instruction
+        # contents should contain the history messages
         contents = call_kwargs['contents']
-        assert len(contents) == 1
+        assert len(contents) == 2 # History (1) + Rendered Prompt (1)
         assert contents[0].role == "user"
-        # Check parts based on how we constructed it (types.Part.from_text)
-        # Note: types.Part might store text in 'text' attribute
         assert contents[0].parts[0].text == "Hello"
+        # The second content is the rendered instruction
+        assert contents[1].role == "user"
+        assert "下一步的回应或提问" in contents[1].parts[0].text
 
 @pytest.mark.asyncio
 async def test_analyze_evidence_needs_gemini(gemini_settings):

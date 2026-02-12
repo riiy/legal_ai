@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Navbar } from '../../components/shared/Navbar';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/card';
@@ -87,6 +88,13 @@ const AIPreviewMockup = () => {
 };
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
+  const navigate = useNavigate();
+
+  const handleLawyerClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    navigate('/lawyer');
+  };
+
   return (
     <div data-testid="landing-page" className="min-h-screen bg-white">
       <Navbar onGetStarted={onGetStarted} />
@@ -315,7 +323,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
                 <li><a href="#how-it-works" className="hover:text-blue-500 transition-colors">如何运作</a></li>
                 <li><a href="#features" className="hover:text-blue-500 transition-colors">核心功能</a></li>
                 <li><button onClick={onGetStarted} className="hover:text-blue-500 transition-colors">开始咨询</button></li>
-                <li><a href="#lawyer-portal" className="hover:text-blue-500 transition-colors">律师入驻</a></li>
+                <li><button onClick={handleLawyerClick} className="hover:text-blue-500 transition-colors">律师入驻</button></li>
               </ul>
             </div>
 

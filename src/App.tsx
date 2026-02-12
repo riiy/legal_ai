@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './contexts/AuthContext';
 import { CasesProvider } from './contexts/CasesContext';
 import { LawyerAuthProvider } from './contexts/LawyerAuthContext';
@@ -8,54 +9,54 @@ import { LawyerAppWithAuth } from './features/lawyer/LawyerAppWithAuth';
 import { AdminAppWithAuth } from './features/admin/AdminAppWithAuth';
 import { Toaster } from './components/ui/sonner';
 
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      retry: 1,
+    },
+  },
+});
+
 export default function App() {
-  const [mode, setMode] = useState<'user' | 'lawyer' | 'admin'>('user');
-
-  useEffect(() => {
-    const handleHashChange = () => {
-      if (window.location.hash === '#lawyer') {
-        setMode('lawyer');
-      } else if (window.location.hash === '#admin') {
-        setMode('admin');
-      } else {
-        setMode('user');
-      }
-    };
-
-    window.addEventListener('hashchange', handleHashChange);
-    handleHashChange(); // Initial check
-
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
-
-  const handleSwitchToLawyer = () => {
-    window.location.hash = '#lawyer';
-  };
-
-  if (mode === 'admin') {
-    return (
-      <AdminAuthProvider>
-        <AdminAppWithAuth />
-        <Toaster />
-      </AdminAuthProvider>
-    );
-  }
-
-  if (mode === 'lawyer') {
-    return (
-      <LawyerAuthProvider>
-        <LawyerAppWithAuth />
-        <Toaster />
-      </LawyerAuthProvider>
-    );
-  }
-
   return (
-    <AuthProvider>
-      <CasesProvider>
-        <UserAppWithAuth onSwitchToLawyer={handleSwitchToLawyer} />
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <Routes>
+          {/* Admin Routes */}
+          <Route
+            path="/admin/*"
+            element={
+              <AdminAuthProvider>
+                <AdminAppWithAuth />
+              </AdminAuthProvider>
+            }
+          />
+
+          {/* Lawyer Routes */}
+          <Route
+            path="/lawyer/*"
+            element={
+              <LawyerAuthProvider>
+                <LawyerAppWithAuth />
+              </LawyerAuthProvider>
+            }
+          />
+
+          {/* User/Default Routes */}
+          <Route
+            path="/*"
+            element={
+              <AuthProvider>
+                <CasesProvider>
+                  <UserAppWithAuth />
+                </CasesProvider>
+              </AuthProvider>
+            }
+          />
+        </Routes>
         <Toaster />
-      </CasesProvider>
-    </AuthProvider>
+      </BrowserRouter>
+    </QueryClientProvider>
   );
 }

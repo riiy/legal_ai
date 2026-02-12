@@ -1,23 +1,43 @@
-/**
- * Shared case data types used across the application
- */
+export interface CaseMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface Evidence {
+  id: string;
+  name: string;
+  type: string;
+  file?: File;
+}
+
+export interface EvidenceItem {
+  item: string;
+  status: 'available' | 'missing';
+}
+
+export interface Analysis {
+  winRate: number;
+  summary: string;
+  verdict: string;
+  detailedVerdict?: string;
+  verdictPrediction?: string;
+  legalField?: string;
+  successJustification?: string[];
+  nextSteps?: string[];
+  analysis?: string;
+}
 
 export interface CaseData {
-    id?: string;
-    conversation: Array<{ role: 'user' | 'assistant'; content: string }>;
-    evidence: Array<{ id: string; name: string; type: string; file?: File }>;
-    evidenceChecklist?: Array<{ item: string; status: 'available' | 'missing' }>;
-    winRate?: number | null;
-    totalPointsCost?: number;
-    analysis?: {
-        winRate: number;
-        summary: string;
-        verdict: string;
-        detailedVerdict?: string;
-        legalField?: string;
-        successJustification?: string[];
-    };
-    createdAt?: string;
-    updatedAt?: string;
-    status?: 'draft' | 'completed';
+  id?: string;
+  title?: string;
+  conversation: CaseMessage[];
+  evidence: Evidence[];
+  evidenceChecklist?: EvidenceItem[];
+  winRate?: number | null;
+  analysis?: Analysis;
+  createdAt?: string;
+  updatedAt?: string;
+  status?: 'draft' | 'analyzed' | 'completed';
+  totalPointsCost?: number;
+  hasComments?: boolean;
 }

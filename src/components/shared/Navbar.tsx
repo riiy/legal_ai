@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '../../components/ui/button';
 import { Menu, BookOpen, Zap, Briefcase, LogIn, Sparkles } from 'lucide-react';
 import logoImg from '../../assets/logo.png';
@@ -15,11 +16,24 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ onGetStarted }) => {
+  const navigate = useNavigate();
+
+  const handleLawyerClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    navigate('/lawyer');
+  };
+
+  const handleHomeClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    navigate('/');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <nav className="border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 cursor-pointer" onClick={handleHomeClick}>
             <img src={logoImg} alt="AI Legal" className="w-6 h-6 rounded" />
             <span className="text-xl font-bold text-blue-600">
               AI Legal
@@ -34,7 +48,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onGetStarted }) => {
             <a href="#features" className="text-sm font-medium text-gray-600 hover:text-blue-600 transition-colors">
               核心功能
             </a>
-            <a href="#lawyer" className="text-sm font-medium text-gray-600 hover:text-indigo-600 transition-colors">
+            <a href="/lawyer" onClick={handleLawyerClick} className="text-sm font-medium text-gray-600 hover:text-indigo-600 transition-colors">
               律师入驻
             </a>
           </div>
@@ -65,7 +79,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onGetStarted }) => {
 
                   <div className="flex flex-col h-full">
                     {/* Header */}
-                    <div className="p-6 border-b border-gray-100 flex items-center gap-2 bg-white/50 backdrop-blur-sm">
+                    <div className="p-6 border-b border-gray-100 flex items-center gap-2 bg-white/50 backdrop-blur-sm cursor-pointer" onClick={handleHomeClick}>
                       <div className="w-8 h-8 rounded-lg flex items-center justify-center overflow-hidden">
                         <img src={logoImg} alt="AI Legal" className="w-full h-full object-cover" />
                       </div>
@@ -94,7 +108,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onGetStarted }) => {
                         </div>
                       </a>
 
-                      <a href="#lawyer" className="flex items-center gap-4 px-4 py-3.5 text-base font-medium text-gray-700 rounded-xl hover:bg-gray-50 hover:text-indigo-600 transition-all group active:scale-95 duration-200">
+                      <a href="/lawyer" onClick={handleLawyerClick} className="flex items-center gap-4 px-4 py-3.5 text-base font-medium text-gray-700 rounded-xl hover:bg-gray-50 hover:text-indigo-600 transition-all group active:scale-95 duration-200">
                         <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all shadow-sm">
                           <Briefcase className="w-5 h-5" />
                         </div>

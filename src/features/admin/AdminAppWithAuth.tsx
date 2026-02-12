@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '../../contexts/AdminAuthContext';
 import { AdminAuthPage } from '../auth/AdminAuthPage';
 import { AdminDashboard } from './AdminDashboard';
@@ -6,6 +7,7 @@ import { Shield } from 'lucide-react';
 
 export function AdminAppWithAuth() {
     const { admin, isLoading, login } = useAdminAuth();
+    const navigate = useNavigate();
     const [error, setError] = useState('');
 
     const handleLogin = async (email: string, password: string) => {
@@ -18,8 +20,7 @@ export function AdminAppWithAuth() {
     };
 
     const handleBackToUser = () => {
-        window.location.hash = '';
-        window.location.reload();
+        navigate('/');
     };
 
     if (isLoading) {

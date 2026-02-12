@@ -14,40 +14,7 @@ import logoImg from '../../assets/logo.png';
 import { API_BASE } from '../../utils/api';
 import { SimilarCases } from './SimilarCases';
 import { MarkdownRenderer } from '../../components/shared/MarkdownRenderer';
-
-interface Message {
-  role: 'user' | 'assistant';
-  content: string;
-}
-
-interface Evidence {
-  id: string;
-  name: string;
-  type: string;
-}
-
-
-interface Analysis {
-  winRate: number;
-  summary: string;
-  verdict: string;
-  detailedVerdict?: string;
-  verdictPrediction?: string; // Add optional field from backend
-  legalField?: string;
-  successJustification?: string[];
-  nextSteps?: string[];
-  analysis?: string;
-}
-
-
-
-interface CaseData {
-  id?: string;
-  conversation: Message[];
-  evidence: Evidence[];
-  winRate?: number | null;
-  analysis?: Analysis;
-}
+import { CaseData, Analysis } from '../../types/case';
 
 interface CaseAnalysisProps {
   caseData: CaseData;

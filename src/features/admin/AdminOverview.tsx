@@ -185,11 +185,7 @@ function LawyerVerificationCard({ stats }: LawyerVerificationCardProps) {
 }
 
 export function AdminOverview() {
-    const { stats, isLoading, fetchStats } = useAdminStats();
-
-    useEffect(() => {
-        fetchStats();
-    }, [fetchStats]);
+    const { data: stats, isLoading, refetch, isError } = useAdminStats();
 
     if (isLoading && !stats) {
         return (
@@ -199,11 +195,11 @@ export function AdminOverview() {
         );
     }
 
-    if (!stats) {
+    if (isError || !stats) {
         return (
             <div className="text-center py-20">
                 <p className="text-gray-400">无法加载统计数据</p>
-                <button onClick={fetchStats} className="mt-4 text-purple-400 hover:text-purple-300">
+                <button onClick={() => refetch()} className="mt-4 text-purple-400 hover:text-purple-300">
                     点击重试
                 </button>
             </div>
@@ -219,7 +215,7 @@ export function AdminOverview() {
                     <p className="text-gray-400">监控用户、律师增长、案件量及积分流通情况</p>
                 </div>
                 <button
-                    onClick={fetchStats}
+                    onClick={() => refetch()}
                     disabled={isLoading}
                     className="p-2.5 bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
                 >

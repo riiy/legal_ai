@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { PointsProvider } from '../../contexts/PointsContext';
 import { LandingPage } from '../landing/LandingPage';
@@ -10,15 +11,16 @@ import logoImg from '../../assets/logo.png';
 import { toast } from 'sonner';
 import { FeedbackWidget } from '../../components/shared/FeedbackWidget';
 
-interface UserAppWithAuthProps {
-    onSwitchToLawyer: () => void;
-}
-
-export function UserAppWithAuth({ onSwitchToLawyer }: UserAppWithAuthProps) {
+export function UserAppWithAuth() {
     const { user, isLoading, login, register, requestCode, verifyCode } = useAuth();
+    const navigate = useNavigate();
     const [error, setError] = useState('');
     const [verificationNeeded, setVerificationNeeded] = useState<{ email: string, role: 'user' | 'lawyer' } | null>(null);
     const [showAuth, setShowAuth] = useState(false);
+
+    const handleSwitchToLawyer = () => {
+        navigate('/lawyer');
+    };
 
     const handleLogin = async (email: string, password: string) => {
         try {
@@ -90,7 +92,7 @@ export function UserAppWithAuth({ onSwitchToLawyer }: UserAppWithAuthProps) {
                     {/* Lawyer Entry Button */}
                     {!showAuth && (
                         <button
-                            onClick={onSwitchToLawyer}
+                            onClick={handleSwitchToLawyer}
                             className="fixed bottom-8 right-8 bg-indigo-600 text-white px-6 py-3 rounded-full shadow-lg hover:bg-indigo-700 transition-all flex items-center gap-2 hover:scale-105 z-40"
                         >
                             <Briefcase className="w-5 h-5" />

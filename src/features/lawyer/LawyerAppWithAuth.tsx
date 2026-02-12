@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLawyerAuth } from '../../contexts/LawyerAuthContext';
 import { PointsProvider } from '../../contexts/PointsContext';
 import { LawyerAuthPage } from '../auth/LawyerAuthPage';
@@ -10,6 +11,7 @@ import { FeedbackWidget } from '../../components/shared/FeedbackWidget';
 
 export function LawyerAppWithAuth() {
     const { lawyer, isLoading, login, register, requestCode, verifyCode } = useLawyerAuth();
+    const navigate = useNavigate();
     const [error, setError] = useState('');
     const [verificationNeeded, setVerificationNeeded] = useState<{ email: string, role: 'user' | 'lawyer' } | null>(null);
 
@@ -61,8 +63,7 @@ export function LawyerAppWithAuth() {
     };
 
     const handleBackToUser = () => {
-        window.location.hash = '';
-        window.location.reload();
+        navigate('/');
     };
 
     if (isLoading) {

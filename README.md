@@ -15,6 +15,7 @@
         *   **模拟判决**：预测可能的法律结果。
         *   **后续建议**：可操作的法律行动指南。
     4.  **推荐律师**：基于分析结果，精准匹配擅长该领域的执业律师。
+*   **类案查询**：支持海量法律案例搜索，通过 AI 技术实现语义匹配，精准推送相似案例。
 *   **积分体系**：注册即赠 100 积分，支持每日签到与邀请好友赚取积分。
 
 ### ⚖️ 律师端 (Lawyer Portal)
@@ -22,6 +23,7 @@
 *   **精准获客**：消耗积分"解锁"详细分析报告或当事人联系方式。
 *   **专业展示**：支持律所信息、执业证号、执业地点、擅长领域、经典案例展示。
 *   **案件评论**：律师可对案件发表专业评论，获取积分奖励。
+*   **反馈系统**：律师及用户可针对案件或平台功能提交反馈，协助系统持续优化。
 *   **积分管理**：注册即赠 1000 积分，支持每日签到及手动充值。
 
 ### 🛡️ 管理端 (Admin Dashboard)
@@ -77,6 +79,7 @@
 ```bash
 cd backend
 cp .env.example .env
+# 详细配置说明请参考根目录下的 CONFIGURATION.md
 # 配置 DATABASE_URL, SECRET_KEY, OPENAI_API_KEY, SMTP 等
 
 # 安装依赖并同步环境
@@ -136,6 +139,9 @@ npm run dev
 │   │   │   ├── case_comments.py # 案件评论
 │   │   │   ├── leads.py        # 线索管理
 │   │   │   ├── feedback.py     # 反馈系统
+│   │   │   ├── legal_cases.py  # 类案检索
+│   │   │   ├── meta.py         # 元数据 & 统计
+│   │   │   ├── public.py       # 公开 API
 │   │   │   └── settings.py     # 系统设置
 │   │   ├── services/       # 业务逻辑层
 │   │   │   ├── auth_service.py     # 统一注册/登录服务
@@ -151,6 +157,12 @@ npm run dev
 │   │   │   │   └── enhanced_operations.py  # 原子操作/回滚
 │   │   │   ├── email_service.py    # 异步邮件发送
 │   │   │   ├── captcha_service.py  # 人机验证
+│   │   │   ├── case_search_service.py # 类案检索服务
+│   │   │   ├── feedback_service.py # 反馈管理服务
+│   │   │   ├── recommendation_service.py # 律师推荐
+│   │   │   ├── lead_service.py     # 线索管理
+│   │   │   ├── settings_service.py # 系统设置管理
+│   │   │   ├── rate_limit_service.py # 频率限制
 │   │   │   └── ...
 │   │   ├── models.py       # 核心数据库模型 (含类型注解)
 │   │   ├── point_models.py # 积分系统模型 (含类型注解)

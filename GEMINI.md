@@ -8,6 +8,8 @@ The system provides three distinct interfaces:
 - **User Portal**: A 4-step guided process (Problem Description → Evidence Submission → Case Analysis → Lawyer Recommendation) powered by AI with voice input support.
 - **Lawyer Portal**: A dashboard for legal professionals to browse case leads, manage their profile, and showcase classic cases.
 - **Admin Dashboard**: A management interface for system-wide monitoring, user/lawyer management, case oversight, and settings configuration.
+- **Legal Case Library**: A searchable database of historical legal cases for reference and analysis.
+- **Feedback System**: A mechanism for users and lawyers to provide feedback to improve the platform.
 
 ### Core Technologies
 - **Frontend**: React 18, Vite 6, TypeScript (strict mode), Tailwind CSS 3, Radix UI, Recharts, Framer Motion.
@@ -46,9 +48,9 @@ The system provides three distinct interfaces:
 ├── backend/                    # Python FastAPI backend
 │   ├── app/
 │   │   ├── api/                # REST API routers
+│   │   │   ├── admin/          # Admin package (auth, stats, users, cases, lawyers)
 │   │   │   ├── auth.py         # User/Lawyer authentication & registration
 │   │   │   ├── cases.py        # Case CRUD & AI analysis
-│   │   │   ├── admin.py        # Admin dashboard endpoints
 │   │   │   ├── points.py       # Points system operations
 │   │   │   ├── lawyer.py       # Lawyer profile management
 │   │   │   ├── lawyer_cases.py # Lawyer case interactions
@@ -56,16 +58,21 @@ The system provides three distinct interfaces:
 │   │   │   ├── case_comments.py # Case commenting system
 │   │   │   ├── leads.py        # Lawyer lead management
 │   │   │   ├── settings.py     # System settings API
-│   │   │   └── public.py       # Public endpoints
+│   │   │   ├── legal_cases.py  # Legal case library search
+│   │   │   ├── feedback.py     # User feedback system
+│   │   │   ├── meta.py         # Metadata and stats
+│   │   │   └── public.py       # Publicly accessible endpoints
 │   │   ├── services/           # Core business logic
 │   │   │   ├── ai_service.py   # OpenAI integration & prompt engineering
-│   │   │   ├── point_service.py # Points economy logic (102KB)
+│   │   │   ├── point_service.py # Points economy logic
 │   │   │   ├── email_service.py # Async SMTP email sending
 │   │   │   ├── rate_limit_service.py # IP-based rate limiting
 │   │   │   ├── captcha_service.py # Google CAPTCHA verification
 │   │   │   ├── settings_service.py # Dynamic settings management
 │   │   │   ├── recommendation_service.py # Lawyer matching
 │   │   │   ├── lead_service.py # Lead scoring & management
+│   │   │   ├── case_search_service.py # Legal case search
+│   │   │   ├── feedback_service.py # Feedback management
 │   │   │   ├── transaction_manager.py # Atomic transaction handling
 │   │   │   ├── points_audit_logger.py # Points audit trail
 │   │   │   └── error_handler.py # Centralized error handling
@@ -90,7 +97,8 @@ The system provides three distinct interfaces:
 │   │   ├── useCaseComments.ts  # Comment system
 │   │   ├── useLawyerCases.ts   # Lawyer case interactions
 │   │   ├── useVoiceInput.ts    # Voice input handling
-│   │   └── useAdmin*.ts        # Admin-specific hooks
+│   │   ├── useAdmin*.ts        # Admin-specific hooks
+│   │   └── useSimilarCases.ts  # Legal case library search
 │   ├── contexts/               # Auth contexts (factory pattern)
 │   │   ├── auth/               # Shared auth factory
 │   │   ├── AuthContext.tsx     # User auth

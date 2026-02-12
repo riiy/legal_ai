@@ -42,6 +42,8 @@ Review `deploy/group_vars/all.yml` to configure general deployment settings:
 ### 3. Secrets & Environment Variables
 **CRITICAL:** You must provide sensitive environment variables for the backend. Do **NOT** commit actual secrets to version control.
 
+For a full list of available environment variables and their descriptions, please refer to the [CONFIGURATION.md](../CONFIGURATION.md) at the project root.
+
 You can provide these in a few ways:
 
 **Option A: Create a `deploy/group_vars/secrets.yml` (Recommended for simple setups)**

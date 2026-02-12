@@ -1,52 +1,48 @@
 import pytest
 import yaml
 import os
-from unittest.mock import patch, mock_open
+from unittest.mock import patch
 from app.services.prompt_service import PromptService
 
-# Mock prompts data
-MOCK_PROMPTS = {
-    "chat_system": "System prompt for chat",
-    "evidence_analysis": "Prompt for evidence",
-    "case_report": "Prompt for report"
+# Mock prompts data for versioned structure
+MOCK_PROMPT_CONFIG = {
+    "version": "1.0.0",
+    "task": "test_task",
+    "meta": {"persona": "Lawyer", "goal": "Help"},
+    "structure": {"constraints": ["Be professional"]},
+    "prompt_template": "Test Template: {{content}}"
 }
 
 @pytest.fixture
-def mock_yaml_file(tmp_path):
-    prompts_file = tmp_path / "prompts.yaml"
-    with open(prompts_file, "w", encoding="utf-8") as f:
-        yaml.dump(MOCK_PROMPTS, f)
-    return str(prompts_file)
+def prompts_dir(tmp_path):
+    d = tmp_path / "core" / "prompts"
+    d.mkdir(parents=True)
+    prompt_file = d / "test_prompt_v1.yaml"
+    with open(prompt_file, "w", encoding="utf-8") as f:
+        yaml.dump(MOCK_PROMPT_CONFIG, f)
+    return str(d)
 
-def test_load_prompts_success(mock_yaml_file):
-    service = PromptService(prompts_file=mock_yaml_file)
-    prompts = service.get_prompts()
-    assert prompts == MOCK_PROMPTS
-    assert prompts["chat_system"] == "System prompt for chat"
+def test_load_versioned_prompt_success(prompts_dir):
+    service = PromptService(base_dir=prompts_dir)
+    data = service.load_versioned_prompt("test_prompt", "v1")
+    assert data == MOCK_PROMPT_CONFIG
+    assert data["meta"]["persona"] == "Lawyer"
 
-def test_get_prompt_key(mock_yaml_file):
-    service = PromptService(prompts_file=mock_yaml_file)
-    assert service.get_prompt("chat_system") == "System prompt for chat"
-    assert service.get_prompt("non_existent") is None
-
-def test_missing_file_returns_empty_dict():
-    service = PromptService(prompts_file="non_existent.yaml")
-    assert service.get_prompts() == {}
-
-def test_hot_reload(mock_yaml_file):
-    service = PromptService(prompts_file=mock_yaml_file)
-    
+def test_load_versioned_prompt_cache(prompts_dir):
+    service = PromptService(base_dir=prompts_dir)
     # First load
-    assert service.get_prompt("chat_system") == "System prompt for chat"
+    data1 = service.load_versioned_prompt("test_prompt", "v1")
     
-    # Modify file
-    new_prompts = MOCK_PROMPTS.copy()
-    new_prompts["chat_system"] = "Updated prompt"
-    with open(mock_yaml_file, "w", encoding="utf-8") as f:
-        yaml.dump(new_prompts, f)
+    # Modify file on disk
+    prompt_file = os.path.join(prompts_dir, "test_prompt_v1.yaml")
+    with open(prompt_file, "w", encoding="utf-8") as f:
+        yaml.dump({**MOCK_PROMPT_CONFIG, "version": "updated"}, f)
         
-    # Force modification time update (sometimes fast tests race condition)
-    os.utime(mock_yaml_file, None)
-    
-    # Check if updated
-    assert service.get_prompt("chat_system") == "Updated prompt"
+    # Second load (should be from cache)
+    data2 = service.load_versioned_prompt("test_prompt", "v1")
+    assert data2["version"] == "1.0.0"
+
+def test_load_missing_prompt_raises_error(prompts_dir):
+    service = PromptService(base_dir=prompts_dir)
+    with pytest.raises(FileNotFoundError):
+        service.load_versioned_prompt("non_existent", "v1")

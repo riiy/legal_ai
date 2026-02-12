@@ -41,18 +41,3 @@ class PromptService:
         except Exception as e:
             logger.error(f"Failed to load prompt from {file_path}: {e}")
             raise e
-
-    def get_prompt(self, key: str, default: Optional[str] = None) -> Optional[str]:
-        """
-        Legacy support for app/prompts.yaml
-        """
-        # For backward compatibility, check project root prompts.yaml
-        try:
-            legacy_path = "app/prompts.yaml"
-            if os.path.exists(legacy_path):
-                with open(legacy_path, "r", encoding="utf-8") as f:
-                    prompts = yaml.safe_load(f) or {}
-                    return prompts.get(key, default)
-        except Exception:
-            pass
-        return default

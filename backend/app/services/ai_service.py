@@ -143,7 +143,7 @@ class AIService:
         all_tags = get_leaf_names(tags_service.get_tags(max_depth=3))
         return ", ".join(all_tags[:100])
 
-    async def analyze_case(self, case_description: str, evidence_list: List[Dict[str, Any]], version: str = "v2") -> tuple[Dict[str, Any], int]:
+    async def analyze_case(self, case_description: str, evidence_list: List[Dict[str, Any]], version: str = "v3") -> tuple[Dict[str, Any], int]:
         """
         Structured case analysis using versioned prompts and Jinja2 templates.
         """
@@ -190,7 +190,7 @@ class AIService:
         try:
             # We pass history to _render_and_generate which will handle the message chain
             content, tokens = await self._render_and_generate(
-                "chat_system", "v1", {"context": context}, history=history, response_format=None, temperature=0.5
+                "chat_system", "v2", {"context": context}, history=history, response_format=None, temperature=0.5
             )
             return content, tokens
         except Exception:
@@ -218,7 +218,7 @@ class AIService:
 
         try:
             result, tokens = await self._render_and_generate(
-                "evidence_analysis", "v1", {"case_description": case_description}, temperature=0.3
+                "evidence_analysis", "v2", {"case_description": case_description}, temperature=0.3
             )
             
             if isinstance(result, list):
@@ -252,7 +252,7 @@ class AIService:
         
         try:
             content, tokens = await self._render_and_generate(
-                "verdict_generation", "v1", {"case_data_json": case_data_json}, response_format=None, temperature=0.5
+                "verdict_generation", "v2", {"case_data_json": case_data_json}, response_format=None, temperature=0.5
             )
             return content, tokens
         except Exception as e:

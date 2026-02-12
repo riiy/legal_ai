@@ -15,16 +15,35 @@ export interface EvidenceItem {
   status: 'available' | 'missing';
 }
 
+export interface LogicChainItem {
+  point: string;
+  rule: string;
+  analysis: string;
+}
+
+export interface EvidenceEvaluation {
+  strengths: string[];
+  weaknesses: string[];
+  successJustification: string[];
+}
+
 export interface Analysis {
+  title?: string;
   winRate: number;
   summary: string;
   verdict: string;
   detailedVerdict?: string;
-  verdictPrediction?: string;
   legalField?: string;
-  successJustification?: string[];
+  disputeFocus?: string[];
+  logicChain?: LogicChainItem[];
+  evidenceEvaluation?: EvidenceEvaluation;
   nextSteps?: string[];
+  disclaimer?: string;
+
+  // Legacy
+  successJustification?: string[];
   analysis?: string;
+  verdictPrediction?: string;
 }
 
 export interface CaseData {

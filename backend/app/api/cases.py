@@ -59,7 +59,7 @@ async def get_cases(current_user: User = Depends(get_current_user), db: AsyncSes
     result = await db.execute(
         select(Case)
         .options(selectinload(Case.comments))
-        .where(Case.user_id == current_user.id, not Case.is_deleted)
+        .where(Case.user_id == current_user.id, Case.is_deleted.is_(False))
         .order_by(Case.updated_at.desc())
     )
     cases = result.scalars().all()
@@ -74,7 +74,7 @@ async def get_case(case_id: str, current_user: User = Depends(get_current_user),
     result = await db.execute(
         select(Case)
         .options(selectinload(Case.comments))
-        .where(Case.id == case_id, Case.user_id == current_user.id, not Case.is_deleted)
+        .where(Case.id == case_id, Case.user_id == current_user.id, Case.is_deleted.is_(False))
     )
     case = result.scalars().first()
 
@@ -88,7 +88,7 @@ async def get_case(case_id: str, current_user: User = Depends(get_current_user),
 @router.delete("/{case_id}", response_model=dict)
 async def delete_case(case_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     result = await db.execute(
-        select(Case).where(Case.id == case_id, Case.user_id == current_user.id, not Case.is_deleted)
+        select(Case).where(Case.id == case_id, Case.user_id == current_user.id, Case.is_deleted.is_(False))
     )
     case = result.scalars().first()
 

@@ -2,8 +2,7 @@
 DateTime utility functions for consistent timezone handling.
 """
 
-from datetime import datetime, timezone, timedelta
-from typing import Optional
+from datetime import UTC, datetime, timedelta
 
 
 def ensure_utc_aware(dt: datetime) -> datetime:
@@ -20,14 +19,11 @@ def ensure_utc_aware(dt: datetime) -> datetime:
         dt_aware = ensure_utc_aware(some_datetime)
     """
     if dt.tzinfo is None:
-        return dt.replace(tzinfo=timezone.utc)
+        return dt.replace(tzinfo=UTC)
     return dt
 
 
-def is_within_cooldown(
-    last_time: Optional[datetime],
-    cooldown_seconds: int
-) -> bool:
+def is_within_cooldown(last_time: datetime | None, cooldown_seconds: int) -> bool:
     """
     Check if action is within cooldown period.
 
@@ -44,6 +40,6 @@ def is_within_cooldown(
     """
     if last_time is None:
         return False
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     last_time_aware = ensure_utc_aware(last_time)
     return (now - last_time_aware) < timedelta(seconds=cooldown_seconds)

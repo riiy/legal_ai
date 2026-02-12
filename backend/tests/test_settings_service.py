@@ -1,10 +1,11 @@
 import pytest
-from app.services.settings_service import SettingsService, DEFAULT_SETTINGS
-from app.models import SystemSetting, SystemSettingLog
 from sqlalchemy import select
 
-@pytest.mark.asyncio
+from app.models import SystemSetting, SystemSettingLog
+from app.services.settings_service import DEFAULT_SETTINGS, SettingsService
 
+
+@pytest.mark.asyncio
 async def test_settings_service_flow(session):
 
     # 1. Test Fallback
@@ -13,8 +14,6 @@ async def test_settings_service_flow(session):
 
     assert val == DEFAULT_SETTINGS["user_registration_points"]
 
-
-
     # 2. Test Set Setting
 
     key = "test_setting"
@@ -22,8 +21,6 @@ async def test_settings_service_flow(session):
     value = 999
 
     await SettingsService.set_setting(session, key, value, admin_id="admin_1")
-
-
 
     # Verify DB
 
@@ -37,15 +34,11 @@ async def test_settings_service_flow(session):
 
     assert setting.type == "int"
 
-
-
     # Verify Cache (get_setting should return new value)
 
     val = await SettingsService.get_setting(key, db=session)
 
     assert val == 999
-
-
 
     # 3. Test Log
 
@@ -59,8 +52,6 @@ async def test_settings_service_flow(session):
 
     assert log.admin_id == "admin_1"
 
-
-
     # 4. Test Update
 
     await SettingsService.set_setting(session, key, 888, admin_id="admin_2")
@@ -68,8 +59,6 @@ async def test_settings_service_flow(session):
     val = await SettingsService.get_setting(key, db=session)
 
     assert val == 888
-
-
 
     # Verify Log Count
 
@@ -81,24 +70,12 @@ async def test_settings_service_flow(session):
 
     assert len(logs) == 2
 
-
-
     # 5. Test Bulk Update
 
-    updates = {
-
-        "user_registration_points": 200,
-
-        "new_bool_setting": True
-
-    }
+    updates = {"user_registration_points": 200, "new_bool_setting": True}
 
     await SettingsService.bulk_update(session, updates, admin_id="admin_3")
-
-
 
     assert await SettingsService.get_setting("user_registration_points", db=session) == 200
 
     assert await SettingsService.get_setting("new_bool_setting", db=session) is True
-
-

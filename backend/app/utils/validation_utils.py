@@ -2,12 +2,11 @@
 Validation utility functions.
 """
 
-from typing import Type
 from app.core.enums import UserRole
 from app.core.exceptions import InvalidRoleError
 
 
-def get_model_by_role(role: str) -> Type:
+def get_model_by_role(role: str) -> type:
     """
     Get SQLAlchemy model class by role.
 
@@ -23,7 +22,7 @@ def get_model_by_role(role: str) -> Type:
     Example:
         model = get_model_by_role("user")  # Returns User class
     """
-    from app.models import User, Lawyer, Admin
+    from app.models import Admin, Lawyer, User
 
     if role == UserRole.USER.value:
         return User

@@ -7,16 +7,17 @@ transaction management, audit logging, and metrics collection.
 
 import time
 import uuid
-from typing import Optional, Literal, Callable, Awaitable
+from typing import Literal
 
+from sqlalchemy import func as sql_func
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func as sql_func
 
 from app.point_models import PointTransaction
-from app.services.transaction_manager import transaction_manager, RetryConfig
+from app.services.points.validation_service import ValidationMixin
 from app.services.points_audit_logger import points_audit_logger
 from app.services.points_metrics_collector import points_metrics_collector
-from app.services.points.validation_service import ValidationMixin
+from app.services.transaction_manager import RetryConfig, transaction_manager
 
 
 class TransactionService(ValidationMixin):
@@ -28,10 +29,10 @@ class TransactionService(ValidationMixin):
         account_id: str,
         amount: int,
         transaction_type: str,
-        reference_id: Optional[str],
+        reference_id: str | None,
         description: str,
         db: AsyncSession,
-        operation_id: Optional[str] = None
+        operation_id: str | None = None,
     ) -> PointTransaction:
         """增加积分（使用完整的增强流程：事务管理、审计日志、指标收集）"""
         if amount <= 0:
@@ -45,7 +46,7 @@ class TransactionService(ValidationMixin):
             user_id=account_id,
             operation="add_points",
             amount=amount,
-            transaction_type=transaction_type
+            transaction_type=transaction_type,
         )
 
         await points_audit_logger.log_operation_start(
@@ -55,19 +56,12 @@ class TransactionService(ValidationMixin):
             transaction_type=transaction_type,
             reference_id=reference_id,
             description=description,
-            context={
-                "operation_id": operation_id,
-                "account_type": account_type
-            }
+            context={"operation_id": operation_id, "account_type": account_type},
         )
 
         try:
             validation_result = await self.validate_operation_constraints(
-                account_type=account_type,
-                account_id=account_id,
-                amount=amount,
-                operation_type="add",
-                db=db
+                account_type=account_type, account_id=account_id, amount=amount, operation_type="add", db=db
             )
 
             if not validation_result["valid"]:
@@ -84,7 +78,7 @@ class TransactionService(ValidationMixin):
                     description=description,
                     retry_count=0,
                     will_retry=False,
-                    execution_time_ms=(time.time() - start_time) * 1000
+                    execution_time_ms=(time.time() - start_time) * 1000,
                 )
 
                 points_metrics_collector.record_operation_failure(
@@ -96,7 +90,7 @@ class TransactionService(ValidationMixin):
                     error_type="validation_error",
                     error_message=error_msg,
                     start_time=start_time,
-                    retry_count=0
+                    retry_count=0,
                 )
 
                 raise ValueError(error_msg)
@@ -126,7 +120,7 @@ class TransactionService(ValidationMixin):
                             proposed_balance=new_balance,
                             db=db,
                             allow_overdraft=False,
-                            overdraft_limit=0
+                            overdraft_limit=0,
                         )
 
                         if not final_validation["valid"]:
@@ -145,7 +139,7 @@ class TransactionService(ValidationMixin):
                             transaction_type=transaction_type,
                             reference_id=reference_id,
                             description=description,
-                            operation_id=operation_id
+                            operation_id=operation_id,
                         )
                         db.add(transaction)
                         await db.flush()
@@ -154,7 +148,7 @@ class TransactionService(ValidationMixin):
             result = await transaction_manager.execute_with_retry(
                 atomic_add_operation,
                 operation_name=f"add_points_{account_type}_{account_id}_{amount}",
-                config=RetryConfig(max_retries=3, retry_on_integrity_error=True)
+                config=RetryConfig(max_retries=3, retry_on_integrity_error=True),
             )
 
             if not result.success:
@@ -170,7 +164,7 @@ class TransactionService(ValidationMixin):
                     description=description,
                     retry_count=result.retry_count,
                     will_retry=False,
-                    execution_time_ms=(time.time() - start_time) * 1000
+                    execution_time_ms=(time.time() - start_time) * 1000,
                 )
 
                 points_metrics_collector.record_operation_failure(
@@ -182,7 +176,7 @@ class TransactionService(ValidationMixin):
                     error_type="transaction_error",
                     error_message=str(result.error),
                     start_time=start_time,
-                    retry_count=result.retry_count
+                    retry_count=result.retry_count,
                 )
 
                 raise result.error
@@ -201,7 +195,7 @@ class TransactionService(ValidationMixin):
                 reference_id=reference_id,
                 description=description,
                 retry_count=result.retry_count,
-                execution_time_ms=(time.time() - start_time) * 1000
+                execution_time_ms=(time.time() - start_time) * 1000,
             )
 
             points_metrics_collector.record_operation_success(
@@ -211,7 +205,7 @@ class TransactionService(ValidationMixin):
                 amount=amount,
                 transaction_type=transaction_type,
                 start_time=start_time,
-                retry_count=result.retry_count
+                retry_count=result.retry_count,
             )
 
             return transaction
@@ -229,7 +223,7 @@ class TransactionService(ValidationMixin):
                 description=description,
                 retry_count=0,
                 will_retry=False,
-                execution_time_ms=(time.time() - start_time) * 1000
+                execution_time_ms=(time.time() - start_time) * 1000,
             )
 
             points_metrics_collector.record_operation_failure(
@@ -241,7 +235,7 @@ class TransactionService(ValidationMixin):
                 error_type="unexpected_error",
                 error_message=str(e),
                 start_time=start_time,
-                retry_count=0
+                retry_count=0,
             )
 
             raise
@@ -252,10 +246,10 @@ class TransactionService(ValidationMixin):
         account_id: str,
         amount: int,
         transaction_type: str,
-        reference_id: Optional[str],
+        reference_id: str | None,
         description: str,
         db: AsyncSession,
-        operation_id: Optional[str] = None
+        operation_id: str | None = None,
     ) -> PointTransaction:
         """消耗积分（使用完整的增强流程：事务管理、审计日志、指标收集）"""
         if amount < 0:
@@ -269,7 +263,7 @@ class TransactionService(ValidationMixin):
             user_id=account_id,
             operation="consume_points",
             amount=amount,
-            transaction_type=transaction_type
+            transaction_type=transaction_type,
         )
 
         await points_audit_logger.log_operation_start(
@@ -279,19 +273,12 @@ class TransactionService(ValidationMixin):
             transaction_type=transaction_type,
             reference_id=reference_id,
             description=description,
-            context={
-                "operation_id": operation_id,
-                "account_type": account_type
-            }
+            context={"operation_id": operation_id, "account_type": account_type},
         )
 
         try:
             validation_result = await self.validate_operation_constraints(
-                account_type=account_type,
-                account_id=account_id,
-                amount=amount,
-                operation_type="consume",
-                db=db
+                account_type=account_type, account_id=account_id, amount=amount, operation_type="consume", db=db
             )
 
             if not validation_result["valid"]:
@@ -308,7 +295,7 @@ class TransactionService(ValidationMixin):
                     description=description,
                     retry_count=0,
                     will_retry=False,
-                    execution_time_ms=(time.time() - start_time) * 1000
+                    execution_time_ms=(time.time() - start_time) * 1000,
                 )
 
                 points_metrics_collector.record_operation_failure(
@@ -320,7 +307,7 @@ class TransactionService(ValidationMixin):
                     error_type="validation_error",
                     error_message=error_msg,
                     start_time=start_time,
-                    retry_count=0
+                    retry_count=0,
                 )
 
                 raise ValueError(error_msg)
@@ -351,7 +338,7 @@ class TransactionService(ValidationMixin):
                             proposed_balance=new_balance,
                             db=db,
                             allow_overdraft=overdraft_settings["allow_overdraft"],
-                            overdraft_limit=overdraft_settings["overdraft_limit"]
+                            overdraft_limit=overdraft_settings["overdraft_limit"],
                         )
 
                         if not balance_validation["valid"]:
@@ -370,7 +357,7 @@ class TransactionService(ValidationMixin):
                             transaction_type=transaction_type,
                             reference_id=reference_id,
                             description=description,
-                            operation_id=operation_id
+                            operation_id=operation_id,
                         )
                         db.add(transaction)
                         await db.flush()
@@ -379,7 +366,7 @@ class TransactionService(ValidationMixin):
             result = await transaction_manager.execute_with_retry(
                 atomic_consume_operation,
                 operation_name=f"consume_points_{account_type}_{account_id}_{amount}",
-                config=RetryConfig(max_retries=3, retry_on_integrity_error=True)
+                config=RetryConfig(max_retries=3, retry_on_integrity_error=True),
             )
 
             if not result.success:
@@ -395,7 +382,7 @@ class TransactionService(ValidationMixin):
                     description=description,
                     retry_count=result.retry_count,
                     will_retry=False,
-                    execution_time_ms=(time.time() - start_time) * 1000
+                    execution_time_ms=(time.time() - start_time) * 1000,
                 )
 
                 points_metrics_collector.record_operation_failure(
@@ -407,7 +394,7 @@ class TransactionService(ValidationMixin):
                     error_type="transaction_error",
                     error_message=str(result.error),
                     start_time=start_time,
-                    retry_count=result.retry_count
+                    retry_count=result.retry_count,
                 )
 
                 raise result.error
@@ -426,7 +413,7 @@ class TransactionService(ValidationMixin):
                 reference_id=reference_id,
                 description=description,
                 retry_count=result.retry_count,
-                execution_time_ms=(time.time() - start_time) * 1000
+                execution_time_ms=(time.time() - start_time) * 1000,
             )
 
             points_metrics_collector.record_operation_success(
@@ -436,7 +423,7 @@ class TransactionService(ValidationMixin):
                 amount=amount,
                 transaction_type=transaction_type,
                 start_time=start_time,
-                retry_count=result.retry_count
+                retry_count=result.retry_count,
             )
 
             return transaction
@@ -454,7 +441,7 @@ class TransactionService(ValidationMixin):
                 description=description,
                 retry_count=0,
                 will_retry=False,
-                execution_time_ms=(time.time() - start_time) * 1000
+                execution_time_ms=(time.time() - start_time) * 1000,
             )
 
             points_metrics_collector.record_operation_failure(
@@ -466,7 +453,7 @@ class TransactionService(ValidationMixin):
                 error_type="unexpected_error",
                 error_message=str(e),
                 start_time=start_time,
-                retry_count=0
+                retry_count=0,
             )
 
             raise
@@ -479,24 +466,20 @@ class TransactionService(ValidationMixin):
         account_id: str,
         db: AsyncSession,
         limit: int = 50,
-        offset: int = 0
+        offset: int = 0,
     ) -> tuple[list[PointTransaction], int]:
         """获取交易记录"""
 
         count_result = await db.execute(
             select(sql_func.count(PointTransaction.id)).where(
-                PointTransaction.account_type == account_type,
-                PointTransaction.account_id == account_id
+                PointTransaction.account_type == account_type, PointTransaction.account_id == account_id
             )
         )
         total = count_result.scalar() or 0
 
         result = await db.execute(
             select(PointTransaction)
-            .where(
-                PointTransaction.account_type == account_type,
-                PointTransaction.account_id == account_id
-            )
+            .where(PointTransaction.account_type == account_type, PointTransaction.account_id == account_id)
             .order_by(PointTransaction.created_at.desc())
             .limit(limit)
             .offset(offset)

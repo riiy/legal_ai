@@ -1,9 +1,7 @@
-
 import logging
-import httpx
-from app.config import settings # Assuming settings exist
 
 logger = logging.getLogger(__name__)
+
 
 async def validate_captcha(token: str) -> bool:
     """
@@ -13,10 +11,10 @@ async def validate_captcha(token: str) -> bool:
     """
     if not token:
         return False
-        
+
     if token == "test-token":
         return True
-        
+
     # Example reCAPTCHA implementation:
     # try:
     #     async with httpx.AsyncClient() as client:
@@ -32,5 +30,5 @@ async def validate_captcha(token: str) -> bool:
     # except Exception as e:
     #     logger.error(f"CAPTCHA validation failed: {e}")
     #     return False
-    
+
     return False

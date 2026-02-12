@@ -1,9 +1,10 @@
-from typing import Any, Dict, Optional, List
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update
-from app.models import SystemSetting, SystemSettingLog
-from app.database import SessionLocal
 import logging
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import SystemSetting, SystemSettingLog
 
 logger = logging.getLogger(__name__)
 
@@ -14,21 +15,22 @@ DEFAULT_SETTINGS = {
     "user_invite_points": 50,
     "lawyer_invite_points": 200,
     "daily_checkin_points": 10,
-    "case_comment_points": 10,    # Points for lawyer's first comment on a case
+    "case_comment_points": 10,  # Points for lawyer's first comment on a case
     "lawyer_recharge_rate": 100,  # 1 RMB = 100 Points
-    "token_cost_ratio": 1000,     # 1 Point = 1000 Tokens
-    "case_unlock_ratio": 0.5,     # 50% of case value
+    "token_cost_ratio": 1000,  # 1 Point = 1000 Tokens
+    "case_unlock_ratio": 0.5,  # 50% of case value
     "contact_unlock_ratio": 0.5,  # 50% of case value
 }
 
+
 class SettingsService:
-    _cache: Dict[str, Any] = {}
+    _cache: dict[str, Any] = {}
     _cache_initialized = False
 
     @classmethod
     async def initialize_cache(cls, db: AsyncSession):
         """Load all settings into cache"""
-        result = await db.execute(select(SystemSetting).where(SystemSetting.is_active == True))
+        result = await db.execute(select(SystemSetting).where(SystemSetting.is_active))
         settings = result.scalars().all()
         cls._cache = {s.key: cls._cast_value(s.value, s.type) for s in settings}
         cls._cache_initialized = True
@@ -45,6 +47,7 @@ class SettingsService:
                 return value.lower() == "true"
             elif type_name == "json":
                 import json
+
                 return json.loads(value)
             return value
         except Exception as e:
@@ -52,7 +55,7 @@ class SettingsService:
             return value
 
     @classmethod
-    async def get_setting(cls, key: str, default: Any = None, db: Optional[AsyncSession] = None) -> Any:
+    async def get_setting(cls, key: str, default: Any = None, db: AsyncSession | None = None) -> Any:
         """
         Get a setting value.
         1. Check cache.
@@ -60,19 +63,21 @@ class SettingsService:
         3. Return default or fallback.
         """
         if not cls._cache_initialized and db:
-             await cls.initialize_cache(db)
+            await cls.initialize_cache(db)
 
         if key in cls._cache:
             return cls._cache[key]
-        
+
         # If not in cache, fallback to DEFAULT_SETTINGS
         if default is not None:
             return default
-        
+
         return DEFAULT_SETTINGS.get(key)
 
     @classmethod
-    async def set_setting(cls, db: AsyncSession, key: str, value: Any, admin_id: Optional[str] = None, description: str = None) -> SystemSetting:
+    async def set_setting(
+        cls, db: AsyncSession, key: str, value: Any, admin_id: str | None = None, description: str = None
+    ) -> SystemSetting:
         """
         Update or create a setting.
         Updates DB and Cache.
@@ -89,15 +94,16 @@ class SettingsService:
         elif isinstance(value, (dict, list)):
             type_name = "json"
             import json
+
             value = json.dumps(value)
-        
+
         value_str = str(value)
 
         # Get old value for logging
         stmt = select(SystemSetting).where(SystemSetting.key == key)
         result = await db.execute(stmt)
         existing = result.scalar_one_or_none()
-        
+
         old_value = existing.value if existing else None
 
         if existing:
@@ -106,44 +112,36 @@ class SettingsService:
             if description:
                 existing.description = description
         else:
-            new_setting = SystemSetting(
-                key=key,
-                value=value_str,
-                type=type_name,
-                description=description
-            )
+            new_setting = SystemSetting(key=key, value=value_str, type=type_name, description=description)
             db.add(new_setting)
 
         # Log change
-        log = SystemSettingLog(
-            admin_id=admin_id,
-            key=key,
-            old_value=old_value,
-            new_value=value_str
-        )
+        log = SystemSettingLog(admin_id=admin_id, key=key, old_value=old_value, new_value=value_str)
         db.add(log)
-        
+
         await db.commit()
-        
+
         obj_to_return = existing or new_setting
         await db.refresh(obj_to_return)
-        
+
         # Update cache
         cls._cache[key] = cls._cast_value(value_str, type_name)
-        
+
         return obj_to_return
 
     @classmethod
-    async def bulk_update(cls, db: AsyncSession, settings: Dict[str, Any], admin_id: Optional[str] = None):
+    async def bulk_update(cls, db: AsyncSession, settings: dict[str, Any], admin_id: str | None = None):
         for key, value in settings.items():
             await cls.set_setting(db, key, value, admin_id)
 
     @classmethod
-    async def get_all_settings(cls, db: AsyncSession) -> List[SystemSetting]:
+    async def get_all_settings(cls, db: AsyncSession) -> list[SystemSetting]:
         result = await db.execute(select(SystemSetting))
         return result.scalars().all()
 
     @classmethod
-    async def get_logs(cls, db: AsyncSession, limit: int = 100, offset: int = 0) -> List[SystemSettingLog]:
-        result = await db.execute(select(SystemSettingLog).order_by(SystemSettingLog.created_at.desc()).limit(limit).offset(offset))
+    async def get_logs(cls, db: AsyncSession, limit: int = 100, offset: int = 0) -> list[SystemSettingLog]:
+        result = await db.execute(
+            select(SystemSettingLog).order_by(SystemSettingLog.created_at.desc()).limit(limit).offset(offset)
+        )
         return result.scalars().all()

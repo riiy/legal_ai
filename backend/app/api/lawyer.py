@@ -1,33 +1,29 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from typing import List, Optional
-from app.database import get_db
-from app.models import Lawyer, LawyerClassicCase, Case
-from app.schemas import (
-    LawyerCreate,
-    LawyerUpdate,
-    LawyerResponse,
-    LawyerLogin,
-    RecommendRequest,
-    AuthResponse,
-    LawyerClassicCaseCreate,
-    LawyerClassicCaseUpdate,
-    LawyerClassicCaseResponse
-)
+
 from app.core.security import get_current_lawyer
-from app.services.auth_service import register_account, login_account
-from app.services.point_service import point_service
+from app.database import get_db
+from app.models import Lawyer
+from app.schemas import (
+    AuthResponse,
+    LawyerCreate,
+    LawyerLogin,
+    LawyerResponse,
+    LawyerUpdate,
+    RecommendRequest,
+)
+from app.services.auth_service import login_account, register_account
 from app.services.recommendation_service import RecommendationService
 from app.utils.ip_utils import get_location_from_ip
 
 router = APIRouter(prefix="/lawyer", tags=["lawyer"])
 
+
 @router.post("/auth/register", response_model=AuthResponse)
 async def register_lawyer(
     lawyer: LawyerCreate,
     db: AsyncSession = Depends(get_db),
-    invitation_code: Optional[str] = Query(None, description="邀请码")
+    invitation_code: str | None = Query(None, description="邀请码"),
 ):
     new_lawyer, access_token = await register_account(
         role="lawyer",
@@ -42,10 +38,8 @@ async def register_lawyer(
         phone=lawyer.phone or "",
     )
 
-    return {
-        "lawyer": new_lawyer,
-        "session": {"access_token": access_token, "token_type": "bearer"}
-    }
+    return {"lawyer": new_lawyer, "session": {"access_token": access_token, "token_type": "bearer"}}
+
 
 @router.post("/auth/login", response_model=AuthResponse)
 async def login_lawyer(credentials: LawyerLogin, db: AsyncSession = Depends(get_db)):
@@ -56,15 +50,15 @@ async def login_lawyer(credentials: LawyerLogin, db: AsyncSession = Depends(get_
         db=db,
     )
 
+
 @router.get("/auth/me", response_model=LawyerResponse)
 async def read_lawyer_me(current_lawyer: Lawyer = Depends(get_current_lawyer)):
     return current_lawyer
 
+
 @router.put("/profile", response_model=LawyerResponse)
 async def update_lawyer_profile(
-    update_data: LawyerUpdate,
-    current_lawyer: Lawyer = Depends(get_current_lawyer),
-    db: AsyncSession = Depends(get_db)
+    update_data: LawyerUpdate, current_lawyer: Lawyer = Depends(get_current_lawyer), db: AsyncSession = Depends(get_db)
 ):
     # Only update provided fields
     update_dict = update_data.model_dump(exclude_unset=True)
@@ -76,25 +70,23 @@ async def update_lawyer_profile(
     await db.refresh(current_lawyer)
     return current_lawyer
 
-@router.post("/recommend", response_model=List[LawyerResponse])
-async def recommend_lawyers(
-    request: RecommendRequest,
-    req: Request,
-    db: AsyncSession = Depends(get_db)
-):
+
+@router.post("/recommend", response_model=list[LawyerResponse])
+async def recommend_lawyers(request: RecommendRequest, req: Request, db: AsyncSession = Depends(get_db)):
     # 如果请求中未包含位置信息，尝试通过 IP 获取
     if not request.user_location:
-         # 获取客户端真实 IP（考虑反向代理）
-         client_ip = req.client.host
-         forwarded = req.headers.get("X-Forwarded-For")
-         if forwarded:
-             client_ip = forwarded.split(",")[0].strip()
+        # 获取客户端真实 IP（考虑反向代理）
+        client_ip = req.client.host
+        forwarded = req.headers.get("X-Forwarded-For")
+        if forwarded:
+            client_ip = forwarded.split(",")[0].strip()
 
-         location = await get_location_from_ip(client_ip)
-         if location:
-             request.user_location = location
+        location = await get_location_from_ip(client_ip)
+        if location:
+            request.user_location = location
 
     return await RecommendationService.get_recommendations(db, request)
+
 
 # Public endpoint (mounted at /lawyers in main.py, but here we define logic)
 # To keep structure clean, lets define a separate function or router for public lawyers if needed.

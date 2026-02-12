@@ -7,18 +7,18 @@ duplicate operation detection used across all points modules.
 
 import asyncio
 import logging
-import uuid
-from typing import Optional, Literal, Any
+from typing import Any
 
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.point_models import (
-    UserPointAccount, LawyerPointAccount, PointTransaction,
+    LawyerPointAccount,
+    PointTransaction,
+    UserPointAccount,
 )
 from app.services.settings_service import SettingsService
-
 
 logger = logging.getLogger(__name__)
 
@@ -34,10 +34,10 @@ class PointsBase:
         for attempt in range(max_retries):
             try:
                 return await operation()
-            except (IntegrityError, Exception) as e:
+            except (IntegrityError, Exception):
                 if attempt == max_retries - 1:
                     raise
-                await asyncio.sleep(0.1 * (2 ** attempt))
+                await asyncio.sleep(0.1 * (2**attempt))
 
     async def _get_setting(self, key: str, db: AsyncSession) -> Any:
         """Get a system setting value."""
@@ -53,44 +53,25 @@ class PointsBase:
 
     # ==================== 账户管理 ====================
 
-    async def create_user_account(
-        self,
-        user_id: str,
-        db: AsyncSession,
-        initial_points: int = 0
-    ) -> UserPointAccount:
+    async def create_user_account(self, user_id: str, db: AsyncSession, initial_points: int = 0) -> UserPointAccount:
         """创建用户积分账户"""
-        account = UserPointAccount(
-            user_id=user_id,
-            balance=initial_points,
-            total_earned=initial_points
-        )
+        account = UserPointAccount(user_id=user_id, balance=initial_points, total_earned=initial_points)
         db.add(account)
         await db.flush()
         return account
 
     async def create_lawyer_account(
-        self,
-        lawyer_id: str,
-        db: AsyncSession,
-        initial_points: int = 0
+        self, lawyer_id: str, db: AsyncSession, initial_points: int = 0
     ) -> LawyerPointAccount:
         """创建律师积分账户"""
-        account = LawyerPointAccount(
-            lawyer_id=lawyer_id,
-            balance=initial_points,
-            total_earned=initial_points
-        )
+        account = LawyerPointAccount(lawyer_id=lawyer_id, balance=initial_points, total_earned=initial_points)
         db.add(account)
         await db.flush()
         return account
 
     async def get_user_account(
-        self,
-        user_id: str,
-        db: AsyncSession,
-        for_update: bool = False
-    ) -> Optional[UserPointAccount]:
+        self, user_id: str, db: AsyncSession, for_update: bool = False
+    ) -> UserPointAccount | None:
         """获取用户积分账户"""
         query = select(UserPointAccount).where(UserPointAccount.user_id == user_id)
         if for_update:
@@ -99,11 +80,8 @@ class PointsBase:
         return result.scalars().first()
 
     async def get_lawyer_account(
-        self,
-        lawyer_id: str,
-        db: AsyncSession,
-        for_update: bool = False
-    ) -> Optional[LawyerPointAccount]:
+        self, lawyer_id: str, db: AsyncSession, for_update: bool = False
+    ) -> LawyerPointAccount | None:
         """获取律师积分账户"""
         query = select(LawyerPointAccount).where(LawyerPointAccount.lawyer_id == lawyer_id)
         if for_update:
@@ -123,32 +101,16 @@ class PointsBase:
 
     # ==================== Duplicate Detection ====================
 
-    async def _check_duplicate_operation(
-        self,
-        operation_id: str,
-        db: AsyncSession
-    ) -> Optional[PointTransaction]:
+    async def _check_duplicate_operation(self, operation_id: str, db: AsyncSession) -> PointTransaction | None:
         """检查是否存在重复的操作ID"""
-        result = await db.execute(
-            select(PointTransaction).where(
-                PointTransaction.operation_id == operation_id
-            )
-        )
+        result = await db.execute(select(PointTransaction).where(PointTransaction.operation_id == operation_id))
         return result.scalars().first()
 
-    async def is_operation_duplicate(
-        self,
-        operation_id: str,
-        db: AsyncSession
-    ) -> bool:
+    async def is_operation_duplicate(self, operation_id: str, db: AsyncSession) -> bool:
         """检查操作是否为重复操作"""
         existing_transaction = await self._check_duplicate_operation(operation_id, db)
         return existing_transaction is not None
 
-    async def get_operation_result(
-        self,
-        operation_id: str,
-        db: AsyncSession
-    ) -> Optional[PointTransaction]:
+    async def get_operation_result(self, operation_id: str, db: AsyncSession) -> PointTransaction | None:
         """获取已执行操作的结果"""
         return await self._check_duplicate_operation(operation_id, db)

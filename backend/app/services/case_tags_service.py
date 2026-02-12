@@ -1,13 +1,12 @@
-import os
 import re
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import Any
 
 
 class CaseTagsService:
-    _cache: Optional[List[Dict[str, Any]]] = None
+    _cache: list[dict[str, Any]] | None = None
 
-    def get_tags(self, max_depth: Optional[int] = None) -> List[Dict[str, Any]]:
+    def get_tags(self, max_depth: int | None = None) -> list[dict[str, Any]]:
         """
         Returns the hierarchical structure of case tags.
         Uses in-memory caching to avoid repeated file reads.
@@ -24,9 +23,7 @@ class CaseTagsService:
 
         return self._cache
 
-    def _filter_by_depth(
-        self, nodes: List[Dict[str, Any]], current_depth: int, max_depth: int
-    ) -> List[Dict[str, Any]]:
+    def _filter_by_depth(self, nodes: list[dict[str, Any]], current_depth: int, max_depth: int) -> list[dict[str, Any]]:
         if current_depth > max_depth:
             return []
 
@@ -35,9 +32,7 @@ class CaseTagsService:
             # Create a shallow copy to avoid modifying the cached nodes
             new_node = node.copy()
             if "children" in node:
-                new_node["children"] = self._filter_by_depth(
-                    node["children"], current_depth + 1, max_depth
-                )
+                new_node["children"] = self._filter_by_depth(node["children"], current_depth + 1, max_depth)
             filtered_nodes.append(new_node)
         return filtered_nodes
 
@@ -49,7 +44,7 @@ class CaseTagsService:
         project_root = current_dir.parent.parent.parent
         return project_root / "cases_tags.md"
 
-    def _parse_file(self) -> List[Dict[str, Any]]:
+    def _parse_file(self) -> list[dict[str, Any]]:
         file_path = self._get_file_path()
 
         if not file_path.exists():
@@ -58,20 +53,17 @@ class CaseTagsService:
             return []
 
         try:
-            with open(file_path, "r", encoding="utf-8") as f:
+            with open(file_path, encoding="utf-8") as f:
                 lines = f.readlines()
         except FileNotFoundError:
             return []
 
-        root_nodes: List[Dict[str, Any]] = []
-        stack: List[
-            Dict[str, Any]
-        ] = []  # Stack of (node, level) - actually just node, we can infer level?
+        root_nodes: list[dict[str, Any]] = []
         # Better to keep track of indent levels in the stack or just last nodes at each level.
 
         # Let's use a list where index is the level.
         # level_nodes[0] is current root, level_nodes[1] is child of root, etc.
-        level_nodes: Dict[int, Dict[str, Any]] = {}
+        level_nodes: dict[int, dict[str, Any]] = {}
 
         current_root_category = None
 

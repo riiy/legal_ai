@@ -5,11 +5,23 @@ Contains models for user/lawyer point accounts, transaction records,
 invitation codes, daily check-ins, case point usage, and lawyer case access.
 """
 
-from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, Date, Float, UniqueConstraint, CheckConstraint
+import uuid
+
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Column,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+
 from app.database import Base, generate_uuid
-import uuid
 
 
 def generate_invitation_code() -> str:
@@ -24,6 +36,7 @@ class UserPointAccount(Base):
     Tracks balance, total earned/spent, and uses a version counter
     for optimistic concurrency control.
     """
+
     __tablename__ = "user_point_accounts"
 
     id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
@@ -37,9 +50,7 @@ class UserPointAccount(Base):
 
     user = relationship("User", backref="point_account")
 
-    __table_args__ = (
-        CheckConstraint('balance >= 0', name='ck_user_point_accounts_positive_balance'),
-    )
+    __table_args__ = (CheckConstraint("balance >= 0", name="ck_user_point_accounts_positive_balance"),)
 
     def __repr__(self) -> str:
         return f"<UserPointAccount(user_id={self.user_id}, balance={self.balance})>"
@@ -51,6 +62,7 @@ class LawyerPointAccount(Base):
 
     Includes recharge tracking in addition to earned/spent totals.
     """
+
     __tablename__ = "lawyer_point_accounts"
 
     id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
@@ -65,9 +77,7 @@ class LawyerPointAccount(Base):
 
     lawyer = relationship("Lawyer", backref="point_account")
 
-    __table_args__ = (
-        CheckConstraint('balance >= 0', name='ck_lawyer_point_accounts_positive_balance'),
-    )
+    __table_args__ = (CheckConstraint("balance >= 0", name="ck_lawyer_point_accounts_positive_balance"),)
 
     def __repr__(self) -> str:
         return f"<LawyerPointAccount(lawyer_id={self.lawyer_id}, balance={self.balance})>"
@@ -80,6 +90,7 @@ class PointTransaction(Base):
     Stores balance snapshots (before/after) for audit trail and
     consistency verification. Uses operation_id for idempotency.
     """
+
     __tablename__ = "point_transactions"
 
     id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
@@ -105,6 +116,7 @@ class InvitationCode(Base):
     Each user/lawyer gets one code that can be used by multiple invitees.
     Points are awarded to the inviter on each use.
     """
+
     __tablename__ = "invitation_codes"
 
     id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
@@ -119,6 +131,7 @@ class InvitationCode(Base):
 
 class InvitationUsage(Base):
     """Record of a single invitation code usage by an invitee."""
+
     __tablename__ = "invitation_usages"
 
     id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
@@ -136,6 +149,7 @@ class DailyCheckin(Base):
     Each user/lawyer can check in once per day to earn points.
     Uniqueness enforced by (account_type, account_id, checkin_date).
     """
+
     __tablename__ = "daily_checkins"
 
     id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
@@ -145,13 +159,12 @@ class DailyCheckin(Base):
     points_awarded: int = Column(Integer, default=10, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
-    __table_args__ = (
-        UniqueConstraint('account_type', 'account_id', 'checkin_date', name='uq_daily_checkin'),
-    )
+    __table_args__ = (UniqueConstraint("account_type", "account_id", "checkin_date", name="uq_daily_checkin"),)
 
 
 class CasePointUsage(Base):
     """Record of points consumed for AI case analysis tokens."""
+
     __tablename__ = "case_point_usages"
 
     id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
@@ -169,6 +182,7 @@ class LawyerCaseAccess(Base):
     Two-stage unlocking: detail_unlocked (50% case points) then
     contact_unlocked (another 50% case points).
     """
+
     __tablename__ = "lawyer_case_accesses"
 
     id: str = Column(String, primary_key=True, default=generate_uuid, index=True)

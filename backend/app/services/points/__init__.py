@@ -21,21 +21,21 @@ Usage:
     await point_service.consume_points(...)
 """
 
-from app.services.points.transaction_service import TransactionService
-from app.services.points.invitation_service import InvitationMixin
-from app.services.points.checkin_service import CheckinMixin
 from app.services.points.calculation_service import CasePointsMixin
-from app.services.points.integrity_service import IntegrityMixin
+from app.services.points.checkin_service import CheckinMixin
 from app.services.points.enhanced_operations import EnhancedOperationsMixin
+from app.services.points.integrity_service import IntegrityMixin
+from app.services.points.invitation_service import InvitationMixin
+from app.services.points.transaction_service import TransactionService
 
 
 class PointService(
-    TransactionService,      # add_points, consume_points, get_transactions
-    InvitationMixin,         # generate/get/use invitation codes
-    CheckinMixin,            # daily_checkin, check_today_checkin
-    CasePointsMixin,         # case token consumption, unlocking, recharge
-    IntegrityMixin,          # system integrity verification and repair
-    EnhancedOperationsMixin, # atomic ops, rollback validation, health
+    TransactionService,  # add_points, consume_points, get_transactions
+    InvitationMixin,  # generate/get/use invitation codes
+    CheckinMixin,  # daily_checkin, check_today_checkin
+    CasePointsMixin,  # case token consumption, unlocking, recharge
+    IntegrityMixin,  # system integrity verification and repair
+    EnhancedOperationsMixin,  # atomic ops, rollback validation, health
 ):
     """
     积分服务 - Unified points service composing all sub-modules.
@@ -44,6 +44,7 @@ class PointService(
     service instance, maintaining the same public API as the original monolithic
     point_service.py while organizing code into focused, testable modules.
     """
+
     pass
 
 

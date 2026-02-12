@@ -6,15 +6,15 @@ This file re-exports everything so existing imports continue to work.
 """
 
 from app.core.security import (  # noqa: F401
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+    ALGORITHM,
+    create_access_token,
+    get_current_admin,
+    get_current_lawyer,
+    get_current_user,
+    get_current_user_from_token,
+    get_password_hash,
+    oauth2_scheme,
     pwd_context,
     verify_password,
-    get_password_hash,
-    ALGORITHM,
-    ACCESS_TOKEN_EXPIRE_MINUTES,
-    create_access_token,
-    oauth2_scheme,
-    get_current_user_from_token,
-    get_current_user,
-    get_current_lawyer,
-    get_current_admin,
 )

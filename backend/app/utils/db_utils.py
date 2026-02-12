@@ -2,20 +2,16 @@
 Database utility functions to eliminate duplicate query patterns.
 """
 
-from typing import TypeVar, Type, Any, Optional
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from typing import Any, TypeVar
+
 from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-T = TypeVar('T')
+T = TypeVar("T")
 
 
-async def get_or_404(
-    db: AsyncSession,
-    model: Type[T],
-    filters: dict[str, Any],
-    detail: str = "资源不存在"
-) -> T:
+async def get_or_404[T](db: AsyncSession, model: type[T], filters: dict[str, Any], detail: str = "资源不存在") -> T:
     """
     Get a single record or raise 404.
 
@@ -44,11 +40,7 @@ async def get_or_404(
     return obj
 
 
-async def get_by_role_and_email(
-    db: AsyncSession,
-    role: str,
-    email: str
-) -> Optional[Any]:
+async def get_by_role_and_email(db: AsyncSession, role: str, email: str) -> Any | None:
     """
     Get user or lawyer by email based on role.
 
@@ -63,8 +55,8 @@ async def get_by_role_and_email(
     Example:
         account = await get_by_role_and_email(db, "user", "test@example.com")
     """
-    from app.models import User, Lawyer
     from app.core.enums import UserRole
+    from app.models import Lawyer, User
 
     model = User if role == UserRole.USER.value else Lawyer
     result = await db.execute(select(model).where(model.email == email))

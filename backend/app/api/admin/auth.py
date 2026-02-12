@@ -1,14 +1,14 @@
 """Admin authentication endpoints."""
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.messages import INVALID_CREDENTIALS
+from app.core.security import create_access_token, get_current_admin, verify_password
 from app.database import get_db
 from app.models import Admin
-from app.schemas import AdminLogin, AdminResponse, AdminAuthResponse
-from app.core.security import verify_password, create_access_token, get_current_admin
-from app.core.messages import INVALID_CREDENTIALS
+from app.schemas import AdminAuthResponse, AdminLogin, AdminResponse
 
 router = APIRouter()
 
@@ -24,10 +24,7 @@ async def login_admin(credentials: AdminLogin, db: AsyncSession = Depends(get_db
 
     access_token = create_access_token(data={"sub": admin.email, "role": "admin"})
 
-    return {
-        "admin": admin,
-        "session": {"access_token": access_token, "token_type": "bearer"}
-    }
+    return {"admin": admin, "session": {"access_token": access_token, "token_type": "bearer"}}
 
 
 @router.get("/auth/me", response_model=AdminResponse)

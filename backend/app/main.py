@@ -1,27 +1,36 @@
-from fastapi import FastAPI, Depends, HTTPException, Request
-from fastapi.responses import JSONResponse
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import text
-from app.database import get_db
-from app.api import auth, cases, lawyer, public, points, lawyer_cases, admin, settings, meta, leads, case_comments, lawyer_classic_cases, legal_cases, feedback
-from app.config import settings as app_settings
-from app.core.exceptions import AppException
-import uvicorn
 import logging
 import os
 
-# 配置日志
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+import uvicorn
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api import (
+    admin,
+    auth,
+    case_comments,
+    cases,
+    feedback,
+    lawyer,
+    lawyer_cases,
+    lawyer_classic_cases,
+    leads,
+    legal_cases,
+    meta,
+    points,
+    public,
+    settings,
 )
+from app.core.exceptions import AppException
+from app.database import get_db
+
+# 配置日志
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
-app = FastAPI(
-    title="AI Legal API",
-    description="AI Legal 法律咨询平台后端 API",
-    version="1.0.0"
-)
+app = FastAPI(title="AI Legal API", description="AI Legal 法律咨询平台后端 API", version="1.0.0")
 
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -43,28 +52,23 @@ app.add_middleware(
 # GZip 压缩中间件
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
+
 # 全局异常处理
 @app.exception_handler(AppException)
 async def app_exception_handler(request: Request, exc: AppException):
-    return JSONResponse(
-        status_code=exc.status_code,
-        content={"detail": exc.message, "status_code": exc.status_code}
-    )
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.message, "status_code": exc.status_code})
+
 
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):
-    return JSONResponse(
-        status_code=exc.status_code,
-        content={"detail": exc.detail, "status_code": exc.status_code}
-    )
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail, "status_code": exc.status_code})
+
 
 @app.exception_handler(Exception)
 async def general_exception_handler(request: Request, exc: Exception):
     logger.error(f"Unhandled exception: {exc}", exc_info=True)
-    return JSONResponse(
-        status_code=500,
-        content={"detail": "服务器内部错误，请稍后重试", "status_code": 500}
-    )
+    return JSONResponse(status_code=500, content={"detail": "服务器内部错误，请稍后重试", "status_code": 500})
+
 
 # Register Routers
 app.include_router(auth.router, prefix="/api")
@@ -83,9 +87,11 @@ app.include_router(lawyer_classic_cases.public_router, prefix="/api")
 app.include_router(legal_cases.router, prefix="/api")
 app.include_router(feedback.router, prefix="/api")
 
+
 @app.get("/")
 async def root():
     return {"message": "Hello World"}
+
 
 @app.get("/health")
 async def health_check(db: AsyncSession = Depends(get_db)):
@@ -95,6 +101,7 @@ async def health_check(db: AsyncSession = Depends(get_db)):
         return {"status": "healthy", "database": "connected"}
     except Exception as e:
         return {"status": "unhealthy", "database": str(e)}
+
 
 if __name__ == "__main__":
     uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)

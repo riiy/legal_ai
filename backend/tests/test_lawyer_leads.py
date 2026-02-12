@@ -1,13 +1,15 @@
-
 import pytest
-from sqlalchemy.ext.asyncio import AsyncSession
-from app.models import LawyerLead, User, Lawyer, Case
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import Case, Lawyer, LawyerLead, User
+
 
 @pytest.mark.asyncio
 async def test_lawyer_lead_model_exists(session: AsyncSession):
     # This test will fail during collection or execution if LawyerLead is not defined in app.models
     assert LawyerLead is not None
+
 
 @pytest.mark.asyncio
 async def test_create_lawyer_lead(session: AsyncSession):
@@ -20,13 +22,13 @@ async def test_create_lawyer_lead(session: AsyncSession):
 
     # Create a lawyer
     lawyer = Lawyer(
-        email="lawyer@example.com", 
-        name="Lawyer", 
-        hashed_password="pw", 
-        law_firm="Firm", 
-        license_number="123", 
-        phone="123", 
-        specialties=["Civil"]
+        email="lawyer@example.com",
+        name="Lawyer",
+        hashed_password="pw",
+        law_firm="Firm",
+        license_number="123",
+        phone="123",
+        specialties=["Civil"],
     )
     session.add(lawyer)
     await session.commit()
@@ -41,12 +43,7 @@ async def test_create_lawyer_lead(session: AsyncSession):
     case_id = case.id
 
     # Try to create a LawyerLead
-    lead = LawyerLead(
-        case_id=case_id,
-        lawyer_id=lawyer_id,
-        user_id=user_id,
-        status="new"
-    )
+    lead = LawyerLead(case_id=case_id, lawyer_id=lawyer_id, user_id=user_id, status="new")
     session.add(lead)
     await session.commit()
     await session.refresh(lead)

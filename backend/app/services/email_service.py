@@ -1,32 +1,24 @@
-import logging
 import asyncio
-import aiosmtplib
+import logging
 from email.message import EmailMessage
+
+import aiosmtplib
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.config import settings
 from app.models import EmailLog
 
 logger = logging.getLogger(__name__)
 
+
 async def send_email(
-    db: AsyncSession,
-    recipient: str,
-    subject: str,
-    body: str,
-    body_type: str = "text",
-    max_retries: int = 3
+    db: AsyncSession, recipient: str, subject: str, body: str, body_type: str = "text", max_retries: int = 3
 ) -> bool:
     """
     Sends an email using SMTP and persists the transaction to the database.
     """
     # Create EmailLog entry
-    email_log = EmailLog(
-        recipient=recipient,
-        subject=subject,
-        body_type=body_type,
-        status="RETRYING",
-        attempts=0
-    )
+    email_log = EmailLog(recipient=recipient, subject=subject, body_type=body_type, status="RETRYING", attempts=0)
     db.add(email_log)
     await db.commit()
     await db.refresh(email_log)
@@ -35,7 +27,7 @@ async def send_email(
     message["From"] = settings.SMTP_FROM_EMAIL
     message["To"] = recipient
     message["Subject"] = subject
-    
+
     if body_type == "html":
         message.set_content(body, subtype="html")
     else:
@@ -71,6 +63,7 @@ async def send_email(
     await db.commit()
     return success
 
+
 async def send_verification_email(email: str, code: str, db: AsyncSession = None):
     """
     Convenience function for sending verification emails.
@@ -79,7 +72,7 @@ async def send_verification_email(email: str, code: str, db: AsyncSession = None
     """
     subject = "Verification Code"
     body = f"Your verification code is: {code}"
-    
+
     if db:
         return await send_email(db, email, subject, body)
     else:

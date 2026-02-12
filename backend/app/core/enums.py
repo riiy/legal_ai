@@ -2,18 +2,20 @@
 Core enumerations used throughout the application.
 """
 
-from enum import Enum
+from enum import StrEnum
 
 
-class UserRole(str, Enum):
+class UserRole(StrEnum):
     """User role types in the system."""
+
     USER = "user"
     LAWYER = "lawyer"
     ADMIN = "admin"
 
 
-class CaseStatus(str, Enum):
+class CaseStatus(StrEnum):
     """Case lifecycle states."""
+
     DRAFT = "draft"
     SUBMITTED = "submitted"
     NEW = "new"
@@ -21,35 +23,40 @@ class CaseStatus(str, Enum):
     UNLOCKED = "unlocked"
 
 
-class InviterType(str, Enum):
+class InviterType(StrEnum):
     """Types of inviters in the invitation system."""
+
     USER = "user"
     LAWYER = "lawyer"
 
 
-class LeadStatus(str, Enum):
+class LeadStatus(StrEnum):
     """Lawyer lead states."""
+
     NEW = "new"
     VIEWED = "viewed"
     UNLOCKED = "unlocked"
 
 
-class FeedbackStatus(str, Enum):
+class FeedbackStatus(StrEnum):
     """Feedback states."""
+
     NEW = "new"
     READ = "read"
     ARCHIVED = "archived"
 
 
-class EmailLogStatus(str, Enum):
+class EmailLogStatus(StrEnum):
     """Email sending status."""
+
     SENT = "sent"
     FAILED = "failed"
     RETRYING = "retrying"
 
 
-class PointTransactionType(str, Enum):
+class PointTransactionType(StrEnum):
     """Point transaction types."""
+
     REGISTER = "register"
     CHECKIN = "checkin"
     INVITE = "invite"

@@ -1,7 +1,7 @@
-
 import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
+
 
 @pytest.mark.asyncio
 async def test_register_user(client: AsyncClient):
@@ -13,6 +13,7 @@ async def test_register_user(client: AsyncClient):
     data = response.json()
     assert data["user"]["email"] == "test@example.com"
     assert "access_token" in data["session"]
+
 
 @pytest.mark.asyncio
 async def test_register_duplicate_email(client: AsyncClient):
@@ -29,6 +30,7 @@ async def test_register_duplicate_email(client: AsyncClient):
     assert response.status_code == 400
     assert response.json()["detail"] == "该邮箱已被注册"
 
+
 @pytest.mark.asyncio
 async def test_login_user(client: AsyncClient, session: AsyncSession):
     # Register first
@@ -36,10 +38,12 @@ async def test_login_user(client: AsyncClient, session: AsyncSession):
         "/api/auth/register",
         json={"email": "login@example.com", "password": "password123", "name": "Login User"},
     )
-    
+
     # Manually verify email in DB
-    from app.models import User
     from sqlalchemy import select
+
+    from app.models import User
+
     result = await session.execute(select(User).where(User.email == "login@example.com"))
     user = result.scalar_one()
     user.is_email_verified = True
@@ -55,6 +59,7 @@ async def test_login_user(client: AsyncClient, session: AsyncSession):
     assert data["user"]["email"] == "login@example.com"
     assert "access_token" in data["session"]
 
+
 @pytest.mark.asyncio
 async def test_login_invalid_credentials(client: AsyncClient):
     response = await client.post(
@@ -62,7 +67,8 @@ async def test_login_invalid_credentials(client: AsyncClient):
         json={"email": "nonexistent@example.com", "password": "wrongpassword"},
     )
     assert response.status_code == 401
-    
+
+
 @pytest.mark.asyncio
 async def test_read_users_me(client: AsyncClient):
     # Register and get token
@@ -71,7 +77,7 @@ async def test_read_users_me(client: AsyncClient):
         json={"email": "me@example.com", "password": "password123", "name": "Me User"},
     )
     token = register_res.json()["session"]["access_token"]
-    
+
     # Get me
     response = await client.get(
         "/api/auth/me",
@@ -79,6 +85,7 @@ async def test_read_users_me(client: AsyncClient):
     )
     assert response.status_code == 200
     assert response.json()["email"] == "me@example.com"
+
 
 @pytest.mark.asyncio
 async def test_read_users_me_unauthorized(client: AsyncClient):

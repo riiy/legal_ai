@@ -1,7 +1,7 @@
-
-from app.point_schemas import CaseSummaryForLawyer, CaseDetailForLawyer
 from datetime import datetime
-import pytest
+
+from app.point_schemas import CaseDetailForLawyer, CaseSummaryForLawyer
+
 
 def test_case_summary_for_lawyer_has_win_rate():
     data = {
@@ -12,10 +12,11 @@ def test_case_summary_for_lawyer_has_win_rate():
         "created_at": datetime.now(),
         "summary": "test summary",
         "detail_unlocked": False,
-        "contact_unlocked": False
+        "contact_unlocked": False,
     }
     summary = CaseSummaryForLawyer(**data)
     assert summary.win_rate == 75
+
 
 def test_case_detail_for_lawyer_has_win_rate():
     data = {
@@ -28,7 +29,7 @@ def test_case_detail_for_lawyer_has_win_rate():
         "total_points_cost": 50,
         "created_at": datetime.now(),
         "updated_at": datetime.now(),
-        "user_contact": None
+        "user_contact": None,
     }
     detail = CaseDetailForLawyer(**data)
     assert detail.win_rate == 80

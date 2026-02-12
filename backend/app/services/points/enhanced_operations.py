@@ -5,15 +5,16 @@ Contains enhanced wrappers around core operations with rollback validation,
 atomic transaction handling, and system health monitoring.
 """
 
-from datetime import datetime, UTC
-from typing import Optional, Literal, Callable, Awaitable
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
+from typing import Literal
 
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.point_models import PointTransaction
-from app.services.transaction_manager import transaction_manager, RetryConfig
 from app.services.points_metrics_collector import points_metrics_collector
+from app.services.transaction_manager import RetryConfig, transaction_manager
 
 
 class EnhancedOperationsMixin:
@@ -27,7 +28,7 @@ class EnhancedOperationsMixin:
         account_id: str,
         db: AsyncSession,
         expected_balance: int,
-        expected_transaction_count: int
+        expected_transaction_count: int,
     ) -> dict:
         """
         Validate that an operation rollback left the system in a consistent state.
@@ -42,15 +43,14 @@ class EnhancedOperationsMixin:
                 "consistent": False,
                 "error": "Account not found",
                 "balance_matches": False,
-                "transaction_count_matches": False
+                "transaction_count_matches": False,
             }
 
         balance_matches = account.balance == expected_balance
 
         result = await db.execute(
             select(PointTransaction).where(
-                PointTransaction.account_type == account_type,
-                PointTransaction.account_id == account_id
+                PointTransaction.account_type == account_type, PointTransaction.account_id == account_id
             )
         )
         transactions = list(result.scalars().all())
@@ -67,7 +67,7 @@ class EnhancedOperationsMixin:
             "actual_balance": account.balance,
             "expected_transaction_count": expected_transaction_count,
             "actual_transaction_count": actual_transaction_count,
-            "error": None
+            "error": None,
         }
 
     async def execute_with_rollback_validation(
@@ -76,7 +76,7 @@ class EnhancedOperationsMixin:
         account_id: str,
         operation: Callable[[AsyncSession], Awaitable[PointTransaction]],
         db: AsyncSession,
-        operation_name: str = "unknown_operation"
+        operation_name: str = "unknown_operation",
     ) -> dict:
         """
         Execute a points operation with comprehensive rollback validation.
@@ -87,18 +87,13 @@ class EnhancedOperationsMixin:
             account_before = await self.get_lawyer_account(account_id, db)
 
         if not account_before:
-            return {
-                "success": False,
-                "error": "Account not found",
-                "rollback_validated": False
-            }
+            return {"success": False, "error": "Account not found", "rollback_validated": False}
 
         balance_before = account_before.balance
 
         result_before = await db.execute(
             select(PointTransaction).where(
-                PointTransaction.account_type == account_type,
-                PointTransaction.account_id == account_id
+                PointTransaction.account_type == account_type, PointTransaction.account_id == account_id
             )
         )
         transactions_before = list(result_before.scalars().all())
@@ -108,12 +103,7 @@ class EnhancedOperationsMixin:
             transaction = await operation(db)
             await db.commit()
 
-            return {
-                "success": True,
-                "transaction": transaction,
-                "rollback_validated": True,
-                "error": None
-            }
+            return {"success": True, "transaction": transaction, "rollback_validated": True, "error": None}
 
         except Exception as e:
             await db.rollback()
@@ -123,7 +113,7 @@ class EnhancedOperationsMixin:
                 account_id=account_id,
                 db=db,
                 expected_balance=balance_before,
-                expected_transaction_count=transaction_count_before
+                expected_transaction_count=transaction_count_before,
             )
 
             return {
@@ -131,7 +121,7 @@ class EnhancedOperationsMixin:
                 "error": str(e),
                 "rollback_validated": rollback_validation["consistent"],
                 "rollback_details": rollback_validation,
-                "operation_name": operation_name
+                "operation_name": operation_name,
             }
 
     async def add_points_with_rollback_validation(
@@ -140,12 +130,13 @@ class EnhancedOperationsMixin:
         account_id: str,
         amount: int,
         transaction_type: str,
-        reference_id: Optional[str],
+        reference_id: str | None,
         description: str,
         db: AsyncSession,
-        operation_id: Optional[str] = None
+        operation_id: str | None = None,
     ) -> dict:
         """Add points with comprehensive rollback validation on failure."""
+
         async def add_operation(session: AsyncSession) -> PointTransaction:
             return await self.add_points(
                 account_type=account_type,
@@ -155,7 +146,7 @@ class EnhancedOperationsMixin:
                 reference_id=reference_id,
                 description=description,
                 db=session,
-                operation_id=operation_id
+                operation_id=operation_id,
             )
 
         return await self.execute_with_rollback_validation(
@@ -163,7 +154,7 @@ class EnhancedOperationsMixin:
             account_id=account_id,
             operation=add_operation,
             db=db,
-            operation_name=f"add_points_{amount}"
+            operation_name=f"add_points_{amount}",
         )
 
     async def consume_points_with_rollback_validation(
@@ -172,12 +163,13 @@ class EnhancedOperationsMixin:
         account_id: str,
         amount: int,
         transaction_type: str,
-        reference_id: Optional[str],
+        reference_id: str | None,
         description: str,
         db: AsyncSession,
-        operation_id: Optional[str] = None
+        operation_id: str | None = None,
     ) -> dict:
         """Consume points with comprehensive rollback validation on failure."""
+
         async def consume_operation(session: AsyncSession) -> PointTransaction:
             return await self.consume_points(
                 account_type=account_type,
@@ -187,7 +179,7 @@ class EnhancedOperationsMixin:
                 reference_id=reference_id,
                 description=description,
                 db=session,
-                operation_id=operation_id
+                operation_id=operation_id,
             )
 
         return await self.execute_with_rollback_validation(
@@ -195,7 +187,7 @@ class EnhancedOperationsMixin:
             account_id=account_id,
             operation=consume_operation,
             db=db,
-            operation_name=f"consume_points_{amount}"
+            operation_name=f"consume_points_{amount}",
         )
 
     async def validate_system_error_state(self, db: AsyncSession) -> dict:
@@ -206,9 +198,7 @@ class EnhancedOperationsMixin:
 
         error_indicators = []
 
-        result = await db.execute(
-            select(PointTransaction).order_by(PointTransaction.created_at)
-        )
+        result = await db.execute(select(PointTransaction).order_by(PointTransaction.created_at))
         all_transactions = list(result.scalars().all())
 
         account_transactions = {}
@@ -223,49 +213,55 @@ class EnhancedOperationsMixin:
 
             for i, transaction in enumerate(transactions):
                 if transaction.balance_before is None or transaction.balance_after is None:
-                    error_indicators.append({
-                        "type": "missing_balance_snapshot",
-                        "account_type": account_type,
-                        "account_id": account_id,
-                        "transaction_id": transaction.id,
-                        "description": "Transaction missing balance_before or balance_after"
-                    })
+                    error_indicators.append(
+                        {
+                            "type": "missing_balance_snapshot",
+                            "account_type": account_type,
+                            "account_id": account_id,
+                            "transaction_id": transaction.id,
+                            "description": "Transaction missing balance_before or balance_after",
+                        }
+                    )
                     continue
 
                 expected_balance_change = transaction.amount
                 actual_balance_change = transaction.balance_after - transaction.balance_before
 
                 if expected_balance_change != actual_balance_change:
-                    error_indicators.append({
-                        "type": "balance_change_mismatch",
-                        "account_type": account_type,
-                        "account_id": account_id,
-                        "transaction_id": transaction.id,
-                        "expected_change": expected_balance_change,
-                        "actual_change": actual_balance_change,
-                        "description": "Transaction amount doesn't match balance change"
-                    })
-
-                if i > 0:
-                    previous_transaction = transactions[i-1]
-                    if previous_transaction.balance_after != transaction.balance_before:
-                        error_indicators.append({
-                            "type": "sequence_inconsistency",
+                    error_indicators.append(
+                        {
+                            "type": "balance_change_mismatch",
                             "account_type": account_type,
                             "account_id": account_id,
                             "transaction_id": transaction.id,
-                            "previous_transaction_id": previous_transaction.id,
-                            "expected_balance_before": previous_transaction.balance_after,
-                            "actual_balance_before": transaction.balance_before,
-                            "description": "Transaction sequence has balance gap"
-                        })
+                            "expected_change": expected_balance_change,
+                            "actual_change": actual_balance_change,
+                            "description": "Transaction amount doesn't match balance change",
+                        }
+                    )
+
+                if i > 0:
+                    previous_transaction = transactions[i - 1]
+                    if previous_transaction.balance_after != transaction.balance_before:
+                        error_indicators.append(
+                            {
+                                "type": "sequence_inconsistency",
+                                "account_type": account_type,
+                                "account_id": account_id,
+                                "transaction_id": transaction.id,
+                                "previous_transaction_id": previous_transaction.id,
+                                "expected_balance_before": previous_transaction.balance_after,
+                                "actual_balance_before": transaction.balance_before,
+                                "description": "Transaction sequence has balance gap",
+                            }
+                        )
 
         return {
             "system_consistent": system_validation["system_consistent"] and len(error_indicators) == 0,
             "accounts_consistent": system_validation["system_consistent"],
             "error_indicators": error_indicators,
             "error_count": len(error_indicators),
-            "system_validation": system_validation
+            "system_validation": system_validation,
         }
 
     # ==================== Enhanced Atomic Operations ====================
@@ -276,13 +272,14 @@ class EnhancedOperationsMixin:
         account_id: str,
         amount: int,
         transaction_type: str,
-        reference_id: Optional[str],
+        reference_id: str | None,
         description: str,
         db: AsyncSession,
-        operation_id: Optional[str] = None,
-        retry_config: Optional[RetryConfig] = None
+        operation_id: str | None = None,
+        retry_config: RetryConfig | None = None,
     ) -> PointTransaction:
         """Add points with enhanced atomic transaction handling and retry logic."""
+
         async def atomic_operation() -> PointTransaction:
             return await self.add_points(
                 account_type=account_type,
@@ -292,13 +289,11 @@ class EnhancedOperationsMixin:
                 reference_id=reference_id,
                 description=description,
                 db=db,
-                operation_id=operation_id
+                operation_id=operation_id,
             )
 
         result = await transaction_manager.execute_with_retry(
-            atomic_operation,
-            operation_name=f"add_points_{account_type}_{account_id}_{amount}",
-            config=retry_config
+            atomic_operation, operation_name=f"add_points_{account_type}_{account_id}_{amount}", config=retry_config
         )
 
         if not result.success:
@@ -312,13 +307,14 @@ class EnhancedOperationsMixin:
         account_id: str,
         amount: int,
         transaction_type: str,
-        reference_id: Optional[str],
+        reference_id: str | None,
         description: str,
         db: AsyncSession,
-        operation_id: Optional[str] = None,
-        retry_config: Optional[RetryConfig] = None
+        operation_id: str | None = None,
+        retry_config: RetryConfig | None = None,
     ) -> PointTransaction:
         """Consume points with enhanced atomic transaction handling and retry logic."""
+
         async def atomic_operation() -> PointTransaction:
             return await self.consume_points(
                 account_type=account_type,
@@ -328,13 +324,11 @@ class EnhancedOperationsMixin:
                 reference_id=reference_id,
                 description=description,
                 db=db,
-                operation_id=operation_id
+                operation_id=operation_id,
             )
 
         result = await transaction_manager.execute_with_retry(
-            atomic_operation,
-            operation_name=f"consume_points_{account_type}_{account_id}_{amount}",
-            config=retry_config
+            atomic_operation, operation_name=f"consume_points_{account_type}_{account_id}_{amount}", config=retry_config
         )
 
         if not result.success:
@@ -347,14 +341,11 @@ class EnhancedOperationsMixin:
         db: AsyncSession,
         operation: Callable[[AsyncSession], Awaitable[PointTransaction]],
         operation_name: str,
-        retry_config: Optional[RetryConfig] = None
+        retry_config: RetryConfig | None = None,
     ) -> PointTransaction:
         """Execute any points operation with atomic transaction handling."""
         result = await transaction_manager.execute_in_transaction(
-            session=db,
-            operation=operation,
-            operation_name=operation_name,
-            config=retry_config
+            session=db, operation=operation, operation_name=operation_name, config=retry_config
         )
 
         if not result.success:
@@ -370,11 +361,11 @@ class EnhancedOperationsMixin:
         account_id: str,
         amount: int,
         transaction_type: str,
-        reference_id: Optional[str],
+        reference_id: str | None,
         description: str,
         db: AsyncSession,
-        operation_id: Optional[str] = None,
-        retry_config: Optional[RetryConfig] = None
+        operation_id: str | None = None,
+        retry_config: RetryConfig | None = None,
     ) -> dict:
         """Enhanced add points operation with full integration of all components."""
         try:
@@ -386,7 +377,7 @@ class EnhancedOperationsMixin:
                 reference_id=reference_id,
                 description=description,
                 db=db,
-                operation_id=operation_id
+                operation_id=operation_id,
             )
 
             if account_type == "user":
@@ -405,14 +396,14 @@ class EnhancedOperationsMixin:
                     "transaction_type": transaction.transaction_type,
                     "reference_id": transaction.reference_id,
                     "description": transaction.description,
-                    "created_at": transaction.created_at
+                    "created_at": transaction.created_at,
                 },
                 "account": {
                     "balance": account.balance,
                     "total_earned": account.total_earned,
-                    "version": account.version
+                    "version": account.version,
                 },
-                "error": None
+                "error": None,
             }
 
         except Exception as e:
@@ -420,10 +411,7 @@ class EnhancedOperationsMixin:
                 "success": False,
                 "transaction": None,
                 "account": None,
-                "error": {
-                    "type": type(e).__name__,
-                    "message": str(e)
-                }
+                "error": {"type": type(e).__name__, "message": str(e)},
             }
 
     async def consume_points_enhanced(
@@ -432,11 +420,11 @@ class EnhancedOperationsMixin:
         account_id: str,
         amount: int,
         transaction_type: str,
-        reference_id: Optional[str],
+        reference_id: str | None,
         description: str,
         db: AsyncSession,
-        operation_id: Optional[str] = None,
-        retry_config: Optional[RetryConfig] = None
+        operation_id: str | None = None,
+        retry_config: RetryConfig | None = None,
     ) -> dict:
         """Enhanced consume points operation with full integration of all components."""
         try:
@@ -448,7 +436,7 @@ class EnhancedOperationsMixin:
                 reference_id=reference_id,
                 description=description,
                 db=db,
-                operation_id=operation_id
+                operation_id=operation_id,
             )
 
             if account_type == "user":
@@ -467,14 +455,10 @@ class EnhancedOperationsMixin:
                     "transaction_type": transaction.transaction_type,
                     "reference_id": transaction.reference_id,
                     "description": transaction.description,
-                    "created_at": transaction.created_at
+                    "created_at": transaction.created_at,
                 },
-                "account": {
-                    "balance": account.balance,
-                    "total_spent": account.total_spent,
-                    "version": account.version
-                },
-                "error": None
+                "account": {"balance": account.balance, "total_spent": account.total_spent, "version": account.version},
+                "error": None,
             }
 
         except Exception as e:
@@ -482,10 +466,7 @@ class EnhancedOperationsMixin:
                 "success": False,
                 "transaction": None,
                 "account": None,
-                "error": {
-                    "type": type(e).__name__,
-                    "message": str(e)
-                }
+                "error": {"type": type(e).__name__, "message": str(e)},
             }
 
     # ==================== System Health ====================
@@ -500,20 +481,27 @@ class EnhancedOperationsMixin:
 
         return {
             "timestamp": datetime.now(UTC).isoformat(),
-            "system_healthy": integrity_check["system_healthy"] and (metrics_summary["total_operations"] == 0 or metrics_summary["overall_success_rate"] > 95.0),
+            "system_healthy": integrity_check["system_healthy"]
+            and (metrics_summary["total_operations"] == 0 or metrics_summary["overall_success_rate"] > 95.0),
             "metrics": metrics_summary,
             "integrity": {
                 "system_healthy": integrity_check["system_healthy"],
                 "issues_found": len(integrity_check["issues_found"]),
-                "checks_performed": integrity_check["checks_performed"]
+                "checks_performed": integrity_check["checks_performed"],
             },
             "recent_discrepancies": len(recent_discrepancies),
             "alerts": {
                 "active_count": len(points_metrics_collector.system_alerts),
-                "recent_critical": len([a for a in points_metrics_collector.system_alerts
-                                     if a.get("severity") == "critical" and
-                                     datetime.fromisoformat(a["timestamp"]) > datetime.now(UTC).replace(hour=datetime.now(UTC).hour-1)])
-            }
+                "recent_critical": len(
+                    [
+                        a
+                        for a in points_metrics_collector.system_alerts
+                        if a.get("severity") == "critical"
+                        and datetime.fromisoformat(a["timestamp"])
+                        > datetime.now(UTC).replace(hour=datetime.now(UTC).hour - 1)
+                    ]
+                ),
+            },
         }
 
     async def validate_and_repair_system(self, db: AsyncSession, auto_repair: bool = False) -> dict:
@@ -528,7 +516,7 @@ class EnhancedOperationsMixin:
                     expected_balance=issue["calculated_balance"],
                     actual_balance=issue["current_balance"],
                     transaction_sum=0,
-                    context={"detected_by": "system_validation", "auto_repair": auto_repair}
+                    context={"detected_by": "system_validation", "auto_repair": auto_repair},
                 )
 
         points_metrics_collector.cleanup_old_data(hours_to_keep=168)
@@ -538,7 +526,7 @@ class EnhancedOperationsMixin:
             "auto_repair_enabled": auto_repair,
             "integrity_results": integrity_results,
             "metrics_cleaned": True,
-            "recommendations": self._generate_system_recommendations(integrity_results)
+            "recommendations": self._generate_system_recommendations(integrity_results),
         }
 
     def _generate_system_recommendations(self, integrity_results: dict) -> list:
@@ -552,53 +540,65 @@ class EnhancedOperationsMixin:
                 issue_counts[issue_type] = issue_counts.get(issue_type, 0) + 1
 
             if issue_counts.get("balance_inconsistency", 0) > 0:
-                recommendations.append({
-                    "priority": "high",
-                    "category": "data_integrity",
-                    "message": f"Found {issue_counts['balance_inconsistency']} balance inconsistencies. Consider running repair operation.",
-                    "action": "Run validate_and_repair_system with auto_repair=True"
-                })
+                recommendations.append(
+                    {
+                        "priority": "high",
+                        "category": "data_integrity",
+                        "message": f"Found {issue_counts['balance_inconsistency']} balance inconsistencies. Consider running repair operation.",
+                        "action": "Run validate_and_repair_system with auto_repair=True",
+                    }
+                )
 
             if issue_counts.get("transaction_sequence_error", 0) > 0:
-                recommendations.append({
-                    "priority": "medium",
-                    "category": "data_integrity",
-                    "message": f"Found {issue_counts['transaction_sequence_error']} transaction sequence errors. Review transaction history.",
-                    "action": "Investigate transaction sequence integrity"
-                })
+                recommendations.append(
+                    {
+                        "priority": "medium",
+                        "category": "data_integrity",
+                        "message": f"Found {issue_counts['transaction_sequence_error']} transaction sequence errors. Review transaction history.",
+                        "action": "Investigate transaction sequence integrity",
+                    }
+                )
 
             if issue_counts.get("duplicate_operation_id", 0) > 0:
-                recommendations.append({
-                    "priority": "medium",
-                    "category": "data_integrity",
-                    "message": f"Found {issue_counts['duplicate_operation_id']} duplicate operation IDs. Review idempotency implementation.",
-                    "action": "Investigate duplicate operation handling"
-                })
+                recommendations.append(
+                    {
+                        "priority": "medium",
+                        "category": "data_integrity",
+                        "message": f"Found {issue_counts['duplicate_operation_id']} duplicate operation IDs. Review idempotency implementation.",
+                        "action": "Investigate duplicate operation handling",
+                    }
+                )
 
         metrics = points_metrics_collector.get_operation_metrics()
         for operation, op_metrics in metrics.items():
             if op_metrics["failure_rate"] > 5.0:
-                recommendations.append({
-                    "priority": "medium",
-                    "category": "performance",
-                    "message": f"High failure rate for {operation}: {op_metrics['failure_rate']:.2f}%",
-                    "action": "Investigate error patterns and system load"
-                })
+                recommendations.append(
+                    {
+                        "priority": "medium",
+                        "category": "performance",
+                        "message": f"High failure rate for {operation}: {op_metrics['failure_rate']:.2f}%",
+                        "action": "Investigate error patterns and system load",
+                    }
+                )
 
             if op_metrics["retry_rate"] > 15.0:
-                recommendations.append({
-                    "priority": "low",
-                    "category": "performance",
-                    "message": f"High retry rate for {operation}: {op_metrics['retry_rate']:.2f}%",
-                    "action": "Consider optimizing database connection pool or reducing contention"
-                })
+                recommendations.append(
+                    {
+                        "priority": "low",
+                        "category": "performance",
+                        "message": f"High retry rate for {operation}: {op_metrics['retry_rate']:.2f}%",
+                        "action": "Consider optimizing database connection pool or reducing contention",
+                    }
+                )
 
         if not recommendations:
-            recommendations.append({
-                "priority": "info",
-                "category": "system_health",
-                "message": "System is operating normally with no issues detected.",
-                "action": "Continue regular monitoring"
-            })
+            recommendations.append(
+                {
+                    "priority": "info",
+                    "category": "system_health",
+                    "message": "System is operating normally with no issues detected.",
+                    "action": "Continue regular monitoring",
+                }
+            )
 
         return recommendations

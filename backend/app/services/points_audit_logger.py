@@ -6,49 +6,45 @@ operation start, success, and failure logging with structured data.
 """
 
 import logging
-import json
 import uuid
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional, Literal
-from sqlalchemy.ext.asyncio import AsyncSession
+from datetime import UTC, datetime
+from typing import Any, Literal
 
 
 class PointsAuditLogger:
     """
     Comprehensive audit logger for points operations.
-    
+
     Logs all operation attempts, successes, and failures with structured
     data for debugging, monitoring, and compliance purposes.
     """
-    
+
     def __init__(self, logger_name: str = "points_audit"):
         """Initialize the audit logger with structured logging."""
         self.logger = logging.getLogger(logger_name)
-        
+
         # Ensure logger is configured for structured logging
         if not self.logger.handlers:
             handler = logging.StreamHandler()
-            formatter = logging.Formatter(
-                '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-            )
+            formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
             handler.setFormatter(formatter)
             self.logger.addHandler(handler)
             self.logger.setLevel(logging.INFO)
             self.logger.propagate = False
-    
+
     async def log_operation_start(
         self,
         user_id: str,
         operation: Literal["add_points", "consume_points"],
         amount: int,
         transaction_type: str,
-        reference_id: Optional[str] = None,
-        description: Optional[str] = None,
-        context: Optional[Dict[str, Any]] = None
+        reference_id: str | None = None,
+        description: str | None = None,
+        context: dict[str, Any] | None = None,
     ) -> str:
         """
         Log the start of a points operation.
-        
+
         Args:
             user_id: The user or lawyer ID
             operation: Type of operation (add_points or consume_points)
@@ -57,12 +53,12 @@ class PointsAuditLogger:
             reference_id: Optional reference ID (e.g., case_id, invitation_code)
             description: Human-readable description
             context: Additional context data
-            
+
         Returns:
             operation_id: Unique identifier for tracking this operation
         """
         operation_id = str(uuid.uuid4())
-        
+
         log_data = {
             "event": "operation_start",
             "operation_id": operation_id,
@@ -72,17 +68,14 @@ class PointsAuditLogger:
             "transaction_type": transaction_type,
             "reference_id": reference_id,
             "description": description,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "context": context or {}
+            "timestamp": datetime.now(UTC).isoformat(),
+            "context": context or {},
         }
-        
-        self.logger.info(
-            f"Points operation started: {operation} for user {user_id}",
-            extra={"audit_data": log_data}
-        )
-        
+
+        self.logger.info(f"Points operation started: {operation} for user {user_id}", extra={"audit_data": log_data})
+
         return operation_id
-    
+
     async def log_operation_success(
         self,
         operation_id: str,
@@ -93,14 +86,14 @@ class PointsAuditLogger:
         balance_after: int,
         transaction_id: str,
         transaction_type: str,
-        reference_id: Optional[str] = None,
-        description: Optional[str] = None,
+        reference_id: str | None = None,
+        description: str | None = None,
         retry_count: int = 0,
-        execution_time_ms: Optional[float] = None
+        execution_time_ms: float | None = None,
     ) -> None:
         """
         Log successful completion of a points operation.
-        
+
         Args:
             operation_id: The operation ID from log_operation_start
             user_id: The user or lawyer ID
@@ -130,15 +123,15 @@ class PointsAuditLogger:
             "description": description,
             "retry_count": retry_count,
             "execution_time_ms": execution_time_ms,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(UTC).isoformat(),
         }
-        
+
         self.logger.info(
             f"Points operation completed successfully: {operation} for user {user_id}, "
             f"balance: {balance_before} -> {balance_after}",
-            extra={"audit_data": log_data}
+            extra={"audit_data": log_data},
         )
-    
+
     async def log_operation_failure(
         self,
         operation_id: str,
@@ -148,16 +141,16 @@ class PointsAuditLogger:
         error: Exception,
         error_type: str,
         transaction_type: str,
-        reference_id: Optional[str] = None,
-        description: Optional[str] = None,
+        reference_id: str | None = None,
+        description: str | None = None,
         retry_count: int = 0,
         will_retry: bool = False,
-        execution_time_ms: Optional[float] = None,
-        balance_before: Optional[int] = None
+        execution_time_ms: float | None = None,
+        balance_before: int | None = None,
     ) -> None:
         """
         Log failure of a points operation.
-        
+
         Args:
             operation_id: The operation ID from log_operation_start
             user_id: The user or lawyer ID
@@ -189,17 +182,17 @@ class PointsAuditLogger:
             "will_retry": will_retry,
             "execution_time_ms": execution_time_ms,
             "balance_before": balance_before,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(UTC).isoformat(),
         }
-        
+
         log_level = logging.WARNING if will_retry else logging.ERROR
         self.logger.log(
             log_level,
             f"Points operation failed: {operation} for user {user_id}, "
             f"error: {error_type} - {str(error)}, retry_count: {retry_count}",
-            extra={"audit_data": log_data}
+            extra={"audit_data": log_data},
         )
-    
+
     async def log_retry_attempt(
         self,
         operation_id: str,
@@ -207,11 +200,11 @@ class PointsAuditLogger:
         operation: Literal["add_points", "consume_points"],
         retry_count: int,
         delay_ms: float,
-        reason: str
+        reason: str,
     ) -> None:
         """
         Log a retry attempt for a points operation.
-        
+
         Args:
             operation_id: The operation ID being retried
             user_id: The user or lawyer ID
@@ -228,15 +221,15 @@ class PointsAuditLogger:
             "retry_count": retry_count,
             "delay_ms": delay_ms,
             "reason": reason,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(UTC).isoformat(),
         }
-        
+
         self.logger.info(
             f"Retrying points operation: {operation} for user {user_id}, "
             f"attempt {retry_count}, delay {delay_ms}ms, reason: {reason}",
-            extra={"audit_data": log_data}
+            extra={"audit_data": log_data},
         )
-    
+
     async def log_balance_discrepancy(
         self,
         user_id: str,
@@ -245,11 +238,11 @@ class PointsAuditLogger:
         actual_balance: int,
         transaction_sum: int,
         discrepancy_amount: int,
-        context: Optional[Dict[str, Any]] = None
+        context: dict[str, Any] | None = None,
     ) -> None:
         """
         Log detection of balance discrepancies for monitoring and alerting.
-        
+
         Args:
             user_id: The user or lawyer ID
             account_type: Type of account (user or lawyer)
@@ -268,27 +261,27 @@ class PointsAuditLogger:
             "transaction_sum": transaction_sum,
             "discrepancy_amount": discrepancy_amount,
             "context": context or {},
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "severity": "critical" if abs(discrepancy_amount) > 100 else "warning"
+            "timestamp": datetime.now(UTC).isoformat(),
+            "severity": "critical" if abs(discrepancy_amount) > 100 else "warning",
         }
-        
+
         self.logger.error(
             f"Balance discrepancy detected for {account_type} {user_id}: "
             f"expected {expected_balance}, actual {actual_balance}, "
             f"discrepancy {discrepancy_amount}",
-            extra={"audit_data": log_data}
+            extra={"audit_data": log_data},
         )
-    
+
     async def log_system_event(
         self,
         event_type: str,
         message: str,
-        context: Optional[Dict[str, Any]] = None,
-        severity: Literal["info", "warning", "error", "critical"] = "info"
+        context: dict[str, Any] | None = None,
+        severity: Literal["info", "warning", "error", "critical"] = "info",
     ) -> None:
         """
         Log system-level events related to points operations.
-        
+
         Args:
             event_type: Type of system event (e.g., 'startup', 'shutdown', 'maintenance')
             message: Human-readable message
@@ -301,15 +294,11 @@ class PointsAuditLogger:
             "message": message,
             "context": context or {},
             "severity": severity,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(UTC).isoformat(),
         }
-        
+
         log_level = getattr(logging, severity.upper())
-        self.logger.log(
-            log_level,
-            f"Points system event: {event_type} - {message}",
-            extra={"audit_data": log_data}
-        )
+        self.logger.log(log_level, f"Points system event: {event_type} - {message}", extra={"audit_data": log_data})
 
 
 # Global audit logger instance

@@ -4,17 +4,18 @@ Security utilities for authentication and authorization.
 Moved from app/auth_utils.py to centralize security infrastructure.
 """
 
-from passlib.context import CryptContext
-from datetime import datetime, timedelta, UTC
-from typing import Optional
-from jose import JWTError, jwt
+from datetime import UTC, datetime, timedelta
+
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy.ext.asyncio import AsyncSession
+from jose import JWTError, jwt
+from passlib.context import CryptContext
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.config import settings
-from app.models import User, Lawyer, Admin
 from app.database import get_db
+from app.models import Admin, Lawyer, User
 
 # Password hashing configuration
 # Using Argon2 as the default scheme to avoid bcrypt's 72-byte limit
@@ -53,7 +54,7 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 
-def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
+def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
     """
     Create a JWT access token.
 
@@ -78,10 +79,7 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
 
-async def get_current_user_from_token(
-    token: str = Depends(oauth2_scheme),
-    db: AsyncSession = Depends(get_db)
-):
+async def get_current_user_from_token(token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)):
     """
     Decode JWT token and retrieve the current user/lawyer/admin.
 

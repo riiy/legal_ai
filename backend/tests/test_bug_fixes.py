@@ -8,16 +8,14 @@ Bug 修复验证测试
 4. 积分扣除边界条件
 """
 
-import pytest
-import pytest_asyncio
-from datetime import datetime, timezone, timedelta, date
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from datetime import UTC, date, datetime, timedelta
 
-from app.models import User, Lawyer
-from app.point_models import DailyCheckin, UserPointAccount
+import pytest
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.auth_utils import get_password_hash
+from app.models import User
+from app.point_models import DailyCheckin
 from app.services.point_service import point_service
 
 
@@ -31,28 +29,28 @@ class TestTimezoneHandling:
             email="tz_test@example.com",
             name="TZ Test",
             hashed_password=get_password_hash("password123"),
-            is_email_verified=False
+            is_email_verified=False,
         )
         session.add(user)
         await session.commit()
         await session.refresh(user)
 
         # 设置验证码过期时间
-        expires_at = datetime.now(timezone.utc) + timedelta(minutes=10)
+        expires_at = datetime.now(UTC) + timedelta(minutes=10)
         user.email_verification_code = "123456"
         user.email_verification_expires_at = expires_at
-        user.last_verification_sent_at = datetime.now(timezone.utc)
+        user.last_verification_sent_at = datetime.now(UTC)
         await session.commit()
         await session.refresh(user)
 
         # 验证时间有时区信息或可以正确比较
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         stored_expires = user.email_verification_expires_at
-        
+
         # 如果存储的时间没有时区信息，添加 UTC
         if stored_expires.tzinfo is None:
-            stored_expires = stored_expires.replace(tzinfo=timezone.utc)
-        
+            stored_expires = stored_expires.replace(tzinfo=UTC)
+
         # 应该还没过期
         assert now < stored_expires
 
@@ -64,18 +62,18 @@ class TestTimezoneHandling:
             name="Resend Test",
             hashed_password=get_password_hash("password123"),
             is_email_verified=False,
-            last_verification_sent_at=datetime.now(timezone.utc)
+            last_verification_sent_at=datetime.now(UTC),
         )
         session.add(user)
         await session.commit()
         await session.refresh(user)
 
         # 检查时间差计算
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         last_sent = user.last_verification_sent_at
         if last_sent.tzinfo is None:
-            last_sent = last_sent.replace(tzinfo=timezone.utc)
-        
+            last_sent = last_sent.replace(tzinfo=UTC)
+
         diff = now - last_sent
         assert diff.total_seconds() < 60  # 刚刚发送，应该在限制期内
 
@@ -91,7 +89,7 @@ class TestDailyCheckinUniqueness:
             email="checkin_unique@example.com",
             name="Checkin Test",
             hashed_password=get_password_hash("password123"),
-            is_email_verified=True
+            is_email_verified=True,
         )
         session.add(user)
         await session.flush()
@@ -119,7 +117,7 @@ class TestDailyCheckinUniqueness:
             email="checkin_days@example.com",
             name="Days Test",
             hashed_password=get_password_hash("password123"),
-            is_email_verified=True
+            is_email_verified=True,
         )
         session.add(user)
         await session.flush()
@@ -133,10 +131,7 @@ class TestDailyCheckinUniqueness:
         # 手动创建昨天的打卡记录
         yesterday = date.today() - timedelta(days=1)
         yesterday_checkin = DailyCheckin(
-            account_type="user",
-            account_id=user_id,
-            checkin_date=yesterday,
-            points_awarded=10
+            account_type="user", account_id=user_id, checkin_date=yesterday, points_awarded=10
         )
         session.add(yesterday_checkin)
         await session.commit()
@@ -157,7 +152,7 @@ class TestPointsConcurrency:
             email="lock_test@example.com",
             name="Lock Test",
             hashed_password=get_password_hash("password123"),
-            is_email_verified=True
+            is_email_verified=True,
         )
         session.add(user)
         await session.flush()
@@ -169,9 +164,7 @@ class TestPointsConcurrency:
         await session.commit()
 
         # 消耗积分
-        transaction = await point_service.consume_points(
-            "user", user_id, 50, "test", None, "测试消耗", session
-        )
+        transaction = await point_service.consume_points("user", user_id, 50, "test", None, "测试消耗", session)
         transaction_amount = transaction.amount  # 保存到变量
         await session.commit()
 
@@ -187,7 +180,7 @@ class TestPointsConcurrency:
             email="insufficient@example.com",
             name="Insufficient Test",
             hashed_password=get_password_hash("password123"),
-            is_email_verified=True
+            is_email_verified=True,
         )
         session.add(user)
         await session.flush()
@@ -200,9 +193,7 @@ class TestPointsConcurrency:
 
         # 尝试消耗超过余额的积分
         with pytest.raises(ValueError, match="积分余额不足"):
-            await point_service.consume_points(
-                "user", user_id, 50, "test", None, "测试消耗", session
-            )
+            await point_service.consume_points("user", user_id, 50, "test", None, "测试消耗", session)
 
 
 class TestPointsBoundaryConditions:
@@ -215,7 +206,7 @@ class TestPointsBoundaryConditions:
             email="zero_test@example.com",
             name="Zero Test",
             hashed_password=get_password_hash("password123"),
-            is_email_verified=True
+            is_email_verified=True,
         )
         session.add(user)
         await session.flush()
@@ -236,7 +227,7 @@ class TestPointsBoundaryConditions:
             email="negative_test@example.com",
             name="Negative Test",
             hashed_password=get_password_hash("password123"),
-            is_email_verified=True
+            is_email_verified=True,
         )
         session.add(user)
         await session.flush()
@@ -248,9 +239,7 @@ class TestPointsBoundaryConditions:
 
         # 增加负数积分应该失败
         with pytest.raises(ValueError, match="积分增加数量必须大于0"):
-            await point_service.add_points(
-                "user", user_id, -10, "test", None, "测试", session
-            )
+            await point_service.add_points("user", user_id, -10, "test", None, "测试", session)
 
     @pytest.mark.asyncio
     async def test_exact_balance_consume(self, session: AsyncSession):
@@ -259,7 +248,7 @@ class TestPointsBoundaryConditions:
             email="exact_test@example.com",
             name="Exact Test",
             hashed_password=get_password_hash("password123"),
-            is_email_verified=True
+            is_email_verified=True,
         )
         session.add(user)
         await session.flush()
@@ -270,9 +259,7 @@ class TestPointsBoundaryConditions:
         await session.commit()
 
         # 消耗恰好100积分
-        await point_service.consume_points(
-            "user", user_id, 100, "test", None, "消耗全部", session
-        )
+        await point_service.consume_points("user", user_id, 100, "test", None, "消耗全部", session)
         await session.commit()
 
         account = await point_service.get_user_account(user_id, session)

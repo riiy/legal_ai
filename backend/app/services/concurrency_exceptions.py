@@ -5,12 +5,13 @@ Provides specific exception types for different error scenarios
 to enable proper error handling and user feedback.
 """
 
-from typing import Optional, Dict, Any
 from enum import Enum
+from typing import Any
 
 
 class ErrorSeverity(Enum):
     """Severity levels for different types of errors"""
+
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
@@ -19,6 +20,7 @@ class ErrorSeverity(Enum):
 
 class ErrorCategory(Enum):
     """Categories of errors for classification and handling"""
+
     CONCURRENCY = "concurrency"
     VALIDATION = "validation"
     RESOURCE = "resource"
@@ -28,17 +30,17 @@ class ErrorCategory(Enum):
 
 class PointsSystemError(Exception):
     """Base exception for all points system errors"""
-    
+
     def __init__(
         self,
         message: str,
         error_code: str,
         category: ErrorCategory,
         severity: ErrorSeverity = ErrorSeverity.MEDIUM,
-        user_message: Optional[str] = None,
-        retry_after: Optional[float] = None,
-        context: Optional[Dict[str, Any]] = None,
-        original_error: Optional[Exception] = None
+        user_message: str | None = None,
+        retry_after: float | None = None,
+        context: dict[str, Any] | None = None,
+        original_error: Exception | None = None,
     ):
         super().__init__(message)
         self.message = message
@@ -49,12 +51,12 @@ class PointsSystemError(Exception):
         self.retry_after = retry_after
         self.context = context or {}
         self.original_error = original_error
-    
+
     def _generate_user_message(self) -> str:
         """Generate a user-friendly message based on error type"""
         return "An error occurred while processing your request. Please try again."
-    
-    def to_dict(self) -> Dict[str, Any]:
+
+    def to_dict(self) -> dict[str, Any]:
         """Convert exception to dictionary for API responses"""
         return {
             "error_code": self.error_code,
@@ -62,27 +64,27 @@ class PointsSystemError(Exception):
             "category": self.category.value,
             "severity": self.severity.value,
             "retry_after": self.retry_after,
-            "context": self.context
+            "context": self.context,
         }
 
 
 class ConcurrencyConflictError(PointsSystemError):
     """Raised when concurrent operations conflict"""
-    
+
     def __init__(
         self,
         message: str = "Concurrent operation conflict detected",
-        user_id: Optional[str] = None,
-        operation_type: Optional[str] = None,
+        user_id: str | None = None,
+        operation_type: str | None = None,
         retry_after: float = 1.0,
-        original_error: Optional[Exception] = None
+        original_error: Exception | None = None,
     ):
         context = {}
         if user_id:
             context["user_id"] = user_id
         if operation_type:
             context["operation_type"] = operation_type
-            
+
         super().__init__(
             message=message,
             error_code="CONCURRENCY_CONFLICT",
@@ -90,30 +92,30 @@ class ConcurrencyConflictError(PointsSystemError):
             severity=ErrorSeverity.MEDIUM,
             retry_after=retry_after,
             context=context,
-            original_error=original_error
+            original_error=original_error,
         )
-    
+
     def _generate_user_message(self) -> str:
         return "Your request is being processed by another operation. Please try again in a moment."
 
 
 class DeadlockDetectedError(PointsSystemError):
     """Raised when a database deadlock is detected"""
-    
+
     def __init__(
         self,
         message: str = "Database deadlock detected",
-        user_id: Optional[str] = None,
-        operation_type: Optional[str] = None,
+        user_id: str | None = None,
+        operation_type: str | None = None,
         retry_after: float = 0.5,
-        original_error: Optional[Exception] = None
+        original_error: Exception | None = None,
     ):
         context = {}
         if user_id:
             context["user_id"] = user_id
         if operation_type:
             context["operation_type"] = operation_type
-            
+
         super().__init__(
             message=message,
             error_code="DEADLOCK_DETECTED",
@@ -121,24 +123,24 @@ class DeadlockDetectedError(PointsSystemError):
             severity=ErrorSeverity.HIGH,
             retry_after=retry_after,
             context=context,
-            original_error=original_error
+            original_error=original_error,
         )
-    
+
     def _generate_user_message(self) -> str:
         return "A temporary conflict occurred. The operation will be retried automatically."
 
 
 class LockAcquisitionTimeoutError(PointsSystemError):
     """Raised when lock acquisition times out"""
-    
+
     def __init__(
         self,
         message: str = "Lock acquisition timeout",
-        user_id: Optional[str] = None,
-        operation_type: Optional[str] = None,
-        timeout_duration: Optional[float] = None,
+        user_id: str | None = None,
+        operation_type: str | None = None,
+        timeout_duration: float | None = None,
         retry_after: float = 2.0,
-        original_error: Optional[Exception] = None
+        original_error: Exception | None = None,
     ):
         context = {}
         if user_id:
@@ -147,7 +149,7 @@ class LockAcquisitionTimeoutError(PointsSystemError):
             context["operation_type"] = operation_type
         if timeout_duration:
             context["timeout_duration"] = timeout_duration
-            
+
         super().__init__(
             message=message,
             error_code="LOCK_TIMEOUT",
@@ -155,27 +157,27 @@ class LockAcquisitionTimeoutError(PointsSystemError):
             severity=ErrorSeverity.MEDIUM,
             retry_after=retry_after,
             context=context,
-            original_error=original_error
+            original_error=original_error,
         )
-    
+
     def _generate_user_message(self) -> str:
         return "The system is currently busy. Please try again in a few seconds."
 
 
 class DatabaseConnectionError(PointsSystemError):
     """Raised when database connection issues occur"""
-    
+
     def __init__(
         self,
         message: str = "Database connection error",
-        connection_info: Optional[str] = None,
+        connection_info: str | None = None,
         retry_after: float = 5.0,
-        original_error: Optional[Exception] = None
+        original_error: Exception | None = None,
     ):
         context = {}
         if connection_info:
             context["connection_info"] = connection_info
-            
+
         super().__init__(
             message=message,
             error_code="DATABASE_CONNECTION_ERROR",
@@ -183,23 +185,23 @@ class DatabaseConnectionError(PointsSystemError):
             severity=ErrorSeverity.HIGH,
             retry_after=retry_after,
             context=context,
-            original_error=original_error
+            original_error=original_error,
         )
-    
+
     def _generate_user_message(self) -> str:
         return "A temporary system issue occurred. Please try again in a few moments."
 
 
 class InsufficientPointsError(PointsSystemError):
     """Raised when user has insufficient points for an operation"""
-    
+
     def __init__(
         self,
         message: str = "Insufficient points",
-        user_id: Optional[str] = None,
-        required_points: Optional[int] = None,
-        current_balance: Optional[int] = None,
-        operation_type: Optional[str] = None
+        user_id: str | None = None,
+        required_points: int | None = None,
+        current_balance: int | None = None,
+        operation_type: str | None = None,
     ):
         context = {}
         if user_id:
@@ -210,20 +212,20 @@ class InsufficientPointsError(PointsSystemError):
             context["current_balance"] = current_balance
         if operation_type:
             context["operation_type"] = operation_type
-            
+
         super().__init__(
             message=message,
             error_code="INSUFFICIENT_POINTS",
             category=ErrorCategory.BUSINESS_LOGIC,
             severity=ErrorSeverity.LOW,
-            context=context
+            context=context,
         )
-    
+
     def _generate_user_message(self) -> str:
-        if hasattr(self, 'context'):
+        if hasattr(self, "context"):
             required = self.context.get("required_points")
             current = self.context.get("current_balance")
-            
+
             if required is not None and current is not None:
                 return f"Insufficient points. You need {required} points but only have {current}."
         return "You don't have enough points for this operation."
@@ -231,43 +233,37 @@ class InsufficientPointsError(PointsSystemError):
 
 class AccountNotFoundError(PointsSystemError):
     """Raised when a points account is not found"""
-    
+
     def __init__(
-        self,
-        message: str = "Points account not found",
-        user_id: Optional[str] = None,
-        account_type: Optional[str] = None
+        self, message: str = "Points account not found", user_id: str | None = None, account_type: str | None = None
     ):
         context = {}
         if user_id:
             context["user_id"] = user_id
         if account_type:
             context["account_type"] = account_type
-            
+
         super().__init__(
             message=message,
             error_code="ACCOUNT_NOT_FOUND",
             category=ErrorCategory.VALIDATION,
             severity=ErrorSeverity.MEDIUM,
-            context=context
+            context=context,
         )
-    
+
     def _generate_user_message(self) -> str:
         return "Your points account could not be found. Please contact support."
 
 
-
-
-
 class MaxRetriesExceededError(PointsSystemError):
     """Raised when maximum retry attempts are exceeded"""
-    
+
     def __init__(
         self,
         message: str = "Maximum retry attempts exceeded",
-        operation_name: Optional[str] = None,
-        retry_count: Optional[int] = None,
-        last_error: Optional[Exception] = None
+        operation_name: str | None = None,
+        retry_count: int | None = None,
+        last_error: Exception | None = None,
     ):
         context = {}
         if operation_name:
@@ -277,57 +273,56 @@ class MaxRetriesExceededError(PointsSystemError):
         if last_error:
             context["last_error_type"] = type(last_error).__name__
             context["last_error_message"] = str(last_error)
-            
+
         super().__init__(
             message=message,
             error_code="MAX_RETRIES_EXCEEDED",
             category=ErrorCategory.SYSTEM,
             severity=ErrorSeverity.HIGH,
             context=context,
-            original_error=last_error
+            original_error=last_error,
         )
-    
+
     def _generate_user_message(self) -> str:
-        return "The operation could not be completed after multiple attempts. Please try again later or contact support."
+        return (
+            "The operation could not be completed after multiple attempts. Please try again later or contact support."
+        )
 
 
 class SystemOverloadError(PointsSystemError):
     """Raised when the system is overloaded"""
-    
+
     def __init__(
-        self,
-        message: str = "System overload detected",
-        load_metric: Optional[str] = None,
-        retry_after: float = 10.0
+        self, message: str = "System overload detected", load_metric: str | None = None, retry_after: float = 10.0
     ):
         context = {}
         if load_metric:
             context["load_metric"] = load_metric
-            
+
         super().__init__(
             message=message,
             error_code="SYSTEM_OVERLOAD",
             category=ErrorCategory.RESOURCE,
             severity=ErrorSeverity.HIGH,
             retry_after=retry_after,
-            context=context
+            context=context,
         )
-    
+
     def _generate_user_message(self) -> str:
         return "The system is currently experiencing high load. Please try again in a few minutes."
 
 
 class DataIntegrityError(PointsSystemError):
     """Raised when data integrity issues are detected"""
-    
+
     def __init__(
         self,
         message: str = "Data integrity error",
-        user_id: Optional[str] = None,
-        integrity_check: Optional[str] = None,
-        expected_value: Optional[Any] = None,
-        actual_value: Optional[Any] = None,
-        original_error: Optional[Exception] = None
+        user_id: str | None = None,
+        integrity_check: str | None = None,
+        expected_value: Any | None = None,
+        actual_value: Any | None = None,
+        original_error: Exception | None = None,
     ):
         context = {}
         if user_id:
@@ -338,95 +333,90 @@ class DataIntegrityError(PointsSystemError):
             context["expected_value"] = expected_value
         if actual_value is not None:
             context["actual_value"] = actual_value
-            
+
         super().__init__(
             message=message,
             error_code="DATA_INTEGRITY_ERROR",
             category=ErrorCategory.SYSTEM,
             severity=ErrorSeverity.CRITICAL,
             context=context,
-            original_error=original_error
+            original_error=original_error,
         )
-    
+
     def _generate_user_message(self) -> str:
         return "A data consistency issue was detected. The operation has been cancelled for your protection. Please contact support."
 
 
 # Utility functions for error handling
 
+
 def classify_database_error(error: Exception) -> PointsSystemError:
     """
     Classify a database error and return appropriate PointsSystemError
-    
+
     Args:
         error: The original database exception
-        
+
     Returns:
         Appropriate PointsSystemError subclass
     """
     error_msg = str(error).lower()
-    
+
     # Check for deadlock indicators
-    if any(keyword in error_msg for keyword in [
-        'deadlock', 'serialization failure', 'could not serialize'
-    ]):
+    if any(keyword in error_msg for keyword in ["deadlock", "serialization failure", "could not serialize"]):
         return DeadlockDetectedError(original_error=error)
-    
+
     # Check for lock timeout
-    if any(keyword in error_msg for keyword in [
-        'lock wait timeout', 'lock timeout', 'timeout waiting for lock'
-    ]):
+    if any(keyword in error_msg for keyword in ["lock wait timeout", "lock timeout", "timeout waiting for lock"]):
         return LockAcquisitionTimeoutError(original_error=error)
-    
+
     # Check for connection issues
-    if any(keyword in error_msg for keyword in [
-        'connection', 'network', 'server has gone away', 'broken pipe',
-        'connection reset', 'connection lost'
-    ]):
+    if any(
+        keyword in error_msg
+        for keyword in [
+            "connection",
+            "network",
+            "server has gone away",
+            "broken pipe",
+            "connection reset",
+            "connection lost",
+        ]
+    ):
         return DatabaseConnectionError(original_error=error)
-    
+
     # Default to generic concurrency conflict
-    return ConcurrencyConflictError(
-        message=f"Database operation failed: {error}",
-        original_error=error
-    )
+    return ConcurrencyConflictError(message=f"Database operation failed: {error}", original_error=error)
 
 
 def handle_points_operation_error(
     error: Exception,
-    user_id: Optional[str] = None,
-    operation_type: Optional[str] = None,
-    context: Optional[Dict[str, Any]] = None
+    user_id: str | None = None,
+    operation_type: str | None = None,
+    context: dict[str, Any] | None = None,
 ) -> PointsSystemError:
     """
     Handle and classify points operation errors
-    
+
     Args:
         error: The original exception
         user_id: ID of the user involved in the operation
         operation_type: Type of operation being performed
         context: Additional context information
-        
+
     Returns:
         Appropriate PointsSystemError subclass
     """
     # If it's already a PointsSystemError, return as-is
     if isinstance(error, PointsSystemError):
         return error
-    
+
     # Handle specific error types
     if "积分余额不足" in str(error) or "insufficient" in str(error).lower():
-        return InsufficientPointsError(
-            user_id=user_id,
-            operation_type=operation_type
-        )
-    
+        return InsufficientPointsError(user_id=user_id, operation_type=operation_type)
+
     if "账户不存在" in str(error) or "not found" in str(error).lower():
-        return AccountNotFoundError(
-            user_id=user_id,
-            account_type=context.get("account_type") if context else None
-        )
-    
+        return AccountNotFoundError(user_id=user_id, account_type=context.get("account_type") if context else None)
+
     # Try to classify as database error
     try:
         return classify_database_error(error)
@@ -438,5 +428,5 @@ def handle_points_operation_error(
             category=ErrorCategory.SYSTEM,
             severity=ErrorSeverity.MEDIUM,
             context=context or {},
-            original_error=error
+            original_error=error,
         )

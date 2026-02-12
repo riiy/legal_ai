@@ -1,9 +1,11 @@
+from unittest.mock import AsyncMock, patch
 
 import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
-from app.services.email_service import send_email, send_verification_email
-from app.models import EmailLog
 from sqlalchemy import select
+
+from app.models import EmailLog
+from app.services.email_service import send_email
+
 
 @pytest.mark.asyncio
 async def test_send_email_success(session):
@@ -19,22 +21,19 @@ async def test_send_email_success(session):
             mock_settings.SMTP_TLS = True
 
             result = await send_email(
-                db=session,
-                recipient="to@example.com",
-                subject="Test Subject",
-                body="Test Body",
-                body_type="text"
+                db=session, recipient="to@example.com", subject="Test Subject", body="Test Body", body_type="text"
             )
 
             assert result is True
             mock_send.assert_called_once()
-            
+
             # Verify EmailLog persistence
             stmt = select(EmailLog).where(EmailLog.recipient == "to@example.com")
             result = await session.execute(stmt)
             log = result.scalar_one()
             assert log.status == "SENT"
             assert log.attempts == 1
+
 
 @pytest.mark.asyncio
 async def test_send_email_retry_success(session):
@@ -51,20 +50,18 @@ async def test_send_email_retry_success(session):
             # Reduce retry delay for testing
             with patch("asyncio.sleep", AsyncMock()):
                 result = await send_email(
-                    db=session,
-                    recipient="retry@example.com",
-                    subject="Retry Test",
-                    body="Retry Body"
+                    db=session, recipient="retry@example.com", subject="Retry Test", body="Retry Body"
                 )
 
                 assert result is True
-                
+
                 # Verify EmailLog persistence
                 stmt = select(EmailLog).where(EmailLog.recipient == "retry@example.com")
                 result = await session.execute(stmt)
                 log = result.scalar_one()
                 assert log.status == "SENT"
                 assert log.attempts == 3
+
 
 @pytest.mark.asyncio
 async def test_send_email_all_fails(session):
@@ -76,14 +73,11 @@ async def test_send_email_all_fails(session):
 
             with patch("asyncio.sleep", AsyncMock()):
                 result = await send_email(
-                    db=session,
-                    recipient="fail@example.com",
-                    subject="Fail Test",
-                    body="Fail Body"
+                    db=session, recipient="fail@example.com", subject="Fail Test", body="Fail Body"
                 )
 
                 assert result is False
-                
+
                 # Verify EmailLog persistence
                 stmt = select(EmailLog).where(EmailLog.recipient == "fail@example.com")
                 result = await session.execute(stmt)

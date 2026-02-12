@@ -12,10 +12,10 @@ Split from the monolithic admin.py (421 lines) into focused modules:
 from fastapi import APIRouter
 
 from app.api.admin.auth import router as auth_router
-from app.api.admin.stats import router as stats_router
-from app.api.admin.users import router as users_router
 from app.api.admin.cases import router as cases_router
 from app.api.admin.lawyers import router as lawyers_router
+from app.api.admin.stats import router as stats_router
+from app.api.admin.users import router as users_router
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 

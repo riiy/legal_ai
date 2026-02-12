@@ -5,32 +5,27 @@ This service consolidates common authentication logic that was previously
 duplicated across user and lawyer endpoints.
 """
 
-from typing import Optional, Tuple, Any, Dict
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from typing import Any
+
 from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import UserRole
 from app.core.exceptions import (
     EmailAlreadyExistsError,
-    InvalidCredentialsError,
     EmailNotVerifiedError,
+    InvalidCredentialsError,
     InvalidInvitationCodeError,
 )
-from app.core.security import get_password_hash, verify_password, create_access_token
-from app.models import User, Lawyer
+from app.core.security import create_access_token, get_password_hash, verify_password
+from app.models import Lawyer, User
 from app.services.point_service import point_service
 
 
 async def register_account(
-    role: str,
-    email: str,
-    password: str,
-    name: str,
-    invitation_code: Optional[str],
-    db: AsyncSession,
-    **extra_fields
-) -> Tuple[Any, str]:
+    role: str, email: str, password: str, name: str, invitation_code: str | None, db: AsyncSession, **extra_fields
+) -> tuple[Any, str]:
     """
     Register a new user or lawyer account.
 
@@ -81,12 +76,7 @@ async def register_account(
 
     # Hash password and create account
     hashed_password = get_password_hash(password)
-    account_data = {
-        "email": email,
-        "name": name,
-        "hashed_password": hashed_password,
-        **extra_fields
-    }
+    account_data = {"email": email, "name": name, "hashed_password": hashed_password, **extra_fields}
     new_account = model(**account_data)
     db.add(new_account)
     await db.flush()  # Get new account ID
@@ -97,15 +87,12 @@ async def register_account(
 
     try:
         await point_service.add_points(
-            role, new_account.id,
-            reg_points,
-            "register", new_account.id,
-            f"新{role}注册赠送",
-            db
+            role, new_account.id, reg_points, "register", new_account.id, f"新{role}注册赠送", db
         )
     except Exception as e:
         # If points operation fails, still allow registration but log the error
         import logging
+
         logging.error(f"Failed to add registration points for {role} {new_account.id}: {str(e)}")
 
     # Process invitation code if provided
@@ -115,6 +102,7 @@ async def register_account(
         except Exception as e:
             # If invitation code processing fails, log but don't fail registration
             import logging
+
             logging.error(f"Failed to process invitation code {invitation_code} for {role} {new_account.id}: {str(e)}")
 
     await db.commit()
@@ -126,12 +114,7 @@ async def register_account(
     return new_account, access_token
 
 
-async def login_account(
-    role: str,
-    email: str,
-    password: str,
-    db: AsyncSession
-) -> Dict[str, Any]:
+async def login_account(role: str, email: str, password: str, db: AsyncSession) -> dict[str, Any]:
     """
     Login user or lawyer.
 
@@ -174,7 +157,4 @@ async def login_account(
     # Create access token
     access_token = create_access_token(data={"sub": account.email, "role": role})
 
-    return {
-        account_key: account,
-        "session": {"access_token": access_token, "token_type": "bearer"}
-    }
+    return {account_key: account, "session": {"access_token": access_token, "token_type": "bearer"}}

@@ -27,8 +27,8 @@
 
 - name: Sync build artifacts to remote
   synchronize:
-    src: "{{ playbook_dir }}/../build/"
-    dest: "{{ frontend_path }}/build"
+    src: "{{ playbook_dir }}/../dist/"
+    dest: "{{ frontend_path }}/dist"
     recursive: yes
     delete: yes
   # Note: synchronize uses rsync, ensure it's installed locally and remotely.

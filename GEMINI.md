@@ -110,7 +110,7 @@ The system provides three distinct interfaces:
 ```
 
 ### Key Conventions
-- **Routing**: The frontend uses URL hashes (`#lawyer`, `#admin`) to toggle between role-specific interfaces within a single React app.
+- **Routing**: The frontend uses standard path-based routing (`/lawyer`, `/admin`) via `react-router-dom`'s `BrowserRouter` within a single React app.
 - **API Mapping**: Frontend hooks map backend `snake_case` responses to `camelCase` and vice-versa.
 - **Database**: Uses PostgreSQL with `JSONB` for flexible storage (conversations, evidence lists, AI analysis results).
 - **Authentication**: JWT-based with role-specific contexts using a factory pattern (`createAuthContext`).

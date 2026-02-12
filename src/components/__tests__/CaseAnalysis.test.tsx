@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { useState } from 'react';
-import { CaseAnalysis } from '../CaseAnalysis';
+import { CaseAnalysis } from '../../features/user/CaseAnalysis';
 import * as AuthContext from '../../contexts/AuthContext';
 
 vi.mock('../../contexts/AuthContext', () => ({
@@ -23,7 +23,7 @@ describe('CaseAnalysis', () => {
 
   beforeEach(() => {
     (AuthContext.useAuth as any).mockReturnValue({
-      session: { access_token: 'fake-token' }
+      session: { access_token: 'fake-token' },
     });
     global.fetch = vi.fn();
     vi.clearAllMocks();
@@ -38,7 +38,7 @@ describe('CaseAnalysis', () => {
       successJustification: ['Justification 1'],
       nextSteps: ['Step 1'],
       analysis: 'Test Analysis Content',
-      detailedVerdict: undefined
+      detailedVerdict: undefined,
     };
 
     const mockReportBackend = {
@@ -48,12 +48,12 @@ describe('CaseAnalysis', () => {
       legal_field: 'Test Field',
       success_justification: ['Justification 1'],
       next_steps: ['Step 1'],
-      analysis: 'Test Analysis Content'
+      analysis: 'Test Analysis Content',
     };
 
     (global.fetch as any).mockResolvedValue({
       ok: true,
-      json: async () => mockReportBackend
+      json: async () => mockReportBackend,
     });
 
     const TestWrapper = () => {
@@ -74,9 +74,12 @@ describe('CaseAnalysis', () => {
 
     expect(screen.getByText(/AI正在分析您的案情/)).toBeDefined();
 
-    await waitFor(() => {
-      expect(screen.getByText('85%')).toBeDefined();
-    }, { timeout: 3000 });
+    await waitFor(
+      () => {
+        expect(screen.getByText('85%')).toBeDefined();
+      },
+      { timeout: 3000 },
+    );
 
     expect(screen.getByText('Test Summary')).toBeDefined();
     expect(screen.getByText('Test Analysis Content')).toBeDefined();

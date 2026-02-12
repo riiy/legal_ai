@@ -22,7 +22,7 @@ class ValidationMixin(PointsBase):
         proposed_balance: int,
         db: AsyncSession,
         allow_overdraft: bool = False,
-        overdraft_limit: int = 0
+        overdraft_limit: int = 0,
     ) -> dict:
         """
         Validate that a proposed balance change would not result in negative balance.
@@ -44,7 +44,7 @@ class ValidationMixin(PointsBase):
                 "proposed_balance": proposed_balance,
                 "allow_overdraft": allow_overdraft,
                 "overdraft_limit": overdraft_limit,
-                "message": "Balance is non-negative"
+                "message": "Balance is non-negative",
             }
 
         if not allow_overdraft:
@@ -53,7 +53,7 @@ class ValidationMixin(PointsBase):
                 "proposed_balance": proposed_balance,
                 "allow_overdraft": allow_overdraft,
                 "overdraft_limit": overdraft_limit,
-                "message": f"Operation would result in negative balance: {proposed_balance}. Overdraft not allowed."
+                "message": "积分余额不足",
             }
 
         if abs(proposed_balance) <= overdraft_limit:
@@ -62,7 +62,7 @@ class ValidationMixin(PointsBase):
                 "proposed_balance": proposed_balance,
                 "allow_overdraft": allow_overdraft,
                 "overdraft_limit": overdraft_limit,
-                "message": f"Negative balance {proposed_balance} within overdraft limit of {overdraft_limit}"
+                "message": f"Negative balance {proposed_balance} within overdraft limit of {overdraft_limit}",
             }
         else:
             return {
@@ -70,14 +70,10 @@ class ValidationMixin(PointsBase):
                 "proposed_balance": proposed_balance,
                 "allow_overdraft": allow_overdraft,
                 "overdraft_limit": overdraft_limit,
-                "message": f"Proposed balance {proposed_balance} exceeds overdraft limit of {overdraft_limit}"
+                "message": f"Proposed balance {proposed_balance} exceeds overdraft limit of {overdraft_limit}",
             }
 
-    async def get_overdraft_settings(
-        self,
-        account_type: Literal["user", "lawyer"],
-        db: AsyncSession
-    ) -> dict:
+    async def get_overdraft_settings(self, account_type: Literal["user", "lawyer"], db: AsyncSession) -> dict:
         """
         Get overdraft settings for the specified account type.
 
@@ -91,10 +87,7 @@ class ValidationMixin(PointsBase):
             allow_overdraft = await self._get_setting("lawyer_allow_overdraft", db) or False
             overdraft_limit = await self._get_setting("lawyer_overdraft_limit", db) or 0
 
-        return {
-            "allow_overdraft": allow_overdraft,
-            "overdraft_limit": overdraft_limit
-        }
+        return {"allow_overdraft": allow_overdraft, "overdraft_limit": overdraft_limit}
 
     async def enforce_balance_constraints(
         self,
@@ -102,7 +95,7 @@ class ValidationMixin(PointsBase):
         account_id: str,
         current_balance: int,
         amount_change: int,
-        db: AsyncSession
+        db: AsyncSession,
     ) -> dict:
         """
         Enforce balance constraints before executing a points operation.
@@ -127,7 +120,7 @@ class ValidationMixin(PointsBase):
             proposed_balance=proposed_balance,
             db=db,
             allow_overdraft=overdraft_settings["allow_overdraft"],
-            overdraft_limit=overdraft_settings["overdraft_limit"]
+            overdraft_limit=overdraft_settings["overdraft_limit"],
         )
 
         return {
@@ -136,7 +129,7 @@ class ValidationMixin(PointsBase):
             "amount_change": amount_change,
             "proposed_balance": proposed_balance,
             "validation_details": validation_result,
-            "overdraft_settings": overdraft_settings
+            "overdraft_settings": overdraft_settings,
         }
 
     async def validate_operation_constraints(
@@ -145,7 +138,7 @@ class ValidationMixin(PointsBase):
         account_id: str,
         amount: int,
         operation_type: Literal["add", "consume"],
-        db: AsyncSession
+        db: AsyncSession,
     ) -> dict:
         """
         Validate that a points operation meets all constraints before execution.
@@ -166,11 +159,7 @@ class ValidationMixin(PointsBase):
             account = await self.get_lawyer_account(account_id, db)
 
         if not account:
-            return {
-                "valid": False,
-                "error": f"{account_type.title()} account not found",
-                "account_exists": False
-            }
+            return {"valid": False, "error": f"{account_type.title()} account not found", "account_exists": False}
 
         current_balance = account.balance
         amount_change = amount if operation_type == "add" else -amount
@@ -180,7 +169,7 @@ class ValidationMixin(PointsBase):
             account_id=account_id,
             current_balance=current_balance,
             amount_change=amount_change,
-            db=db
+            db=db,
         )
 
         return {
@@ -189,5 +178,5 @@ class ValidationMixin(PointsBase):
             "operation_type": operation_type,
             "amount": amount,
             "constraint_result": constraint_result,
-            "error": None if constraint_result["allowed"] else constraint_result["validation_details"]["message"]
+            "error": None if constraint_result["allowed"] else constraint_result["validation_details"]["message"],
         }

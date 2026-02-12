@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { UserProfile } from '../UserProfile';
+import { UserProfile } from '../../features/user/UserProfile';
 import * as AuthContext from '../../contexts/AuthContext';
 
 vi.mock('../../contexts/AuthContext', () => ({
@@ -41,6 +41,7 @@ describe('UserProfile', () => {
     onLoadCase: vi.fn(),
     onNewCase: vi.fn(),
     onDeleteCase: vi.fn(),
+    onUpdateStatus: vi.fn(),
   };
 
   beforeEach(() => {
@@ -50,24 +51,24 @@ describe('UserProfile', () => {
 
   it('renders user information correctly', () => {
     render(<UserProfile {...mockHandlers} cases={mockCases} />);
-    
+
     expect(screen.getByText('Test User')).toBeDefined();
     expect(screen.getByText('test@example.com')).toBeDefined();
   });
 
   it('displays cases list by default', () => {
     render(<UserProfile {...mockHandlers} cases={mockCases} />);
-    
+
     expect(screen.getByText(/Test Problem/)).toBeDefined();
     expect(screen.queryByTestId('points-display')).toBeNull();
   });
 
   it('switches to points tab', () => {
     render(<UserProfile {...mockHandlers} cases={mockCases} />);
-    
+
     const pointsTabButton = screen.getByText(/积分中心/);
     fireEvent.click(pointsTabButton);
-    
+
     expect(screen.getByTestId('points-display')).toBeDefined();
     expect(screen.getByTestId('daily-checkin')).toBeDefined();
     expect(screen.getByTestId('invite-page')).toBeDefined();
@@ -76,10 +77,10 @@ describe('UserProfile', () => {
 
   it('calls onNewCase when "新建咨询" button is clicked', () => {
     render(<UserProfile {...mockHandlers} cases={mockCases} />);
-    
+
     const newCaseButton = screen.getByText('新建咨询');
     fireEvent.click(newCaseButton);
-    
+
     expect(mockHandlers.onNewCase).toHaveBeenCalled();
   });
 
@@ -94,11 +95,13 @@ describe('UserProfile', () => {
 
   it('calls onDeleteCase when delete icon is clicked', () => {
     render(<UserProfile {...mockHandlers} cases={mockCases} />);
-    
-    const deleteButton = screen.getAllByRole('button').find(b => b.querySelector('svg.lucide-trash2'));
+
+    const deleteButton = screen
+      .getAllByRole('button')
+      .find(b => b.querySelector('svg.lucide-trash2'));
     if (deleteButton) {
-        fireEvent.click(deleteButton);
-        expect(mockHandlers.onDeleteCase).toHaveBeenCalledWith('1');
+      fireEvent.click(deleteButton);
+      expect(mockHandlers.onDeleteCase).toHaveBeenCalledWith('1');
     }
   });
 });

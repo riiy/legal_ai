@@ -23,8 +23,8 @@ async def list_cases(
     db: AsyncSession = Depends(get_db),
 ):
     """List all cases with pagination and filtering."""
-    query = select(Case, User).join(User, Case.user_id == User.id).where(not Case.is_deleted)
-    count_query = select(func.count(Case.id)).where(not Case.is_deleted)
+    query = select(Case, User).join(User, Case.user_id == User.id).where(Case.is_deleted.is_(False))
+    count_query = select(func.count(Case.id)).where(Case.is_deleted.is_(False))
 
     if status:
         query = query.where(Case.status == status)

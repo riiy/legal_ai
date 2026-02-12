@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { VoiceInputModal } from '../VoiceInputModal';
+import { VoiceInputModal } from '../../features/user/VoiceInputModal';
 
 // Mock Lucide React
 vi.mock('lucide-react', () => ({
@@ -32,7 +32,7 @@ describe('VoiceInputModal', () => {
         {...defaultProps}
         transcript="Hello"
         interimTranscript=" world"
-      />
+      />,
     );
     expect(screen.getByText(/Hello/)).toBeDefined();
     expect(screen.getByText(/world/)).toBeDefined();

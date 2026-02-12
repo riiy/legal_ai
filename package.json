@@ -104,8 +104,8 @@
                   "prettier --write"
             ],
             "backend/**/*.py": [
-                  "ruff check --fix --force-exclude",
-                  "ruff format --force-exclude"
+                  "uv run --project backend ruff check --fix --force-exclude",
+                  "uv run --project backend ruff format --force-exclude"
             ]
       }
 }

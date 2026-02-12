@@ -65,7 +65,7 @@ class TransactionService(ValidationMixin):
             )
 
             if not validation_result["valid"]:
-                error_msg = f"Operation validation failed: {validation_result['error']}"
+                error_msg = validation_result["error"]
                 await points_audit_logger.log_operation_failure(
                     operation_id=operation_id,
                     user_id=account_id,
@@ -282,7 +282,7 @@ class TransactionService(ValidationMixin):
             )
 
             if not validation_result["valid"]:
-                error_msg = f"Operation validation failed: {validation_result['error']}"
+                error_msg = validation_result["error"]
                 await points_audit_logger.log_operation_failure(
                     operation_id=operation_id,
                     user_id=account_id,
@@ -342,7 +342,7 @@ class TransactionService(ValidationMixin):
                         )
 
                         if not balance_validation["valid"]:
-                            raise ValueError(f"Insufficient points: {balance_validation['message']}")
+                            raise ValueError("积分余额不足")
 
                         account.balance = new_balance
                         account.total_spent += amount

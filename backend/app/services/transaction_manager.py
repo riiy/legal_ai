@@ -65,7 +65,7 @@ class OperationResult:
     error: Exception | None = None
     retry_count: int = 0
     total_duration: float = 0.0
-    retry_reasons: list[RetryReason] = None
+    retry_reasons: list[RetryReason] | None = None
 
     def __post_init__(self):
         if self.retry_reasons is None:
@@ -75,7 +75,7 @@ class OperationResult:
 class ConcurrencyError(Exception):
     """Base exception for concurrency-related errors"""
 
-    def __init__(self, message: str, retry_reason: RetryReason, original_error: Exception = None):
+    def __init__(self, message: str, retry_reason: RetryReason, original_error: Exception | None = None):
         super().__init__(message)
         self.retry_reason = retry_reason
         self.original_error = original_error
@@ -200,7 +200,10 @@ class TransactionManager:
             return ConcurrencyError(f"Database operation failed: {error}", retry_reason, error)
 
     async def execute_with_retry(
-        self, operation: Callable[[], Awaitable[T]], operation_name: str = None, config: RetryConfig | None = None
+        self,
+        operation: Callable[[], Awaitable[T]],
+        operation_name: str | None = None,
+        config: RetryConfig | None = None,
     ) -> OperationResult:
         """
         Execute an operation with retry logic and exponential backoff.
@@ -218,7 +221,7 @@ class TransactionManager:
         self._operation_counter += 1
 
         start_time = asyncio.get_event_loop().time()
-        retry_reasons = []
+        retry_reasons: list[RetryReason] = []
         last_error = None
 
         for attempt in range(config.max_retries + 1):

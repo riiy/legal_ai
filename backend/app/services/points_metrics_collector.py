@@ -463,6 +463,14 @@ class PointsMetricsCollector:
 
         self.logger.info(f"Cleaned up metrics data older than {hours_to_keep} hours")
 
+    def reset(self) -> None:
+        """Reset all metrics and alerts. Primarily used for testing."""
+        self.operation_metrics = defaultdict(OperationMetrics)
+        self.balance_discrepancies = []
+        self.system_alerts = []
+        self.hourly_metrics = defaultdict(lambda: defaultdict(OperationMetrics))
+        self.logger.info("Metrics collector has been reset")
+
 
 # Global metrics collector instance
 points_metrics_collector = PointsMetricsCollector()

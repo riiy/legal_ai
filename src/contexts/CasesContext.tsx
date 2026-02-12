@@ -47,7 +47,7 @@ export interface CaseData {
   createdAt?: string;
   updatedAt?: string;
   hasComments?: boolean;
-  status?: 'draft' | 'completed';
+  status?: 'draft' | 'analyzed' | 'completed';
 }
 
 interface CasesContextType {

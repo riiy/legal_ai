@@ -36,7 +36,7 @@ async def lawyer_create_comment(
 ):
     """律师对案件发表评论"""
     # 检查案件是否存在
-    result = await db.execute(select(Case).where(Case.id == case_id, not Case.is_deleted))
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.is_deleted.is_(False)))
     case = result.scalars().first()
     if not case:
         raise HTTPException(status_code=404, detail="案件不存在")
@@ -82,6 +82,9 @@ async def lawyer_create_comment(
             print(f"积分奖励失败: {e}")
             points_awarded = 0
 
+    # Capture lawyer name before commit to avoid lazy loading issues
+    lawyer_name = current_lawyer.name
+
     await db.commit()
     await db.refresh(new_comment)
 
@@ -91,7 +94,7 @@ async def lawyer_create_comment(
             "case_id": new_comment.case_id,
             "lawyer_id": new_comment.lawyer_id,
             "user_id": new_comment.user_id,
-            "lawyer_name": current_lawyer.name,
+            "lawyer_name": lawyer_name,
             "content": new_comment.content,
             "is_lawyer_comment": new_comment.is_lawyer_comment,
             "created_at": new_comment.created_at,
@@ -108,7 +111,7 @@ async def lawyer_get_comments(
 ):
     """获取案件评论（律师视角，只返回自己与用户的互动）"""
     # 检查案件是否存在
-    result = await db.execute(select(Case).where(Case.id == case_id, not Case.is_deleted))
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.is_deleted.is_(False)))
     case = result.scalars().first()
     if not case:
         raise HTTPException(status_code=404, detail="案件不存在")
@@ -123,7 +126,7 @@ async def lawyer_get_comments(
             and_(
                 CaseComment.case_id == case_id,
                 # 只获取该律师的评论或用户的回复
-                ((CaseComment.lawyer_id == current_lawyer.id) | (not CaseComment.is_lawyer_comment)),
+                ((CaseComment.lawyer_id == current_lawyer.id) | (CaseComment.is_lawyer_comment.is_(False))),
             )
         )
         .order_by(CaseComment.created_at.asc())
@@ -172,7 +175,7 @@ async def user_create_comment(
     """用户回复律师评论"""
     # 检查案件是否存在且属于当前用户
     result = await db.execute(
-        select(Case).where(Case.id == case_id, Case.user_id == current_user.id, not Case.is_deleted)
+        select(Case).where(Case.id == case_id, Case.user_id == current_user.id, Case.is_deleted.is_(False))
     )
     case = result.scalars().first()
     if not case:
@@ -205,7 +208,7 @@ async def user_get_comments(
     """获取案件评论（用户视角，返回所有律师的评论）"""
     # 检查案件是否存在且属于当前用户
     result = await db.execute(
-        select(Case).where(Case.id == case_id, Case.user_id == current_user.id, not Case.is_deleted)
+        select(Case).where(Case.id == case_id, Case.user_id == current_user.id, Case.is_deleted.is_(False))
     )
     case = result.scalars().first()
     if not case:

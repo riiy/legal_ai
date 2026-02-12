@@ -168,7 +168,6 @@ npm run dev
 │   ├── contexts/           # 认证上下文 (工厂模式)
 │   └── utils/              # API 配置 & 工具函数
 ├── deploy/                 # Ansible 部署配置
-└── conductor/              # 产品 & 技术文档
 ```
 
 ## 📊 积分系统

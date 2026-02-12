@@ -35,7 +35,7 @@ class LeadService:
             select(LawyerLead)
             .join(Case, LawyerLead.case_id == Case.id)
             .options(joinedload(LawyerLead.case))
-            .where(LawyerLead.lawyer_id == lawyer_id, not Case.is_deleted)
+            .where(LawyerLead.lawyer_id == lawyer_id, Case.is_deleted.is_(False))
             .order_by(LawyerLead.created_at.desc())
         )
         return list(result.scalars().all())

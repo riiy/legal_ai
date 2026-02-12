@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { AdminDashboard } from '../AdminDashboard';
+import { AdminDashboard } from '../../features/admin/AdminDashboard';
 import * as AdminAuthContext from '../../contexts/AdminAuthContext';
 import * as useAdminStatsHook from '../../hooks/useAdminStats';
 
@@ -94,7 +94,7 @@ describe('AdminDashboard', () => {
     fireEvent.click(lawyersTab);
 
     await waitFor(() => {
-        expect(screen.getAllByText('Lawyer One').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('Lawyer One').length).toBeGreaterThan(0);
     });
 
     expect(screen.getAllByText('Firm One').length).toBeGreaterThan(0);
@@ -114,24 +114,24 @@ describe('AdminDashboard', () => {
     fireEvent.click(lawyersTab);
 
     await waitFor(() => {
-        expect(screen.getAllByText('通过认证').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('通过认证').length).toBeGreaterThan(0);
     });
 
     const verifyButtons = screen.getAllByText('通过认证');
     const verifyButton = verifyButtons[0]; // Click the first one
 
     (global.fetch as any).mockResolvedValue({
-        ok: true,
-        json: async () => ({ success: true })
+      ok: true,
+      json: async () => ({ success: true }),
     });
 
     fireEvent.click(verifyButton);
 
     await waitFor(() => {
-        expect(global.fetch).toHaveBeenCalledWith(
-            expect.stringContaining('/api/admin/lawyers/lawyer1/verify'),
-            expect.any(Object)
-        );
+      expect(global.fetch).toHaveBeenCalledWith(
+        expect.stringContaining('/api/admin/lawyers/lawyer1/verify'),
+        expect.any(Object),
+      );
     });
   });
 });

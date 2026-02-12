@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { EvidenceSubmission } from '../EvidenceSubmission';
+import { EvidenceSubmission } from '../../features/user/EvidenceSubmission';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock useAuth
@@ -18,7 +18,7 @@ describe('EvidenceSubmission Integration', () => {
     onUpdateChecklist: vi.fn(),
     onNext: vi.fn(),
     onPrev: vi.fn(),
-    caseId: undefined // Set to undefined to prevent automatic fetch in this test
+    caseId: undefined, // Set to undefined to prevent automatic fetch in this test
   };
 
   beforeEach(() => {
@@ -29,13 +29,15 @@ describe('EvidenceSubmission Integration', () => {
 
   it('should render empty state when checklist is empty and not loading', () => {
     render(<EvidenceSubmission {...mockProps} />);
-    expect(screen.getByText('正在等待案情描述以生成建议证据清单')).toBeDefined();
+    expect(
+      screen.getByText('正在等待案情描述以生成建议证据清单'),
+    ).toBeDefined();
   });
 
   it('should render EvidenceChecklist component when checklist has items', () => {
     const propsWithItems = {
       ...mockProps,
-      evidenceChecklist: [{ item: '劳动合同', status: 'available' as const }]
+      evidenceChecklist: [{ item: '劳动合同', status: 'available' as const }],
     };
     render(<EvidenceSubmission {...propsWithItems} />);
     expect(screen.getByText('核对您的证据')).toBeDefined();

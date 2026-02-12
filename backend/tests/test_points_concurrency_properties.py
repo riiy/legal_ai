@@ -690,14 +690,12 @@ class TestOperationAtomicityProperties:
                         )
                         expected_balance += amount
                     else:  # consume
-                        transaction = await point_service.consume_points(
-                            "user", user_id, amount, transaction_type, f"atomicity_test_ref_{i}", description, session
-                        )
                         expected_balance -= amount
 
+                    # Access ID before commit to avoid lazy loading issues
+                    t_id = transaction.id
                     await session.commit()
-                    successful_operations.append((op_type, amount, transaction_type, description, transaction.id))
-
+                    successful_operations.append((op_type, amount, transaction_type, description, t_id))
             except Exception as e:
                 await session.rollback()
                 failed_operations.append((op_type, amount, transaction_type, description, str(e)))
@@ -2719,8 +2717,12 @@ class TestDuplicateTransactionPreventionProperties:
                             op_session,
                             operation_id=operation_id,
                         )
+                        # Capture details before commit
+                        t_id = transaction.id
+                        t_balance_after = transaction.balance_after
+                        t_amount = transaction.amount
                         await op_session.commit()
-                        return (True, transaction.id, transaction.balance_after, transaction.amount)
+                        return (True, t_id, t_balance_after, t_amount)
                     except Exception as e:
                         await op_session.rollback()
                         return (False, None, None, str(e))

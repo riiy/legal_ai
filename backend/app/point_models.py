@@ -39,12 +39,12 @@ class UserPointAccount(Base):
 
     __tablename__ = "user_point_accounts"
 
-    id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
-    user_id: str = Column(String, ForeignKey("users.id"), unique=True, nullable=False, index=True)
-    balance: int = Column(Integer, default=0, nullable=False)
-    total_earned: int = Column(Integer, default=0, nullable=False)
-    total_spent: int = Column(Integer, default=0, nullable=False)
-    version: int = Column(Integer, default=1, nullable=False)
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    user_id = Column(String, ForeignKey("users.id"), unique=True, nullable=False, index=True)
+    balance = Column(Integer, default=0, nullable=False)
+    total_earned = Column(Integer, default=0, nullable=False)
+    total_spent = Column(Integer, default=0, nullable=False)
+    version = Column(Integer, default=1, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 
@@ -65,13 +65,13 @@ class LawyerPointAccount(Base):
 
     __tablename__ = "lawyer_point_accounts"
 
-    id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
-    lawyer_id: str = Column(String, ForeignKey("lawyers.id"), unique=True, nullable=False, index=True)
-    balance: int = Column(Integer, default=0, nullable=False)
-    total_earned: int = Column(Integer, default=0, nullable=False)
-    total_spent: int = Column(Integer, default=0, nullable=False)
-    total_recharged: int = Column(Integer, default=0, nullable=False)
-    version: int = Column(Integer, default=1, nullable=False)
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    lawyer_id = Column(String, ForeignKey("lawyers.id"), unique=True, nullable=False, index=True)
+    balance = Column(Integer, default=0, nullable=False)
+    total_earned = Column(Integer, default=0, nullable=False)
+    total_spent = Column(Integer, default=0, nullable=False)
+    total_recharged = Column(Integer, default=0, nullable=False)
+    version = Column(Integer, default=1, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 
@@ -93,16 +93,16 @@ class PointTransaction(Base):
 
     __tablename__ = "point_transactions"
 
-    id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
-    account_type: str = Column(String, nullable=False)  # 'user' | 'lawyer'
-    account_id: str = Column(String, nullable=False, index=True)
-    amount: int = Column(Integer, nullable=False)  # positive = credit, negative = debit
-    balance_before: int = Column(Integer, nullable=False)
-    balance_after: int = Column(Integer, nullable=False)
-    transaction_type: str = Column(String, nullable=False)  # register/invite/checkin/case_chat/case_view/recharge
-    reference_id: str = Column(String, nullable=True)  # associated ID (case ID, invitation code, etc.)
-    description: str = Column(String, nullable=False)
-    operation_id: str = Column(String(255), nullable=True, unique=True, index=True)  # idempotency key
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    account_type = Column(String, nullable=False)  # 'user' | 'lawyer'
+    account_id = Column(String, nullable=False, index=True)
+    amount = Column(Integer, nullable=False)  # positive = credit, negative = debit
+    balance_before = Column(Integer, nullable=False)
+    balance_after = Column(Integer, nullable=False)
+    transaction_type = Column(String, nullable=False)  # register/invite/checkin/case_chat/case_view/recharge
+    reference_id = Column(String, nullable=True)  # associated ID (case ID, invitation code, etc.)
+    description = Column(String, nullable=False)
+    operation_id = Column(String(255), nullable=True, unique=True, index=True)  # idempotency key
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     def __repr__(self) -> str:
@@ -119,13 +119,13 @@ class InvitationCode(Base):
 
     __tablename__ = "invitation_codes"
 
-    id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
-    code: str = Column(String, unique=True, nullable=False, index=True, default=generate_invitation_code)
-    inviter_type: str = Column(String, nullable=False)  # 'user' | 'lawyer'
-    inviter_id: str = Column(String, nullable=False, index=True)
-    invitee_type: str = Column(String, nullable=True)  # Deprecated in logic, keeping for schema
-    status: str = Column(String, default="active", nullable=False)
-    points_awarded: int = Column(Integer, default=0)  # Deprecated, depends on usage type
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    code = Column(String, unique=True, nullable=False, index=True, default=generate_invitation_code)
+    inviter_type = Column(String, nullable=False)  # 'user' | 'lawyer'
+    inviter_id = Column(String, nullable=False, index=True)
+    invitee_type = Column(String, nullable=True)  # Deprecated in logic, keeping for schema
+    status = Column(String, default="active", nullable=False)
+    points_awarded = Column(Integer, default=0)  # Deprecated, depends on usage type
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -134,11 +134,11 @@ class InvitationUsage(Base):
 
     __tablename__ = "invitation_usages"
 
-    id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
-    invitation_code: str = Column(String, ForeignKey("invitation_codes.code"), nullable=False, index=True)
-    invitee_type: str = Column(String, nullable=False)  # 'user' | 'lawyer'
-    invitee_id: str = Column(String, nullable=False)
-    points_awarded: int = Column(Integer, default=0)
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    invitation_code = Column(String, ForeignKey("invitation_codes.code"), nullable=False, index=True)
+    invitee_type = Column(String, nullable=False)  # 'user' | 'lawyer'
+    invitee_id = Column(String, nullable=False)
+    points_awarded = Column(Integer, default=0)
     used_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -152,11 +152,11 @@ class DailyCheckin(Base):
 
     __tablename__ = "daily_checkins"
 
-    id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
-    account_type: str = Column(String, nullable=False)  # 'user' | 'lawyer'
-    account_id: str = Column(String, nullable=False, index=True)
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    account_type = Column(String, nullable=False)  # 'user' | 'lawyer'
+    account_id = Column(String, nullable=False, index=True)
     checkin_date = Column(Date, nullable=False)
-    points_awarded: int = Column(Integer, default=10, nullable=False)
+    points_awarded = Column(Integer, default=10, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (UniqueConstraint("account_type", "account_id", "checkin_date", name="uq_daily_checkin"),)
@@ -167,11 +167,11 @@ class CasePointUsage(Base):
 
     __tablename__ = "case_point_usages"
 
-    id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
-    case_id: str = Column(String, ForeignKey("cases.id"), nullable=False, index=True)
-    user_id: str = Column(String, ForeignKey("users.id"), nullable=False, index=True)
-    tokens_used: int = Column(Integer, nullable=False)
-    points_consumed: int = Column(Integer, nullable=False)
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    case_id = Column(String, ForeignKey("cases.id"), nullable=False, index=True)
+    user_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
+    tokens_used = Column(Integer, nullable=False)
+    points_consumed = Column(Integer, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -185,13 +185,13 @@ class LawyerCaseAccess(Base):
 
     __tablename__ = "lawyer_case_accesses"
 
-    id: str = Column(String, primary_key=True, default=generate_uuid, index=True)
-    lawyer_id: str = Column(String, ForeignKey("lawyers.id"), nullable=False, index=True)
-    case_id: str = Column(String, ForeignKey("cases.id"), nullable=False, index=True)
-    detail_unlocked: bool = Column(Boolean, default=False)
-    contact_unlocked: bool = Column(Boolean, default=False)
-    detail_points_paid: int = Column(Integer, default=0)
-    contact_points_paid: int = Column(Integer, default=0)
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    lawyer_id = Column(String, ForeignKey("lawyers.id"), nullable=False, index=True)
+    case_id = Column(String, ForeignKey("cases.id"), nullable=False, index=True)
+    detail_unlocked = Column(Boolean, default=False)
+    contact_unlocked = Column(Boolean, default=False)
+    detail_points_paid = Column(Integer, default=0)
+    contact_points_paid = Column(Integer, default=0)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 

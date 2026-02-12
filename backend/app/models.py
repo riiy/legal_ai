@@ -276,8 +276,8 @@ class LawyerClassicCase(Base):
     client_demand: Mapped[str] = mapped_column(String, nullable=False)
     final_result: Mapped[str] = mapped_column(String, nullable=False)
 
-    # 语义搜索 embedding (1024维，使用 text-embedding-v4)
-    embedding: Mapped[Any | None] = mapped_column(Vector(1024) if PGVECTOR_AVAILABLE else Text, nullable=True)
+    # 语义搜索 embedding (4096维，使用 Qwen3-Embedding-8B)
+    embedding: Mapped[Any | None] = mapped_column(Vector(4096) if PGVECTOR_AVAILABLE else Text, nullable=True)
 
     created_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime.datetime] = mapped_column(

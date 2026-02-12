@@ -1,6 +1,6 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { CaseTagSelect } from '../CaseTagSelect';
+import { CaseTagSelect } from '../../features/user/CaseTagSelect';
 
 class ResizeObserverMock {
   observe() {}
@@ -19,17 +19,15 @@ describe('CaseTagSelect', () => {
           name: 'Sub 1',
           children: [
             { name: 'Leaf 1', children: [] },
-            { name: 'Leaf 2', children: [] }
-          ]
-        }
-      ]
+            { name: 'Leaf 2', children: [] },
+          ],
+        },
+      ],
     },
     {
       name: 'Cat 2',
-      children: [
-        { name: 'Leaf 3', children: [] }
-      ]
-    }
+      children: [{ name: 'Leaf 3', children: [] }],
+    },
   ];
 
   beforeEach(() => {
@@ -44,7 +42,7 @@ describe('CaseTagSelect', () => {
     });
 
     render(<CaseTagSelect value={[]} onChange={() => {}} />);
-    
+
     // The component should probably use a trigger like "Select expertise..."
     const trigger = screen.getByRole('combobox');
     fireEvent.click(trigger);
@@ -64,7 +62,7 @@ describe('CaseTagSelect', () => {
 
     const handleChange = vi.fn();
     render(<CaseTagSelect value={[]} onChange={handleChange} />);
-    
+
     fireEvent.click(screen.getByRole('combobox'));
 
     await waitFor(() => {
@@ -76,13 +74,13 @@ describe('CaseTagSelect', () => {
   });
 
   it('displays selected items as badges', async () => {
-     (global.fetch as any).mockResolvedValue({
+    (global.fetch as any).mockResolvedValue({
       ok: true,
       json: async () => mockTags,
     });
 
     render(<CaseTagSelect value={['Leaf 1', 'Leaf 3']} onChange={() => {}} />);
-    
+
     expect(screen.getByText('Leaf 1')).toBeDefined();
     expect(screen.getByText('Leaf 3')).toBeDefined();
   });

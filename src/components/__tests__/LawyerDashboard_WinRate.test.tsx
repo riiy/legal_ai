@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { LawyerDashboard } from '../LawyerDashboard';
+import { LawyerDashboard } from '../../features/lawyer/LawyerDashboard';
 import * as LawyerAuthContext from '../../contexts/LawyerAuthContext';
 import * as LawyerCasesHook from '../../hooks/useLawyerCases';
 
@@ -38,14 +38,16 @@ describe('LawyerDashboard Win Rate Display', () => {
 
   it('displays win rate when it is a positive number', () => {
     (LawyerCasesHook.useLawyerCases as any).mockReturnValue({
-      cases: [{
-        id: 'case1',
-        summary: 'Case with 85% win rate',
-        win_rate: 85,
-        total_points_cost: 100,
-        created_at: '2023-01-01',
-        detail_unlocked: false,
-      }],
+      cases: [
+        {
+          id: 'case1',
+          summary: 'Case with 85% win rate',
+          win_rate: 85,
+          total_points_cost: 100,
+          created_at: '2023-01-01',
+          detail_unlocked: false,
+        },
+      ],
       leads: [],
       isLoading: false,
       unlockDetail: vi.fn(),
@@ -59,14 +61,16 @@ describe('LawyerDashboard Win Rate Display', () => {
 
   it('displays win rate when it is 0', () => {
     (LawyerCasesHook.useLawyerCases as any).mockReturnValue({
-      cases: [{
-        id: 'case2',
-        summary: 'Case with 0% win rate',
-        win_rate: 0,
-        total_points_cost: 100,
-        created_at: '2023-01-01',
-        detail_unlocked: false,
-      }],
+      cases: [
+        {
+          id: 'case2',
+          summary: 'Case with 0% win rate',
+          win_rate: 0,
+          total_points_cost: 100,
+          created_at: '2023-01-01',
+          detail_unlocked: false,
+        },
+      ],
       leads: [],
       isLoading: false,
       unlockDetail: vi.fn(),
@@ -80,14 +84,16 @@ describe('LawyerDashboard Win Rate Display', () => {
 
   it('displays fallback when win rate is null', () => {
     (LawyerCasesHook.useLawyerCases as any).mockReturnValue({
-      cases: [{
-        id: 'case3',
-        summary: 'Case with null win rate',
-        win_rate: null,
-        total_points_cost: 100,
-        created_at: '2023-01-01',
-        detail_unlocked: false,
-      }],
+      cases: [
+        {
+          id: 'case3',
+          summary: 'Case with null win rate',
+          win_rate: null,
+          total_points_cost: 100,
+          created_at: '2023-01-01',
+          detail_unlocked: false,
+        },
+      ],
       leads: [],
       isLoading: false,
       unlockDetail: vi.fn(),
@@ -119,14 +125,16 @@ describe('LawyerDashboard Win Rate Display', () => {
     });
 
     (LawyerCasesHook.useLawyerCases as any).mockReturnValue({
-      cases: [{
-        id: 'case1',
-        summary: 'Case 1',
-        win_rate: 88,
-        total_points_cost: 100,
-        created_at: '2023-01-01',
-        detail_unlocked: true,
-      }],
+      cases: [
+        {
+          id: 'case1',
+          summary: 'Case 1',
+          win_rate: 88,
+          total_points_cost: 100,
+          created_at: '2023-01-01',
+          detail_unlocked: true,
+        },
+      ],
       leads: [],
       isLoading: false,
       unlockDetail: vi.fn(),
@@ -144,10 +152,10 @@ describe('LawyerDashboard Win Rate Display', () => {
     fireEvent.click(viewButton);
 
     // Wait for detail view to load and check for win rate
-    // Note: The specific text depends on how we implement the detail view. 
+    // Note: The specific text depends on how we implement the detail view.
     // Assuming we use a similar label.
     await waitFor(() => {
-      // We expect the detail view to be visible. 
+      // We expect the detail view to be visible.
       // Let's check for a specific header or element in the detail view.
       expect(screen.getByText('案件详情')).toBeDefined();
       expect(screen.getByText('胜率预测 88%')).toBeDefined();

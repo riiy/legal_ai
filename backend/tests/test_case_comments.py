@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth_utils import get_password_hash
 from app.models import Case, Lawyer, User
+from app.services.point_service import point_service
 
 
 async def create_verified_user(session: AsyncSession, email: str, name: str, password: str = "password123") -> str:
@@ -17,7 +18,13 @@ async def create_verified_user(session: AsyncSession, email: str, name: str, pas
     session.add(user)
     await session.commit()
     await session.refresh(user)
-    user_id = user.id  # Cache ID before it expires
+
+    user_id = user.id  # Get ID before any additional operations that might detach the object
+
+    # Create user points account
+    await point_service.create_user_account(user_id, session, initial_points=0)
+    await session.commit()
+
     return user_id
 
 
@@ -36,7 +43,13 @@ async def create_verified_lawyer(session: AsyncSession, email: str, name: str, p
     session.add(lawyer)
     await session.commit()
     await session.refresh(lawyer)
-    lawyer_id = lawyer.id  # Cache ID before it expires
+
+    lawyer_id = lawyer.id  # Get ID before any additional operations that might detach the object
+
+    # Create lawyer points account
+    await point_service.create_lawyer_account(lawyer_id, session, initial_points=0)
+    await session.commit()
+
     return lawyer_id
 
 

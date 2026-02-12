@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { LandingPage } from '../LandingPage';
+import { LandingPage } from '../../features/landing/LandingPage';
 
 describe('LandingPage', () => {
   it('renders the landing page with the main headline', () => {

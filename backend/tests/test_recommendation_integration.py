@@ -30,7 +30,7 @@ async def test_tag_based_recommendation(client: AsyncClient, session: AsyncSessi
     await session.commit()
 
     # 2. Call the recommend endpoint with the same tag
-    response = await client.post("/api/lawyer/recommend", json={"specialty": specific_tag})
+    response = await client.post("/api/lawyer/recommend", json={"legal_field": specific_tag})
 
     assert response.status_code == 200
     data = response.json()

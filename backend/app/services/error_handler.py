@@ -47,10 +47,10 @@ class PointsErrorHandler:
     def __init__(self, transaction_manager: TransactionManager | None = None):
         self.transaction_manager = transaction_manager or TransactionManager()
         self._connection_pool_health = True
-        self._last_health_check = 0
-        self._error_counts = {}
+        self._last_health_check: float = 0
+        self._error_counts: dict[str, list[dict[str, Any]]] = {}
         self._circuit_breaker_open = False
-        self._circuit_breaker_reset_time = 0
+        self._circuit_breaker_reset_time: float = 0
 
     async def handle_operation_with_recovery(
         self,
@@ -97,6 +97,8 @@ class PointsErrorHandler:
                 return result.result
             else:
                 # Handle retry exhaustion
+                if result.error is None:
+                    raise RuntimeError("Retry exhausted without error")
                 raise self._handle_retry_exhaustion(result.error, operation_name, result.retry_count, context)
 
         except PointsSystemError:

@@ -41,7 +41,7 @@ async def list_users(
     user_responses = []
     for user in users:
         case_count = (
-            await db.execute(select(func.count(Case.id)).where(Case.user_id == user.id, not Case.is_deleted))
+            await db.execute(select(func.count(Case.id)).where(Case.user_id == user.id, Case.is_deleted.is_(False)))
         ).scalar() or 0
         user_responses.append(
             AdminUserResponse(
@@ -70,7 +70,7 @@ async def get_user_detail(
         raise HTTPException(status_code=404, detail=ACCOUNT_NOT_FOUND)
 
     case_count = (
-        await db.execute(select(func.count(Case.id)).where(Case.user_id == user.id, not Case.is_deleted))
+        await db.execute(select(func.count(Case.id)).where(Case.user_id == user.id, Case.is_deleted.is_(False)))
     ).scalar() or 0
 
     return AdminUserResponse(

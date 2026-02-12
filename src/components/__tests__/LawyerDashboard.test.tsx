@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { LawyerDashboard } from '../LawyerDashboard';
+import { LawyerDashboard } from '../../features/lawyer/LawyerDashboard';
 import * as LawyerAuthContext from '../../contexts/LawyerAuthContext';
 import * as LawyerCasesHook from '../../hooks/useLawyerCases';
 
@@ -17,7 +17,9 @@ vi.mock('../PointsDisplay', () => ({
   PointsDisplay: () => <div data-testid="points-display">Points Display</div>,
 }));
 vi.mock('../LawyerRecharge', () => ({
-  LawyerRecharge: () => <div data-testid="lawyer-recharge">Lawyer Recharge</div>,
+  LawyerRecharge: () => (
+    <div data-testid="lawyer-recharge">Lawyer Recharge</div>
+  ),
 }));
 vi.mock('../InvitePage', () => ({
   InvitePage: () => <div data-testid="invite-page">Invite Page</div>,

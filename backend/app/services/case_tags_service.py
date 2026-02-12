@@ -88,8 +88,8 @@ class CaseTagsService:
                 indent_str = match.group(1)
                 content = match.group(2)
 
-                # Remove bracketed content (e.g., [Code]) and surrounding whitespace
-                name = re.sub(r"\[.*?\]\s*", "", content).strip()
+                # Keep the full content including bracketed prefixes
+                name = content.strip()
 
                 # Calculate level based on 2-space indentation
                 indent_len = len(indent_str)

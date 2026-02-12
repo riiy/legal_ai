@@ -27,7 +27,14 @@ class PointsBase:
     """Base class with shared points system functionality."""
 
     def __init__(self):
-        self._operation_semaphore = asyncio.Semaphore(1)
+        self._operation_semaphore_obj = None
+
+    @property
+    def _operation_semaphore(self) -> asyncio.Semaphore:
+        """Lazily initialize semaphore to ensure it's bound to the current event loop."""
+        if self._operation_semaphore_obj is None:
+            self._operation_semaphore_obj = asyncio.Semaphore(1)
+        return self._operation_semaphore_obj
 
     async def _retry_on_conflict(self, operation, max_retries: int = 3):
         """重试机制处理并发冲突"""

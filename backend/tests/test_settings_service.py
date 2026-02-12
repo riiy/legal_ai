@@ -7,6 +7,9 @@ from app.services.settings_service import DEFAULT_SETTINGS, SettingsService
 
 @pytest.mark.asyncio
 async def test_settings_service_flow(session):
+    # Clear cache to ensure isolation
+    SettingsService._cache = {}
+    SettingsService._cache_initialized = False
 
     # 1. Test Fallback
 

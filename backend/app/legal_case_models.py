@@ -57,10 +57,8 @@ class LegalCase(Base):
 
     # Case Categories (hierarchical)
     # SQLite compatibility: Use JSON instead of ARRAY
-    case_category_ids = Column(ARRAY(String).with_variant(JSON, "sqlite"), index=True)  # ayIds
-    case_category_texts = Column(
-        ARRAY(String).with_variant(JSON, "sqlite")
-    )  # ayTexts e.g. ["劳务合同纠纷", "合同纠纷", ...]
+    case_category_ids = Column(ARRAY(String).with_variant(JSON, "sqlite"), index=True)  # type: ignore[var-annotated]  # ayIds
+    case_category_texts = Column(ARRAY(String).with_variant(JSON, "sqlite"))  # type: ignore[var-annotated]  # ayTexts e.g. ["劳务合同纠纷", "合同纠纷", ...]
 
     # Core Content
     facts_summary = Column(Text)  # s23 案件经过
@@ -69,16 +67,16 @@ class LegalCase(Base):
     judgment_result = Column(Text)  # s27 裁判结果
 
     # Search Optimization Fields
-    keywords = Column(ARRAY(String).with_variant(JSON, "sqlite"))  # s45 法律关键词
+    keywords = Column(ARRAY(String).with_variant(JSON, "sqlite"))  # type: ignore[var-annotated]  # s45 法律关键词
     legal_provisions = Column(JSONB().with_variant(JSON, "sqlite"))  # s47 引用法条 [{tkx, fgid, fgmc}]
-    parties = Column(ARRAY(String).with_variant(JSON, "sqlite"))  # s17 当事人 (anonymized)
+    parties = Column(ARRAY(String).with_variant(JSON, "sqlite"))  # type: ignore[var-annotated]  # s17 当事人 (anonymized)
 
     # Full-text Search Vector (populated via trigger or application)
     search_vector = Column(TSVECTOR().with_variant(Text, "sqlite"))
 
-    # Semantic Search Embedding (1024-dim for text-embedding-v4)
+    # Semantic Search Embedding (4096-dim for Qwen3-Embedding-8B)
     # Using Column with nullable to handle environments without pgvector
-    embedding = Column(Vector(1024) if PGVECTOR_AVAILABLE else Text, nullable=True)
+    embedding = Column(Vector(4096) if PGVECTOR_AVAILABLE else Text, nullable=True)
 
     # Raw Data Storage
     raw_json = Column(JSONB().with_variant(JSON, "sqlite"))  # Store original JSON for future field extraction
@@ -149,7 +147,7 @@ class LegalCase(Base):
         if self.court_opinion:
             parts.append(self.court_opinion)
         if self.case_category_texts:
-            parts.append(" ".join(self.case_category_texts))
+            parts.append(" ".join(self.case_category_texts))  # type: ignore[arg-type]
         if self.keywords:
             parts.append(" ".join(self.keywords))
         return "\n".join(parts)

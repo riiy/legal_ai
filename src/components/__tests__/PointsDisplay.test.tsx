@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { PointsDisplay } from '../PointsDisplay';
+import { PointsDisplay } from '../shared/PointsDisplay';
 import { usePoints } from '../../hooks/usePoints';
 
 vi.mock('../../hooks/usePoints', () => ({

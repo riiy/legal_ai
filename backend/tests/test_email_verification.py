@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from httpx import AsyncClient
@@ -65,7 +65,7 @@ async def test_verify_code_expired(client: AsyncClient, session: AsyncSession):
 
     # Manually set expired code in DB
     code = "123456"
-    expires = datetime.now() - timedelta(minutes=1)
+    expires = datetime.now(UTC) - timedelta(minutes=1)
     await session.execute(
         text(
             f"UPDATE users SET email_verification_code='{code}', email_verification_expires_at='{expires}' WHERE email='verify_expired@example.com'"

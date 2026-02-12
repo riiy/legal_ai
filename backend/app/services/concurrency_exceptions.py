@@ -142,7 +142,7 @@ class LockAcquisitionTimeoutError(PointsSystemError):
         retry_after: float = 2.0,
         original_error: Exception | None = None,
     ):
-        context = {}
+        context: dict[str, Any] = {}
         if user_id:
             context["user_id"] = user_id
         if operation_type:
@@ -203,7 +203,7 @@ class InsufficientPointsError(PointsSystemError):
         current_balance: int | None = None,
         operation_type: str | None = None,
     ):
-        context = {}
+        context: dict[str, Any] = {}
         if user_id:
             context["user_id"] = user_id
         if required_points is not None:

@@ -37,7 +37,7 @@ async def get_cases_for_lawyer(
 
     subquery_leads = select(LawyerLead.case_id)
 
-    query = select(Case).where(Case.status == "analyzed", not Case.is_deleted, ~Case.id.in_(subquery_leads))
+    query = select(Case).where(Case.status == "analyzed", Case.is_deleted.is_(False), ~Case.id.in_(subquery_leads))
 
     if status:
         query = query.where(Case.status == status)
@@ -94,7 +94,7 @@ async def get_case_access_status(
 ):
     """获取案件访问状态和解锁费用"""
     # 检查案件是否存在且未删除
-    result = await db.execute(select(Case).where(Case.id == case_id, not Case.is_deleted))
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.is_deleted.is_(False)))
     case = result.scalars().first()
     if not case:
         raise HTTPException(status_code=404, detail="案件不存在")
@@ -119,7 +119,7 @@ async def unlock_case_detail(
 ):
     """解锁案件详情（扣除50%积分）"""
     # 检查案件是否存在且未删除
-    result = await db.execute(select(Case).where(Case.id == case_id, not Case.is_deleted))
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.is_deleted.is_(False)))
     case = result.scalars().first()
     if not case:
         raise HTTPException(status_code=404, detail="案件不存在")
@@ -145,7 +145,7 @@ async def unlock_case_contact(
 ):
     """解锁用户联系方式（扣除另外50%积分）"""
     # 检查案件是否存在且未删除
-    result = await db.execute(select(Case).where(Case.id == case_id, not Case.is_deleted))
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.is_deleted.is_(False)))
     case = result.scalars().first()
     if not case:
         raise HTTPException(status_code=404, detail="案件不存在")
@@ -171,7 +171,7 @@ async def get_case_detail_for_lawyer(
 ):
     """获取案件详情（需要先解锁）"""
     # 检查案件是否存在且未删除
-    result = await db.execute(select(Case).where(Case.id == case_id, not Case.is_deleted))
+    result = await db.execute(select(Case).where(Case.id == case_id, Case.is_deleted.is_(False)))
     case = result.scalars().first()
     if not case:
         raise HTTPException(status_code=404, detail="案件不存在")

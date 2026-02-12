@@ -1,12 +1,12 @@
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { EmailVerificationModal } from '../EmailVerificationModal';
+import { EmailVerificationModal } from '../../features/auth/EmailVerificationModal';
 
 // Mock ResizeObserver for input-otp
 global.ResizeObserver = class ResizeObserver {
-  observe() { }
-  unobserve() { }
-  disconnect() { }
+  observe() {}
+  unobserve() {}
+  disconnect() {}
 };
 
 // Mock window.document for input-otp library
@@ -58,7 +58,9 @@ describe('EmailVerificationModal', () => {
   });
 
   it('does not render when closed', () => {
-    const { container } = render(<EmailVerificationModal {...defaultProps} isOpen={false} />);
+    const { container } = render(
+      <EmailVerificationModal {...defaultProps} isOpen={false} />,
+    );
     expect(container.firstChild).toBeNull();
   });
 
@@ -85,7 +87,11 @@ describe('EmailVerificationModal', () => {
     const sendButton = screen.getByText('发送/重新发送验证码');
     fireEvent.click(sendButton);
 
-    expect(mockOnRequestCode).toHaveBeenCalledWith('test@example.com', 'user', 'test-token');
+    expect(mockOnRequestCode).toHaveBeenCalledWith(
+      'test@example.com',
+      'user',
+      'test-token',
+    );
   });
 
   it('calls onVerify when code is submitted', async () => {
@@ -96,7 +102,7 @@ describe('EmailVerificationModal', () => {
     fireEvent.click(captchaWidget);
 
     // InputOTP is tricky to test with fireEvent, but we can try to find the button
-    // which is enabled when code length is 6. 
+    // which is enabled when code length is 6.
     // Since we can't easily type into InputOTP in this test environment without more setup,
     // we'll focus on the button state if possible.
 

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { vi, describe, it, expect } from 'vitest';
-import { LawyerRecommendation } from '../LawyerRecommendation';
+import { LawyerRecommendation } from '../../features/user/LawyerRecommendation';
 import { TestProviders } from '../../test-utils/test-providers';
 import * as AuthContext from '../../contexts/AuthContext';
 
@@ -40,7 +40,7 @@ describe('LawyerRecommendation Win Rate Display', () => {
     render(
       <TestProviders>
         <LawyerRecommendation caseData={mockCaseData as any} onPrev={vi.fn()} />
-      </TestProviders>
+      </TestProviders>,
     );
 
     expect(screen.getByText('92%')).toBeDefined();

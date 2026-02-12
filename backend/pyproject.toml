@@ -61,6 +61,7 @@ ignore = [
     "E722", # bare except
     "B023", # loop variable capture
     "F821", # undefined name (some test-only variables)
+    "E712", # sqlalchemy filter False
 ]
 
 [tool.ruff.lint.isort]
@@ -68,6 +69,7 @@ known-first-party = ["app"]
 
 [tool.mypy]
 python_version = "3.13"
+explicit_package_bases = true
 warn_return_any = false
 warn_unused_configs = true
 disallow_untyped_defs = false

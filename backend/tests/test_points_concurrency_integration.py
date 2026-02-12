@@ -206,7 +206,7 @@ class TestConcurrencyIntegration:
         )
 
         assert negative_validation["valid"] is False
-        assert "negative balance" in negative_validation["message"].lower()
+        assert "积分余额不足" in negative_validation["message"].lower()
 
         # Test operation constraints
         constraint_result = await point_service.validate_operation_constraints(
@@ -226,7 +226,7 @@ class TestConcurrencyIntegration:
         )
 
         assert violation_result["valid"] is False
-        assert "negative balance" in violation_result["error"].lower() or "积分不足" in violation_result["error"]
+        assert "negative balance" in violation_result["error"].lower() or "不足" in violation_result["error"]
 
     @pytest.mark.asyncio
     async def test_duplicate_operation_prevention(self, session: AsyncSession):

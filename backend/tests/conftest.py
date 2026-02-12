@@ -12,6 +12,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.database import Base, get_db
 from app.main import app
+from app.services.points_metrics_collector import points_metrics_collector
 
 # Use in-memory SQLite for testing
 SQLALCHEMY_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
@@ -26,6 +27,9 @@ TestingSessionLocal = async_sessionmaker(autocommit=False, autoflush=False, bind
 
 @pytest_asyncio.fixture(name="session")
 async def session_fixture():
+    # Reset metrics collector for each test
+    points_metrics_collector.reset()
+
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 

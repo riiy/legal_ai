@@ -3,9 +3,9 @@ import { AuthProvider } from './contexts/AuthContext';
 import { CasesProvider } from './contexts/CasesContext';
 import { LawyerAuthProvider } from './contexts/LawyerAuthContext';
 import { AdminAuthProvider } from './contexts/AdminAuthContext';
-import { UserAppWithAuth } from './components/UserAppWithAuth';
-import { LawyerAppWithAuth } from './components/LawyerAppWithAuth';
-import { AdminAppWithAuth } from './components/AdminAppWithAuth';
+import { UserAppWithAuth } from './features/user/UserAppWithAuth';
+import { LawyerAppWithAuth } from './features/lawyer/LawyerAppWithAuth';
+import { AdminAppWithAuth } from './features/admin/AdminAppWithAuth';
 import { Toaster } from './components/ui/sonner';
 
 export default function App() {

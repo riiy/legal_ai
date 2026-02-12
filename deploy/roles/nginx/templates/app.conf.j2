@@ -3,7 +3,7 @@ server {
     server_name {{ domain_name }};
 
     location / {
-        root {{ frontend_path }}/dist;
+        root {{ deploy_path }}/dist;
         try_files $uri $uri/ /index.html;
     }
 

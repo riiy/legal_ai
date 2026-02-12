@@ -17,9 +17,9 @@
     VITE_API_BASE_URL: "https://ai-legal--lighthouse-sg.acquirecord.top"
   run_once: true
 
-- name: Ensure frontend directory exists on remote
+- name: Ensure dist directory exists on remote
   file:
-    path: "{{ frontend_path }}"
+    path: "{{ deploy_path }}/dist"
     state: directory
     owner: "{{ deploy_user }}"
     group: "{{ deploy_user }}"
@@ -28,7 +28,7 @@
 - name: Sync build artifacts to remote
   synchronize:
     src: "{{ playbook_dir }}/../dist/"
-    dest: "{{ frontend_path }}/dist"
+    dest: "{{ deploy_path }}/dist"
     recursive: yes
     delete: yes
   # Note: synchronize uses rsync, ensure it's installed locally and remotely.

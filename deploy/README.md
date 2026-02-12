@@ -100,7 +100,7 @@ ansible-playbook -i deploy/inventory.ini deploy/site.yml --ask-vault-pass
 1.  **Common Setup**: Updates `apt`, installs essential tools (git, curl), and configures UFW firewall (allows SSH, HTTP).
 2.  **UV Setup**: Installs `uv` (Python package manager) for the deployment user.
 3.  **Nginx**: Installs Nginx and configures it as a reverse proxy:
-    - Serves Frontend static files from `/home/ubuntu/ai_legal_assistant/frontend/dist`
+    - Serves Frontend static files from `/data/Ai/dist`
     - Proxies `/api` requests to the Backend (port 8000).
 4.  **Backend**:
     - Syncs source code to the server.

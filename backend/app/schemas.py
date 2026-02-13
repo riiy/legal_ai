@@ -250,6 +250,8 @@ class LawyerClassicCaseResponse(LawyerClassicCaseBase):
 # Admin Dashboard Stats Schemas
 class UserStatsSummary(BaseModel):
     total: int
+    verified: int
+    unverified: int
     new_week: int
     new_month: int
 

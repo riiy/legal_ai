@@ -30,6 +30,10 @@ async def get_admin_stats(current_admin: Admin = Depends(get_current_admin), db:
 
     # User stats
     user_total = (await db.execute(select(func.count(User.id)))).scalar() or 0
+    user_verified = (
+        await db.execute(select(func.count(User.id)).where(User.is_email_verified.is_(True)))
+    ).scalar() or 0
+    user_unverified = user_total - user_verified
     user_new_week = (await db.execute(select(func.count(User.id)).where(User.created_at >= week_ago))).scalar() or 0
     user_new_month = (await db.execute(select(func.count(User.id)).where(User.created_at >= month_ago))).scalar() or 0
 
@@ -82,7 +86,13 @@ async def get_admin_stats(current_admin: Admin = Depends(get_current_admin), db:
     circulating = total_issued - total_spent
 
     return AdminStatsResponse(
-        users=UserStatsSummary(total=user_total, new_week=user_new_week, new_month=user_new_month),
+        users=UserStatsSummary(
+            total=user_total,
+            verified=user_verified,
+            unverified=user_unverified,
+            new_week=user_new_week,
+            new_month=user_new_month,
+        ),
         lawyers=LawyerStatsSummary(
             total=lawyer_total,
             verified=lawyer_verified,

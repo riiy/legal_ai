@@ -189,24 +189,42 @@ class AIService:
     async def chat(self, history: list, context: str = "") -> str:
         if len(history) > 10:
             history = history[-10:]
-        response_text, _ = await self.chat_with_tokens(history, context)
+        response_text, _, _ = await self.chat_with_tokens(history, context)
         return response_text
 
-    async def chat_with_tokens(self, history: list, context: str = "") -> tuple[str, int]:
+    async def chat_with_tokens(self, history: list, context: str = "") -> tuple[str, list[str], int]:
         """
         Conducts a guided conversation using versioned prompts.
+        Returns: (response_text, suggested_replies, tokens_used)
         """
         if not self.client:
-            return f"AI Service ({self.provider}) not configured.", 0
+            return f"AI Service ({self.provider}) not configured.", [], 0
 
         try:
             # We pass history to _render_and_generate which will handle the message chain
             content, tokens = await self._render_and_generate(
-                "chat_system", "v2", {"context": context}, history=history, response_format=None, temperature=0.5
+                "chat_system",
+                "v2",
+                {"context": context},
+                history=history,
+                response_format="json_object",
+                temperature=0.5,
             )
-            return content, tokens
-        except Exception:
-            return "Sorry, I am having trouble connecting to the legal brain right now. Please try again.", 0
+
+            if isinstance(content, dict):
+                response_text = content.get("response", "")
+                suggested_replies = content.get("suggested_replies", [])
+                # Ensure suggested_replies is a list of strings
+                if not isinstance(suggested_replies, list):
+                    suggested_replies = []
+                return response_text, suggested_replies, tokens
+
+            # Fallback if response wasn't parsed as dict (shouldn't happen with response_format="json_object")
+            return str(content), [], tokens
+
+        except Exception as e:
+            logger.error(f"Chat Error: {e}")
+            return "Sorry, I am having trouble connecting to the legal brain right now. Please try again.", [], 0
 
     def extract_win_rate(self, win_rate_str: str) -> int | None:
         """

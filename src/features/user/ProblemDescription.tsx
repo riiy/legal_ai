@@ -6,12 +6,10 @@ import { useVoiceInput } from '../../hooks/useVoiceInput';
 import { VoiceInputModal } from './VoiceInputModal';
 import { MarkdownRenderer } from '../../components/shared/MarkdownRenderer';
 
-
-
-
 interface Message {
   role: 'user' | 'assistant';
   content: string;
+  suggestedReplies?: string[];
 }
 
 interface ProblemDescriptionProps {
@@ -69,13 +67,12 @@ export function ProblemDescription({
     }
   }, []);
 
-
   useEffect(() => {
     // Handle auto-stop case (e.g. browser stops recording automatically or silence)
     if (wasRecordingRef.current && !isRecording) {
       const fullText = (transcript + interimTranscript).trim();
       if (fullText) {
-        setInput(prev => prev ? prev + ' ' + fullText : fullText);
+        setInput(prev => (prev ? prev + ' ' + fullText : fullText));
         resetTranscript();
       }
       setIsVoiceModalOpen(false);
@@ -96,7 +93,7 @@ export function ProblemDescription({
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${session?.access_token}`,
+            Authorization: `Bearer ${session?.access_token}`,
           },
           body: JSON.stringify({
             id: newId,
@@ -131,14 +128,17 @@ export function ProblemDescription({
     setIsTyping(true);
 
     try {
-      const response = await fetch(`${API_BASE}/api/cases/${activeCaseId}/chat`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session?.access_token}`,
+      const response = await fetch(
+        `${API_BASE}/api/cases/${activeCaseId}/chat`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session?.access_token}`,
+          },
+          body: JSON.stringify({ message: input }),
         },
-        body: JSON.stringify({ message: input }),
-      });
+      );
 
       if (response.status === 401) {
         // Token expired or invalid, redirect to login
@@ -154,6 +154,7 @@ export function ProblemDescription({
       const assistantMessage: Message = {
         role: 'assistant',
         content: data.response,
+        suggestedReplies: data.suggested_replies,
       };
       onUpdateConversation([...newConversation, assistantMessage]);
     } catch (error) {
@@ -175,11 +176,68 @@ export function ProblemDescription({
     }
   };
 
+  const handleQuickReply = async (reply: string) => {
+    // 1. Ensure case exists (logic duplicated from handleSend, but slightly simplified)
+    let activeCaseId = caseId;
+    if (!activeCaseId) {
+      // If quick reply is used on the very first message (unlikely but possible if we add default suggestions later)
+      // We'll just rely on the existing caseId or fail gracefully for now,
+      // as quick replies usually come from the *assistant* which implies a case exists.
+      return;
+    }
+
+    const userMessage: Message = { role: 'user', content: reply };
+    const newConversation = [...conversation, userMessage];
+    onUpdateConversation(newConversation);
+    setInput('');
+    setIsTyping(true);
+
+    try {
+      const response = await fetch(
+        `${API_BASE}/api/cases/${activeCaseId}/chat`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session?.access_token}`,
+          },
+          body: JSON.stringify({ message: reply }),
+        },
+      );
+
+      if (response.status === 401) {
+        logout();
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error('Chat request failed');
+      }
+
+      const data = await response.json();
+      const assistantMessage: Message = {
+        role: 'assistant',
+        content: data.response,
+        suggestedReplies: data.suggested_replies,
+      };
+      onUpdateConversation([...newConversation, assistantMessage]);
+    } catch (error) {
+      console.error('Chat error:', error);
+      const errorMessage: Message = {
+        role: 'assistant',
+        content: '抱歉，我遇到了一些问题。请稍后再试。',
+      };
+      onUpdateConversation([...newConversation, errorMessage]);
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
   // Voice input handlers
   const handleStopRecording = () => {
     const capturedText = stopRecording();
     if (capturedText) {
-      setInput(prev => prev ? prev + ' ' + capturedText : capturedText);
+      setInput(prev => (prev ? prev + ' ' + capturedText : capturedText));
       resetTranscript();
     }
     setIsVoiceModalOpen(false);
@@ -194,7 +252,6 @@ export function ProblemDescription({
       setIsVoiceModalOpen(true);
     }
   };
-
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -217,14 +274,16 @@ export function ProblemDescription({
         {conversation.map((message, index) => (
           <div
             key={index}
-            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'
-              }`}
+            className={`flex ${
+              message.role === 'user' ? 'justify-end' : 'justify-start'
+            }`}
           >
             <div
-              className={`max-w-[90%] md:max-w-[80%] rounded-2xl px-4 py-3 ${message.role === 'user'
-                ? 'bg-blue-600 text-white'
-                : 'bg-white border border-gray-200 text-gray-800'
-                }`}
+              className={`max-w-[90%] md:max-w-[80%] rounded-2xl px-4 py-3 ${
+                message.role === 'user'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-white border border-gray-200 text-gray-800'
+              }`}
             >
               {message.role === 'assistant' && (
                 <div className="flex items-center gap-2 mb-2">
@@ -236,8 +295,34 @@ export function ProblemDescription({
               )}
               <MarkdownRenderer
                 content={message.content}
-                className={message.role === 'user' ? 'prose-invert text-white' : 'text-gray-800'}
+                className={
+                  message.role === 'user'
+                    ? 'prose-invert text-white'
+                    : 'text-gray-800'
+                }
               />
+
+              {message.role === 'assistant' &&
+                message.suggestedReplies &&
+                message.suggestedReplies.length > 0 && (
+                  <div className="mt-4 pt-3 border-t border-gray-100">
+                    <p className="text-xs text-gray-400 mb-2">
+                      您可以点击快速回复：
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {message.suggestedReplies.map((reply, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => handleQuickReply(reply)}
+                          disabled={isTyping}
+                          className="px-3 py-1.5 text-xs md:text-sm bg-blue-50 text-blue-400 rounded-full hover:bg-blue-100 hover:text-blue-600 transition-colors border border-blue-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {reply}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
             </div>
           </div>
         ))}
@@ -288,7 +373,7 @@ export function ProblemDescription({
         <div className="flex gap-2 md:gap-3">
           <textarea
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={e => setInput(e.target.value)}
             onKeyDown={handleKeyPress}
             placeholder="输入您的问题..."
             className="flex-1 resize-none border border-gray-300 rounded-lg px-3 py-2 md:px-4 md:py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm md:text-base"
@@ -301,10 +386,11 @@ export function ProblemDescription({
               <button
                 onClick={handleVoiceButtonClick}
                 disabled={isTyping}
-                className={`w-11 h-11 rounded-lg transition-colors flex items-center justify-center flex-shrink-0 ${isRecording
-                  ? 'bg-red-600 text-white hover:bg-red-700'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300'
-                  } disabled:bg-gray-200 disabled:cursor-not-allowed`}
+                className={`w-11 h-11 rounded-lg transition-colors flex items-center justify-center flex-shrink-0 ${
+                  isRecording
+                    ? 'bg-red-600 text-white hover:bg-red-700'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300'
+                } disabled:bg-gray-200 disabled:cursor-not-allowed`}
                 title={isRecording ? '停止录音' : '语音输入'}
               >
                 {isRecording ? (

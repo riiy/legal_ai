@@ -204,7 +204,7 @@ class AIService:
             # We pass history to _render_and_generate which will handle the message chain
             content, tokens = await self._render_and_generate(
                 "chat_system",
-                "v2",
+                "v3",
                 {"context": context},
                 history=history,
                 response_format="json_object",

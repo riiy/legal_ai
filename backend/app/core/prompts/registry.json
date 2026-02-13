@@ -1,6 +1,6 @@
 {
   "project": "AI Legal Assistant",
-  "last_updated": "2026-02-12T04:55:47.123380Z",
+  "last_updated": "2026-02-13T09:46:22.667058Z",
   "prompts": {
     "case_analysis": {
       "latest_version": "3.0.0",
@@ -90,7 +90,7 @@
       ]
     },
     "chat_system": {
-      "latest_version": "2.0.0",
+      "latest_version": "3.0.0",
       "history": [
         {
           "version": "1.0.0",
@@ -108,6 +108,17 @@
           "change_log": "Migration of rich legal logic and examples from legacy prompts.yaml",
           "metrics": {
             "legal_depth": "enhanced"
+          }
+        },
+        {
+          "version": "3.0.0",
+          "file": "chat_system_v3.yaml",
+          "timestamp": "2026-02-13T00:00:00Z",
+          "author": "AI Agent",
+          "commit_sha": "61cc79c5b3d4295011046017da156dde21dcde91",
+          "change_log": "Support JSON output and suggested replies for quick reply feature",
+          "metrics": {
+            "json_parsing_success": 1.0
           }
         }
       ]

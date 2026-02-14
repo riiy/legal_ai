@@ -56,7 +56,7 @@ async def seed_lawyers():
     async with SessionLocal() as db:
         # Load cases
         cases_file = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "legal_cases_cleaned.jsonl"
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "backend/seeds_data/legal_cases_cleaned.jsonl"
         )
         parsed_cases = await parse_legal_cases(cases_file)
         print(f"Parsed {len(parsed_cases)} cases.")
@@ -117,8 +117,6 @@ async def seed_lawyers():
             "国浩律师事务所",
         ]
 
-        # Get dynamic specialties from cases_tags.md
-        print("Loading specialties from cases_tags.md...")
         tag_service = CaseTagsService()
         # Ensure we are pointing to the correct file path relative to the script
         # The service determines path based on its own location, which is fine as long as we run from correct context
@@ -130,7 +128,7 @@ async def seed_lawyers():
         specialties_pool = flatten_tags(all_tags)
 
         if not specialties_pool:
-            print("Warning: No specialties found from cases_tags.md. Using fallback.")
+            print("Warning: No specialties found from cases_tags db. Using fallback.")
             specialties_pool = [
                 "合同纠纷",
                 "劳动纠纷",
@@ -166,7 +164,7 @@ async def seed_lawyers():
 
             # Select 3 random specialties
             # Ensure we have enough specialties
-            num_to_select = min(20, len(specialties_pool))
+            num_to_select = min(8, len(specialties_pool))
             specialty_sample = random.sample(specialties_pool, num_to_select)
 
             # Deterministic pseudo-random for consistency if re-run with same seed, but here using random is fine

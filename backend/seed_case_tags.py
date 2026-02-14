@@ -27,7 +27,7 @@ async def seed_case_tags():
     async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
     # 2. Parse Markdown File
-    md_path = Path(__file__).parent.parent / "cases_tags.md"
+    md_path = Path(__file__).parent / "seeds_data/cases_tags.md"
     if not md_path.exists():
         print(f"Error: Could not find {md_path}")
         return

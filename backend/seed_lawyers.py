@@ -1,7 +1,7 @@
 import asyncio
+import json
 import os
 import random
-import re
 import sys
 
 # Add parent directory to path to import app
@@ -23,57 +23,21 @@ async def parse_legal_cases(file_path):
         print(f"Warning: Legal cases file not found at {file_path}")
         return cases
 
+    print(f"Reading cases from {file_path}...")
     with open(file_path, encoding="utf-8") as f:
-        content = f.read()
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                case_data = json.loads(line)
+                # Ensure it matches expected structure
+                if "title" in case_data and "summary" in case_data:
+                    cases.append(case_data)
+            except json.JSONDecodeError as e:
+                print(f"Error parsing JSON line: {e}")
+                continue
 
-    # Split by separator
-    raw_cases = content.split("----")
-
-    for raw_case in raw_cases:
-        lines = [line.strip() for line in raw_case.strip().split("\n") if line.strip()]
-        if not lines:
-            continue
-
-        title = lines[0]
-        full_text = "\n".join(lines)
-
-        # Simple extraction heuristics
-        case_type = "民事纠纷"
-        if "合同" in title or "借款" in title:
-            case_type = "合同纠纷"
-        elif "劳动" in title or "工资" in title:
-            case_type = "劳动纠纷"
-        elif "离婚" in title or "抚养" in title:
-            case_type = "婚姻家庭"
-        elif "侵权" in title or "赔偿" in title:
-            case_type = "侵权责任"
-        elif "知识产权" in title or "著作权" in title:
-            case_type = "知识产权"
-
-        # Summary: First 150 chars
-        summary = full_text[:150] + "..."
-
-        # Client Demand: Look for 请求 or 诉讼请求
-        client_demand = "维护合法权益"
-        match = re.search(r"(诉讼请求|请求)：(.*?)(事实与理由|本院|被告)", full_text, re.DOTALL)
-        if match:
-            client_demand = match.group(2).strip()[:200]
-
-        # Final Result: Look for 判决如下 or 裁定如下
-        final_result = "详见判决书"
-        match = re.search(r"(判决如下|裁定如下)：(.*?)(审\s*判|二〇)", full_text, re.DOTALL)
-        if match:
-            final_result = match.group(2).strip()[:200]
-
-        cases.append(
-            {
-                "title": title,
-                "summary": summary,
-                "case_type": case_type,
-                "client_demand": client_demand,
-                "final_result": final_result,
-            }
-        )
     return cases
 
 
@@ -92,7 +56,7 @@ async def seed_lawyers():
     async with SessionLocal() as db:
         # Load cases
         cases_file = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "legal_cases_cleaned.txt"
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "legal_cases_cleaned.jsonl"
         )
         parsed_cases = await parse_legal_cases(cases_file)
         print(f"Parsed {len(parsed_cases)} cases.")
@@ -261,18 +225,17 @@ async def seed_lawyers():
                     )
                     result = await db.execute(stmt)
                     if not result.scalars().first():
-                        # Randomize case type slightly to match lawyer specialty if possible, else keep parsed
-                        ctype = case_data["case_type"]
-                        if random.random() > 0.5 and lawyer.specialties:
-                            ctype = random.choice(lawyer.specialties)
+                        # Use the high-quality case type from JSONL directly
+                        # We don't override it with random specialties anymore to preserve data accuracy
+                        ctype = case_data.get("case_type", "民事纠纷")
 
                         classic_case = LawyerClassicCase(
                             lawyer_id=lawyer.id,
-                            title=case_data["title"],
-                            summary=case_data["summary"],
+                            title=case_data.get("title", "未知案件"),
+                            summary=case_data.get("summary", ""),
                             case_type=ctype,
-                            client_demand=case_data["client_demand"],
-                            final_result=case_data["final_result"],
+                            client_demand=case_data.get("client_demand", ""),
+                            final_result=case_data.get("final_result", ""),
                         )
                         db.add(classic_case)
 

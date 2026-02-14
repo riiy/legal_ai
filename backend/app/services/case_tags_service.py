@@ -75,7 +75,7 @@ class CaseTagsService:
             # Check for top-level headers (e.g., # 民商事案由)
             if stripped.startswith("# "):
                 name = stripped[2:].strip()
-                node = {"name": name, "children": []}
+                node = {"name": name, "origin_name": name, "children": []}
                 root_nodes.append(node)
                 current_root_category = node
                 level_nodes = {0: node}  # Reset stack for new root
@@ -89,13 +89,15 @@ class CaseTagsService:
                 content = match.group(2)
 
                 # Keep the full content including bracketed prefixes
-                name = content.strip()
+                origin_name = content.strip()
+                # Remove [xxx] prefix for display name
+                name = re.sub(r"^\[.*?\]\s*", "", origin_name)
 
                 # Calculate level based on 2-space indentation
                 indent_len = len(indent_str)
                 level = (indent_len // 2) + 1
 
-                node = {"name": name, "children": []}
+                node = {"name": name, "origin_name": origin_name, "children": []}
 
                 if level == 1:
                     # Direct child of the current root category

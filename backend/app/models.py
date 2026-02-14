@@ -322,5 +322,28 @@ class Feedback(Base):
     lawyer = relationship("Lawyer", backref="feedbacks")
 
 
+class CaseTag(Base):
+    """
+    Hierarchical legal case tags/categories.
+    Replaces the file-based cases_tags.md system.
+    """
+
+    __tablename__ = "case_tags"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    origin_name: Mapped[str] = mapped_column(String, nullable=False)  # Stores "[1] Name"
+    parent_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("case_tags.id"), nullable=True, index=True)
+    level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+    # Self-referential relationship
+    parent = relationship("CaseTag", remote_side=[id], backref="children")
+
+    def __repr__(self) -> str:
+        return f"<CaseTag(id={self.id}, name={self.name})>"
+
+
 # Import other models here to ensure they are registered with Base
 # This prevents "failed to locate a name" errors during mapper initialization
+from app import point_models  # noqa: F401

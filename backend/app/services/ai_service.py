@@ -131,7 +131,7 @@ class AIService:
             logger.error(f"Error in _render_and_generate for {prompt_name}: {e}")
             raise e
 
-    def _get_tags_hint(self) -> str:
+    async def _get_tags_hint(self) -> str:
         """
         Helper to get a list of available legal tags for AI guidance.
         """
@@ -146,7 +146,8 @@ class AIService:
                     names.extend(get_leaf_names(node["children"]))
             return names
 
-        all_tags = get_leaf_names(tags_service.get_tags(max_depth=3))
+        tags = await tags_service.get_tags(max_depth=3)
+        all_tags = get_leaf_names(tags)
         return ", ".join(all_tags[:100])
 
     async def analyze_case(
@@ -169,7 +170,7 @@ class AIService:
         template_data = {
             "case_description": case_description,
             "evidence_status": evidence_str,
-            "tags_hint": self._get_tags_hint(),
+            "tags_hint": await self._get_tags_hint(),
         }
 
         try:

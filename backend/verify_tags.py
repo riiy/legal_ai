@@ -1,9 +1,12 @@
+import asyncio
 import os
 import sys
 
 # Add parent directory to path
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
+
+# Import models to ensure they are registered
 from app.services.case_tags_service import CaseTagsService
 
 
@@ -17,9 +20,9 @@ def flatten_tags(nodes):
     return leaves
 
 
-def verify():
+async def verify():
     service = CaseTagsService()
-    tags = service.get_tags()
+    tags = await service.get_tags()
     flat = flatten_tags(tags)
     print(f"Total flattened tags: {len(flat)}")
     print(f"Sample 10 tags: {flat[:10]}")
@@ -32,4 +35,4 @@ def verify():
 
 
 if __name__ == "__main__":
-    verify()
+    asyncio.run(verify())

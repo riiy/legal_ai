@@ -10,7 +10,7 @@ from typing import Literal
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.point_models import DailyCheckin
+from app.models import DailyCheckin
 
 
 class CheckinMixin:

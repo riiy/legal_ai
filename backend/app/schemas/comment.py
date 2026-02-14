@@ -1,9 +1,3 @@
-"""
-案件评论数据模式（Schemas）
-
-定义案件评论相关的请求和响应模型
-"""
-
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field

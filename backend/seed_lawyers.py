@@ -126,7 +126,7 @@ async def seed_lawyers():
         # Since we run this script as __main__, app modules are imported.
         # CaseTagsService._get_file_path() uses __file__ of the service module, which should work.
 
-        all_tags = tag_service.get_tags(max_depth=3)
+        all_tags = await tag_service.get_tags(max_depth=3)
         specialties_pool = flatten_tags(all_tags)
 
         if not specialties_pool:

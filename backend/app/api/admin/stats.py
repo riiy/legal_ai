@@ -8,8 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import get_current_admin
 from app.database import get_db
-from app.models import Admin, Case, Lawyer, User
-from app.point_models import LawyerPointAccount, UserPointAccount
+from app.models import Admin, Case, Lawyer, LawyerPointAccount, User, UserPointAccount
 from app.schemas import (
     AdminStatsResponse,
     CaseStatsSummary,

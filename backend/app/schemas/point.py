@@ -1,9 +1,3 @@
-"""
-积分系统数据模式（Schemas）
-
-定义积分相关的请求和响应模型
-"""
-
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field

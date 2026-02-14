@@ -10,8 +10,7 @@ import time
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Case
-from app.point_models import CasePointUsage, LawyerCaseAccess
+from app.models import Case, CasePointUsage, LawyerCaseAccess
 
 
 class CasePointsMixin:

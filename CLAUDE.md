@@ -103,7 +103,7 @@ Each role has its own:
 
 **Database Layer**:
 - Async SQLAlchemy 2.0 with PostgreSQL
-- Models in `models.py` (core) and `point_models.py` (points system)
+- Models in `app/models/` package (organized by domain)
 - Alembic for migrations in `backend/alembic/`
 
 ### Frontend Structure
@@ -119,7 +119,7 @@ Each role has its own:
 
 - **User Points**: Registration (+100), check-in (+10), referrals
 - **Lawyer Points**: Unlocking case details (50% of case points)
-- **Transactions**: Tracked in `point_models.py` with audit trail
+- **Transactions**: Tracked in `app/models/point.py` with audit trail
 
 ### AI Integration
 
@@ -148,7 +148,7 @@ Each role has its own:
 
 ## Database Migrations
 
-1. Modify models in `backend/app/models.py` or `backend/app/point_models.py`.
+1. Modify models in `backend/app/models/` package.
 2. Generate migration: `cd backend && alembic revision --autogenerate -m "message"`
 3. Apply migration: `alembic upgrade head`
 

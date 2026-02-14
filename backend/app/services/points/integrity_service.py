@@ -13,7 +13,7 @@ from sqlalchemy import func as sql_func
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.point_models import (
+from app.models import (
     LawyerPointAccount,
     PointTransaction,
     UserPointAccount,

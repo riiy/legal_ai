@@ -5,7 +5,12 @@
       "Bash(uv run pytest:*)",
       "Bash(uv run mypy:*)",
       "Bash(npx tsc:*)",
-      "Bash(tee:*)"
+      "Bash(tee:*)",
+      "Bash(alembic revision:*)",
+      "Bash(read_file:*)",
+      "Bash(uv sync)",
+      "Bash(uv run alembic upgrade:*)",
+      "Bash(uv run alembic revision:*)"
     ]
   }
 }

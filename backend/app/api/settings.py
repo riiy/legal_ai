@@ -4,12 +4,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth_utils import get_current_admin
 from app.database import get_db
 from app.models import Admin
-from app.services.settings_service import SettingsService
-from app.setting_schemas import (
+from app.schemas import (
     BulkSettingUpdate,
     SystemSettingLogResponse,
     SystemSettingResponse,
 )
+from app.services.settings_service import SettingsService
 
 router = APIRouter(prefix="/admin/settings", tags=["admin-settings"])
 

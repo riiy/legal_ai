@@ -12,7 +12,7 @@ from typing import Literal
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.point_models import PointTransaction
+from app.models import PointTransaction
 from app.services.points_metrics_collector import points_metrics_collector
 from app.services.transaction_manager import RetryConfig, transaction_manager
 

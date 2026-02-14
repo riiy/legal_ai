@@ -2,8 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from app.models import Case, LawyerLead
-from app.point_models import LawyerCaseAccess
+from app.models import Case, LawyerCaseAccess, LawyerLead
 from app.services.point_service import point_service
 
 

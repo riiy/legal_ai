@@ -13,7 +13,7 @@ from sqlalchemy import func as sql_func
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.point_models import PointTransaction
+from app.models import PointTransaction
 from app.services.points.validation_service import ValidationMixin
 from app.services.points_audit_logger import points_audit_logger
 from app.services.points_metrics_collector import points_metrics_collector

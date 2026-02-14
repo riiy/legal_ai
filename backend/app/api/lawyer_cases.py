@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth_utils import get_current_lawyer
 from app.database import get_db
 from app.models import Case, Lawyer, User
-from app.point_schemas import (
+from app.schemas import (
     CaseAccessStatus,
     CaseDetailForLawyer,
     CaseSummaryForLawyer,

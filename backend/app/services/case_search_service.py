@@ -12,7 +12,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.legal_case_models import LegalCase
+from app.models import LegalCase
 
 logger = logging.getLogger(__name__)
 

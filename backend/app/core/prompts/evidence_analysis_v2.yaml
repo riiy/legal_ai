@@ -7,7 +7,7 @@ meta:
 structure:
   input:
     - case_description: "用户原始案情描述"
-  
+
   constraints:
     - "识别已存在的证据：精确识别用户描述中提到的现有材料"
     - "挖掘潜在/缺失证据：基于法律要件，挖掘对证明案情至关重要但用户尚未提及的证据"

@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { MainApp } from '../../features/user/MainApp';
 import * as AuthContext from '../../contexts/AuthContext';
@@ -14,7 +14,7 @@ vi.mock('../../hooks/useCases', () => ({
 }));
 
 // Mock child components
-vi.mock('../AppHeader', () => ({
+vi.mock('../../components/shared/AppHeader', () => ({
   AppHeader: ({ onShowProfile }: any) => (
     <div data-testid="app-header">
       <button onClick={onShowProfile}>Show Profile</button>
@@ -22,31 +22,31 @@ vi.mock('../AppHeader', () => ({
   ),
 }));
 
-vi.mock('../StepIndicator', () => ({
+vi.mock('../../features/user/StepIndicator', () => ({
   StepIndicator: ({ currentStep }: any) => (
     <div data-testid="step-indicator">Step: {currentStep}</div>
   ),
 }));
 
-vi.mock('../ProblemDescription', () => ({
+vi.mock('../../features/user/ProblemDescription', () => ({
   ProblemDescription: () => <div data-testid="step-1">Problem Description</div>,
 }));
 
-vi.mock('../EvidenceSubmission', () => ({
+vi.mock('../../features/user/EvidenceSubmission', () => ({
   EvidenceSubmission: () => <div data-testid="step-2">Evidence Submission</div>,
 }));
 
-vi.mock('../CaseAnalysis', () => ({
+vi.mock('../../features/user/CaseAnalysis', () => ({
   CaseAnalysis: () => <div data-testid="step-3">Case Analysis</div>,
 }));
 
-vi.mock('../LawyerRecommendation', () => ({
+vi.mock('../../features/user/LawyerRecommendation', () => ({
   LawyerRecommendation: () => (
     <div data-testid="step-4">Lawyer Recommendation</div>
   ),
 }));
 
-vi.mock('../UserProfile', () => ({
+vi.mock('../../features/user/UserProfile', () => ({
   UserProfile: ({ onLoadCase }: any) => (
     <div data-testid="user-profile">
       <button
@@ -97,7 +97,8 @@ describe('MainApp Navigation', () => {
     render(<MainApp />);
 
     // 1. Open Profile
-    fireEvent.click(screen.getByText('Show Profile'));
+    const showProfileBtn = await screen.findByText('Show Profile');
+    fireEvent.click(showProfileBtn);
     expect(screen.getByTestId('user-profile')).toBeDefined();
 
     // 2. Load Case with Analysis
@@ -113,7 +114,8 @@ describe('MainApp Navigation', () => {
     render(<MainApp />);
 
     // 1. Open Profile
-    fireEvent.click(screen.getByText('Show Profile'));
+    const showProfileBtn = await screen.findByText('Show Profile');
+    fireEvent.click(showProfileBtn);
 
     // 2. Load Draft Case
     fireEvent.click(screen.getByTestId('load-draft-btn'));

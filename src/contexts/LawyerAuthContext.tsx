@@ -35,11 +35,14 @@ interface LawyerRegisterData {
 // Create Auth Context using Factory
 // ============================================================================
 
-const { AuthProvider: BaseLawyerAuthProvider, useAuthHook } = createAuthContext<Lawyer, LawyerRegisterData>({
+const { AuthProvider: BaseLawyerAuthProvider, useAuthHook } = createAuthContext<
+  Lawyer,
+  LawyerRegisterData
+>({
   role: 'lawyer',
   apiPrefix: '/api/lawyer/auth',
   storageKeys: { user: 'legal_ai_lawyer', session: 'legal_ai_lawyer_session' },
-  parseUserData: (data) => ({
+  parseUserData: data => ({
     id: data.id as string,
     email: data.email as string,
     name: data.name as string,
@@ -88,10 +91,17 @@ interface LawyerAuthContextType {
   session: Session | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (data: LawyerRegisterData, invitationCode?: string) => Promise<void>;
+  register: (
+    data: LawyerRegisterData,
+    invitationCode?: string,
+  ) => Promise<void>;
   updateProfile: (data: Partial<Lawyer>) => Promise<void>;
   logout: () => void;
-  requestCode: (email: string, role: string, captchaToken: string) => Promise<void>;
+  requestCode: (
+    email: string,
+    role: string,
+    captchaToken: string,
+  ) => Promise<void>;
   verifyCode: (email: string, role: string, code: string) => Promise<void>;
 }
 
@@ -102,39 +112,43 @@ export function useLawyerAuth(): LawyerAuthContextType {
   // Use localLawyer if we've updated it, otherwise use the one from context
   const lawyer = localLawyer || baseAuth.user;
 
-  const updateProfile = useCallback(async (data: Partial<Lawyer>) => {
-    if (!baseAuth.session?.access_token) throw new Error('未登录');
+  const updateProfile = useCallback(
+    async (data: Partial<Lawyer>) => {
+      if (!baseAuth.session?.access_token) throw new Error('未登录');
 
-    const response = await fetch(`${API_BASE}/api/lawyer/profile`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${baseAuth.session.access_token}`,
-      },
-      body: JSON.stringify(data),
-    });
+      const response = await fetch(`${API_BASE}/api/lawyer/profile`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${baseAuth.session.access_token}`,
+        },
+        body: JSON.stringify(data),
+      });
 
-    const responseData = await response.json();
+      const responseData = await response.json();
 
-    if (!response.ok) {
-      throw new Error(responseData.detail || '更新失败');
-    }
+      if (!response.ok) {
+        throw new Error(responseData.detail || '更新失败');
+      }
 
-    // Update local state
-    const updatedLawyer: Lawyer = {
-      ...lawyer!,
-      name: responseData.name,
-      lawFirm: responseData.law_firm || responseData.lawFirm,
-      licenseNumber: responseData.license_number || responseData.licenseNumber,
-      phone: responseData.phone,
-      location: responseData.location,
-      introduction: responseData.introduction,
-      specialties: responseData.specialties,
-    };
+      // Update local state
+      const updatedLawyer: Lawyer = {
+        ...lawyer!,
+        name: responseData.name,
+        lawFirm: responseData.law_firm || responseData.lawFirm,
+        licenseNumber:
+          responseData.license_number || responseData.licenseNumber,
+        phone: responseData.phone,
+        location: responseData.location,
+        introduction: responseData.introduction,
+        specialties: responseData.specialties,
+      };
 
-    setLocalLawyer(updatedLawyer);
-    localStorage.setItem('legal_ai_lawyer', JSON.stringify(updatedLawyer));
-  }, [baseAuth.session, lawyer]);
+      setLocalLawyer(updatedLawyer);
+      localStorage.setItem('legal_ai_lawyer', JSON.stringify(updatedLawyer));
+    },
+    [baseAuth.session, lawyer],
+  );
 
   return {
     lawyer,

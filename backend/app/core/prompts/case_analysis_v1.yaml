@@ -9,7 +9,7 @@ structure:
     - case_description: "用户原始案情描述"
     - evidence_status: "结构化证据列表"
     - historical_reference: "相似案例（可选）"
-  
+
   constraints:
     - "必须基于《中华人民共和国民法典》及相关司法解释"
     - "严禁编造法条条文序号，不确定时引用法律原则"

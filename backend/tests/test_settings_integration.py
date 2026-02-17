@@ -3,7 +3,7 @@ from sqlalchemy import select
 
 from app.auth_utils import create_access_token
 from app.models import Admin, User
-from app.point_models import UserPointAccount
+from app.models.point import UserPointAccount
 
 
 @pytest.mark.asyncio

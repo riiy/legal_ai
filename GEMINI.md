@@ -24,7 +24,7 @@ The system provides three distinct interfaces:
 
 ### Backend (Python/FastAPI)
 1. **Navigate to backend**: `cd backend`
-2. **Environment Setup**: 
+2. **Environment Setup**:
    - `cp .env.example .env` (Update `DATABASE_URL`, `SECRET_KEY`, `OPENAI_API_KEY`, SMTP settings, etc.)
    - `uv sync` (Installs dependencies and sets up virtual environment)
 3. **Database Migrations**: `alembic upgrade head`

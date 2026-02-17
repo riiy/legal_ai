@@ -39,11 +39,19 @@ interface UserProfileProps {
   isLoading?: boolean;
 }
 
-export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatus, cases, isLoading }: UserProfileProps) {
+export function UserProfile({
+  onLoadCase,
+  onNewCase,
+  onDeleteCase,
+  onUpdateStatus,
+  cases,
+  isLoading,
+}: UserProfileProps) {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'cases' | 'points'>('cases');
   const [filter, setFilter] = useState<'all' | 'draft' | 'completed'>('all');
-  const [selectedCaseForComments, setSelectedCaseForComments] = useState<CaseData | null>(null);
+  const [selectedCaseForComments, setSelectedCaseForComments] =
+    useState<CaseData | null>(null);
 
   const getCaseTitle = (caseItem: CaseData) => {
     // Priority 0: Explicitly set title
@@ -53,7 +61,7 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
 
     // Priority 1: First user message
     const firstUserMessage = caseItem.conversation.find(
-      (m: any) => m.role === 'user'
+      (m: any) => m.role === 'user',
     );
     if (firstUserMessage) {
       return firstUserMessage.content.slice(0, 50) + '...';
@@ -69,11 +77,14 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
 
     // Priority 2: Keyword based fallback (Legacy)
     const conversationText = caseItem.conversation
-      .map((m) => m.content)
+      .map(m => m.content)
       .join(' ')
       .toLowerCase();
 
-    if (conversationText.includes('健身房') || conversationText.includes('摔伤')) {
+    if (
+      conversationText.includes('健身房') ||
+      conversationText.includes('摔伤')
+    ) {
       return '人身损害';
     } else if (
       conversationText.includes('房东') ||
@@ -87,7 +98,7 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
     return caseItem.status === 'completed' ? '民事纠纷' : '待分析';
   };
 
-  const filteredCases = cases.filter((c) => {
+  const filteredCases = cases.filter(c => {
     if (filter === 'all') return true;
     return c.status === filter;
   });
@@ -102,7 +113,9 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
               {user?.name.charAt(0)}
             </div>
             <div>
-              <h2 className="font-semibold text-xl md:text-2xl mb-1 md:mb-2">{user?.name}</h2>
+              <h2 className="font-semibold text-xl md:text-2xl mb-1 md:mb-2">
+                {user?.name}
+              </h2>
               <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 text-blue-100">
                 <div className="flex items-center gap-2">
                   <Mail className="w-3 h-3 md:w-4 md:h-4" />
@@ -111,7 +124,9 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
                 <div className="hidden md:flex items-center gap-2">
                   <Calendar className="w-3 h-3 md:w-4 md:h-4" />
                   <span className="text-xs md:text-sm">
-                    加入于 {user?.createdAt && new Date(user.createdAt).toLocaleDateString('zh-CN')}
+                    加入于{' '}
+                    {user?.createdAt &&
+                      new Date(user.createdAt).toLocaleDateString('zh-CN')}
                   </span>
                 </div>
               </div>
@@ -130,8 +145,11 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
         <div className="flex gap-6 mt-6 md:mt-8 border-b border-blue-500/30 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab('cases')}
-            className={`pb-3 font-medium transition-colors relative whitespace-nowrap ${activeTab === 'cases' ? 'text-white' : 'text-blue-200 hover:text-white'
-              }`}
+            className={`pb-3 font-medium transition-colors relative whitespace-nowrap ${
+              activeTab === 'cases'
+                ? 'text-white'
+                : 'text-blue-200 hover:text-white'
+            }`}
           >
             我的案件
             {activeTab === 'cases' && (
@@ -140,8 +158,11 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
           </button>
           <button
             onClick={() => setActiveTab('points')}
-            className={`pb-3 font-medium transition-colors relative flex items-center gap-2 whitespace-nowrap ${activeTab === 'points' ? 'text-white' : 'text-blue-200 hover:text-white'
-              }`}
+            className={`pb-3 font-medium transition-colors relative flex items-center gap-2 whitespace-nowrap ${
+              activeTab === 'points'
+                ? 'text-white'
+                : 'text-blue-200 hover:text-white'
+            }`}
           >
             <Coins className="w-4 h-4" />
             积分中心
@@ -166,28 +187,31 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
               <div className="flex gap-2">
                 <button
                   onClick={() => setFilter('all')}
-                  className={`px-4 py-2 text-sm rounded-lg transition-all shadow-sm ${filter === 'all'
-                    ? 'bg-blue-600 text-white border border-blue-600'
-                    : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gray-900'
-                    }`}
+                  className={`px-4 py-2 text-sm rounded-lg transition-all shadow-sm ${
+                    filter === 'all'
+                      ? 'bg-blue-600 text-white border border-blue-600'
+                      : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                  }`}
                 >
                   全部
                 </button>
                 <button
                   onClick={() => setFilter('draft')}
-                  className={`px-4 py-2 text-sm rounded-lg transition-all shadow-sm ${filter === 'draft'
-                    ? 'bg-blue-600 text-white border border-blue-600'
-                    : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gray-900'
-                    }`}
+                  className={`px-4 py-2 text-sm rounded-lg transition-all shadow-sm ${
+                    filter === 'draft'
+                      ? 'bg-blue-600 text-white border border-blue-600'
+                      : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                  }`}
                 >
                   进行中
                 </button>
                 <button
                   onClick={() => setFilter('completed')}
-                  className={`px-4 py-2 text-sm rounded-lg transition-all shadow-sm ${filter === 'completed'
-                    ? 'bg-blue-600 text-white border border-blue-600'
-                    : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gray-900'
-                    }`}
+                  className={`px-4 py-2 text-sm rounded-lg transition-all shadow-sm ${
+                    filter === 'completed'
+                      ? 'bg-blue-600 text-white border border-blue-600'
+                      : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                  }`}
                 >
                   已完成
                 </button>
@@ -242,7 +266,7 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
                 </button>
               </div>
             ) : (
-              filteredCases.map((caseItem) => (
+              filteredCases.map(caseItem => (
                 <div
                   key={caseItem.id}
                   className="p-6 hover:bg-gray-50 transition-colors flex flex-col md:flex-row md:items-start gap-4"
@@ -253,10 +277,11 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
                         {getCaseTitle(caseItem)}
                       </h4>
                       <span
-                        className={`text-xs px-2 py-1 rounded ${caseItem.status === 'completed'
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-yellow-100 text-yellow-700'
-                          }`}
+                        className={`text-xs px-2 py-1 rounded ${
+                          caseItem.status === 'completed'
+                            ? 'bg-green-100 text-green-700'
+                            : 'bg-yellow-100 text-yellow-700'
+                        }`}
                       >
                         {caseItem.status === 'completed' ? '已完成' : '进行中'}
                       </span>
@@ -269,18 +294,22 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
                       <div className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" />
                         创建于{' '}
-                        {caseItem.createdAt && new Date(caseItem.createdAt).toLocaleDateString(
-                          'zh-CN'
-                        )}
+                        {caseItem.createdAt &&
+                          new Date(caseItem.createdAt).toLocaleDateString(
+                            'zh-CN',
+                          )}
                       </div>
                       <div className="flex items-center gap-1">
                         <Clock className="w-4 h-4" />
                         更新于{' '}
-                        {caseItem.updatedAt && new Date(caseItem.updatedAt).toLocaleDateString(
-                          'zh-CN'
-                        )}
+                        {caseItem.updatedAt &&
+                          new Date(caseItem.updatedAt).toLocaleDateString(
+                            'zh-CN',
+                          )}
                       </div>
-                      {(caseItem.winRate !== undefined && caseItem.winRate !== null) || caseItem.analysis ? (
+                      {(caseItem.winRate !== undefined &&
+                        caseItem.winRate !== null) ||
+                      caseItem.analysis ? (
                         <div className="flex items-center gap-1 text-green-600">
                           <CheckCircle className="w-4 h-4" />
                           胜算 {caseItem.winRate ?? caseItem.analysis?.winRate}%
@@ -324,7 +353,10 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
                       <DropdownMenuTrigger className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none bg-gray-50 border border-gray-100 md:border-transparent">
                         <MoreVertical className="w-4 h-4" />
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="bg-white border border-gray-100">
+                      <DropdownMenuContent
+                        align="end"
+                        className="bg-white border border-gray-100"
+                      >
                         {caseItem.hasComments && (
                           <DropdownMenuItem
                             onClick={() => setSelectedCaseForComments(caseItem)}
@@ -336,7 +368,10 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
                         )}
                         {caseItem.status !== 'completed' && (
                           <DropdownMenuItem
-                            onClick={() => caseItem.id && onUpdateStatus(caseItem.id, 'completed')}
+                            onClick={() =>
+                              caseItem.id &&
+                              onUpdateStatus(caseItem.id, 'completed')
+                            }
                             className="text-green-600 focus:text-green-700 focus:bg-green-50"
                           >
                             <Check className="w-4 h-4 mr-2" />
@@ -344,7 +379,9 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuItem
-                          onClick={() => caseItem.id && onDeleteCase(caseItem.id)}
+                          onClick={() =>
+                            caseItem.id && onDeleteCase(caseItem.id)
+                          }
                           className="text-red-600 focus:text-red-700 focus:bg-red-50"
                         >
                           <Trash2 className="w-4 h-4 mr-2" />
@@ -367,8 +404,7 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
           </div>
           <InvitePage />
         </div>
-      )
-      }
+      )}
 
       {/* Privacy Notice */}
       <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
@@ -384,44 +420,47 @@ export function UserProfile({ onLoadCase, onNewCase, onDeleteCase, onUpdateStatu
       </div>
 
       {/* Case Comments Modal */}
-      {
-        selectedCaseForComments && (
+      {selectedCaseForComments && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-6"
+          onClick={() => setSelectedCaseForComments(null)}
+        >
           <div
-            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-6"
-            onClick={() => setSelectedCaseForComments(null)}
+            className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+            onClick={e => e.stopPropagation()}
           >
-            <div
-              className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-                <h3 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5" />
-                  律师评论
-                </h3>
-                <button
-                  onClick={() => setSelectedCaseForComments(null)}
-                  className="text-gray-500 hover:text-gray-700"
-                >
-                  <X className="w-6 h-6" />
-                </button>
+            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+              <h3 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                <MessageSquare className="w-5 h-5" />
+                律师评论
+              </h3>
+              <button
+                onClick={() => setSelectedCaseForComments(null)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            <div className="p-6">
+              {/* Case Summary */}
+              <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+                <h4 className="font-medium text-gray-900 mb-2">案件摘要</h4>
+                <p className="text-sm text-gray-600">
+                  {selectedCaseForComments.conversation
+                    .find((m: any) => m.role === 'user')
+                    ?.content.slice(0, 200) || '无描述'}
+                  ...
+                </p>
               </div>
-              <div className="p-6">
-                {/* Case Summary */}
-                <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-                  <h4 className="font-medium text-gray-900 mb-2">案件摘要</h4>
-                  <p className="text-sm text-gray-600">
-                    {selectedCaseForComments.conversation.find((m: any) => m.role === 'user')?.content.slice(0, 200) || '无描述'}...
-                  </p>
-                </div>
 
-                {/* Comments Section */}
-                {selectedCaseForComments.id && <CaseComments caseId={selectedCaseForComments.id} role="user" />}
-              </div>
+              {/* Comments Section */}
+              {selectedCaseForComments.id && (
+                <CaseComments caseId={selectedCaseForComments.id} role="user" />
+              )}
             </div>
           </div>
-        )
-      }
-    </div >
+        </div>
+      )}
+    </div>
   );
 }

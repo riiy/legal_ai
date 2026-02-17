@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { LawyerDashboard } from '../../features/lawyer/LawyerDashboard';
 import * as LawyerAuthContext from '../../contexts/LawyerAuthContext';
 import * as LawyerCasesHook from '../../hooks/useLawyerCases';
@@ -12,19 +13,23 @@ vi.mock('../../hooks/useLawyerCases', () => ({
   useLawyerCases: vi.fn(),
 }));
 
+const renderWithRouter = (component: React.ReactElement) => {
+  return render(<MemoryRouter>{component}</MemoryRouter>);
+};
+
 // Mock child components
-vi.mock('../PointsDisplay', () => ({
+vi.mock('../../components/shared/PointsDisplay', () => ({
   PointsDisplay: () => <div data-testid="points-display">Points Display</div>,
 }));
-vi.mock('../LawyerRecharge', () => ({
+vi.mock('../../features/lawyer/LawyerRecharge', () => ({
   LawyerRecharge: () => (
     <div data-testid="lawyer-recharge">Lawyer Recharge</div>
   ),
 }));
-vi.mock('../InvitePage', () => ({
+vi.mock('../../features/auth/InvitePage', () => ({
   InvitePage: () => <div data-testid="invite-page">Invite Page</div>,
 }));
-vi.mock('../DailyCheckin', () => ({
+vi.mock('../../features/user/DailyCheckin', () => ({
   DailyCheckin: () => <div data-testid="daily-checkin">Daily Checkin</div>,
 }));
 
@@ -75,21 +80,21 @@ describe('LawyerDashboard', () => {
   });
 
   it('renders stats correctly', () => {
-    render(<LawyerDashboard />);
+    renderWithRouter(<LawyerDashboard />);
     expect(screen.getByText('5')).toBeDefined(); // Case count
     expect(screen.getByText('4.8')).toBeDefined(); // Rating
     expect(screen.getByText('10')).toBeDefined(); // Review count
   });
 
   it('switches to points tab', () => {
-    render(<LawyerDashboard />);
+    renderWithRouter(<LawyerDashboard />);
     const pointsTabButton = screen.getByText(/积分管理/);
     fireEvent.click(pointsTabButton);
     expect(screen.getByTestId('lawyer-recharge')).toBeDefined();
   });
 
   it('switches to profile tab', () => {
-    render(<LawyerDashboard />);
+    renderWithRouter(<LawyerDashboard />);
     const profileTabButton = screen.getByText(/个人资料/);
     fireEvent.click(profileTabButton);
     expect(screen.getAllByText('Test Firm').length).toBeGreaterThan(0);

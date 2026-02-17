@@ -54,7 +54,7 @@ interface RecommendRequest {
   legal_field: string;
   location?: string;
   case_id?: string;
-  case_description?: string;  // 用于语义匹配
+  case_description?: string; // 用于语义匹配
   limit?: number;
 }
 
@@ -100,32 +100,40 @@ export function LawyerRecommendation({
 }: LawyerRecommendationProps) {
   const [lawyers, setLawyers] = useState<Lawyer[]>([]);
   const [loading, setLoading] = useState(true);
-  const [contactedLawyers, setContactedLawyers] = useState<Set<string>>(new Set());
-  const [classicCasesLawyer, setClassicCasesLawyer] = useState<Lawyer | null>(null);
+  const [contactedLawyers, setContactedLawyers] = useState<Set<string>>(
+    new Set(),
+  );
+  const [classicCasesLawyer, setClassicCasesLawyer] = useState<Lawyer | null>(
+    null,
+  );
   const [classicCases, setClassicCases] = useState<ClassicCase[]>([]);
   const [loadingClassicCases, setLoadingClassicCases] = useState(false);
   const { contactLawyer, getContactedLawyers } = useCases();
 
   // Filter & Sort State
-  const [filterFirm, setFilterFirm] = useState<string>("all");
-  const [filterLocation, setFilterLocation] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<string>("default");
+  const [filterFirm, setFilterFirm] = useState<string>('all');
+  const [filterLocation, setFilterLocation] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<string>('default');
 
   // Derive unique options
-  const uniqueFirms = Array.from(new Set(lawyers.map(l => l.lawFirm))).filter(Boolean);
-  const uniqueLocations = Array.from(new Set(lawyers.map(l => l.location))).filter(Boolean);
+  const uniqueFirms = Array.from(new Set(lawyers.map(l => l.lawFirm))).filter(
+    Boolean,
+  );
+  const uniqueLocations = Array.from(
+    new Set(lawyers.map(l => l.location)),
+  ).filter(Boolean);
 
   // Filter and Sort Logic
   const filteredAndSortedLawyers = [...lawyers]
-    .filter(l => filterFirm === "all" || l.lawFirm === filterFirm)
-    .filter(l => filterLocation === "all" || l.location === filterLocation)
+    .filter(l => filterFirm === 'all' || l.lawFirm === filterFirm)
+    .filter(l => filterLocation === 'all' || l.location === filterLocation)
     .sort((a, b) => {
       switch (sortBy) {
-        case "experience":
+        case 'experience':
           return b.experience - a.experience;
-        case "rating":
+        case 'rating':
           return b.rating - a.rating;
-        case "winRate":
+        case 'winRate':
           return b.win_rate - a.win_rate;
         default:
           return 0;
@@ -154,16 +162,22 @@ export function LawyerRecommendation({
       setLoading(true);
       try {
         const conversationText = caseData.conversation
-          .map((m) => m.content)
+          .map(m => m.content)
           .join(' ')
           .toLowerCase();
 
         let legal_field = '民事诉讼';
         if (caseData.analysis?.legalField) {
           legal_field = caseData.analysis.legalField;
-        } else if (conversationText.includes('健身房') || conversationText.includes('摔伤')) {
+        } else if (
+          conversationText.includes('健身房') ||
+          conversationText.includes('摔伤')
+        ) {
           legal_field = '人身损害赔偿';
-        } else if (conversationText.includes('房东') || conversationText.includes('押金')) {
+        } else if (
+          conversationText.includes('房东') ||
+          conversationText.includes('押金')
+        ) {
           legal_field = '房屋租赁纠纷';
         } else if (conversationText.includes('工伤')) {
           legal_field = '劳动工伤';
@@ -173,12 +187,13 @@ export function LawyerRecommendation({
           legal_field,
           case_id: caseData.id || undefined,
           // 传递案情描述用于语义匹配
-          case_description: caseData.analysis?.summary || conversationText.slice(0, 2000)
+          case_description:
+            caseData.analysis?.summary || conversationText.slice(0, 2000),
         };
         // Use legacy simple object for now to match current state of refactor,
-        // but we are preparing the interface. 
+        // but we are preparing the interface.
         // Actually, let's keep the fetch logic compatible with the NEW interface requirements
-        // even if the backend might need the 'specialty' param? 
+        // even if the backend might need the 'specialty' param?
         // No, the backend IS updated (previous track). So we MUST send `legal_field`.
 
         const response = await fetch(`${API_BASE}/api/lawyer/recommend`, {
@@ -216,7 +231,9 @@ export function LawyerRecommendation({
     try {
       await contactLawyer(caseData.id, lawyer.id);
       setContactedLawyers(prev => new Set(prev).add(lawyer.id));
-      alert(`联系请求已发送给${lawyer.name}律师。\n\n律师会尽快查阅您的案件并与您联系。`);
+      alert(
+        `联系请求已发送给${lawyer.name}律师。\n\n律师会尽快查阅您的案件并与您联系。`,
+      );
     } catch (error) {
       alert('发送联系请求失败，请稍后重试');
     }
@@ -226,7 +243,9 @@ export function LawyerRecommendation({
     setClassicCasesLawyer(lawyer);
     setLoadingClassicCases(true);
     try {
-      const response = await fetch(`${API_BASE}/api/lawyers/${lawyer.id}/classic-cases`);
+      const response = await fetch(
+        `${API_BASE}/api/lawyers/${lawyer.id}/classic-cases`,
+      );
       if (response.ok) {
         const data = await response.json();
         setClassicCases(data);
@@ -260,7 +279,8 @@ export function LawyerRecommendation({
       </div>
 
       {/* Case Win Rate Summary */}
-      {((caseData.winRate !== undefined && caseData.winRate !== null) || caseData.analysis) && (
+      {((caseData.winRate !== undefined && caseData.winRate !== null) ||
+        caseData.analysis) && (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -269,7 +289,9 @@ export function LawyerRecommendation({
               </div>
               <div>
                 <h3 className="font-semibold text-gray-900">案件胜算分析</h3>
-                <p className="text-sm text-gray-500">基于 AI 法律模型的评估结果</p>
+                <p className="text-sm text-gray-500">
+                  基于 AI 法律模型的评估结果
+                </p>
               </div>
             </div>
             <div className="text-right">
@@ -277,7 +299,10 @@ export function LawyerRecommendation({
                 {caseData.winRate ?? caseData.analysis?.winRate}%
               </div>
               <div className="text-xs text-gray-500 mt-1">
-                胜诉可能性：{getWinRateLabel(caseData.winRate ?? caseData.analysis?.winRate ?? 0)}
+                胜诉可能性：
+                {getWinRateLabel(
+                  caseData.winRate ?? caseData.analysis?.winRate ?? 0,
+                )}
               </div>
             </div>
           </div>
@@ -296,12 +321,14 @@ export function LawyerRecommendation({
               </span>
             </h3>
 
-            {(filterFirm !== "all" || filterLocation !== "all" || sortBy !== "default") && (
+            {(filterFirm !== 'all' ||
+              filterLocation !== 'all' ||
+              sortBy !== 'default') && (
               <button
                 onClick={() => {
-                  setFilterFirm("all");
-                  setFilterLocation("all");
-                  setSortBy("default");
+                  setFilterFirm('all');
+                  setFilterLocation('all');
+                  setSortBy('default');
                 }}
                 className="text-sm text-gray-500 hover:text-blue-600 flex items-center gap-1 transition-colors self-end sm:self-auto"
               >
@@ -314,15 +341,23 @@ export function LawyerRecommendation({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 sm:mt-0 pt-4 sm:pt-0 sm:border-t-0 border-t border-gray-100">
             {/* Firm Filter */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-gray-500 ml-1">所属律所</label>
+              <label className="text-xs font-medium text-gray-500 ml-1">
+                所属律所
+              </label>
               <Select value={filterFirm} onValueChange={setFilterFirm}>
                 <SelectTrigger className="w-full bg-gray-50/50 border-gray-200 hover:bg-white transition-colors">
                   <SelectValue placeholder="所有律所" />
                 </SelectTrigger>
                 <SelectContent className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors">
                   <SelectItem value="all">所有律所</SelectItem>
-                  {uniqueFirms.map((firm) => (
-                    <SelectItem className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors" key={firm} value={firm}>{firm}</SelectItem>
+                  {uniqueFirms.map(firm => (
+                    <SelectItem
+                      className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors"
+                      key={firm}
+                      value={firm}
+                    >
+                      {firm}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -330,15 +365,23 @@ export function LawyerRecommendation({
 
             {/* Location Filter */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-gray-500 ml-1">执业地区</label>
+              <label className="text-xs font-medium text-gray-500 ml-1">
+                执业地区
+              </label>
               <Select value={filterLocation} onValueChange={setFilterLocation}>
                 <SelectTrigger className="w-full bg-gray-50/50 border-gray-200 hover:bg-white transition-colors">
                   <SelectValue placeholder="所有地区" />
                 </SelectTrigger>
                 <SelectContent className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors">
                   <SelectItem value="all">所有地区</SelectItem>
-                  {uniqueLocations.map((loc) => (
-                    <SelectItem className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors" key={loc} value={loc}>{loc}</SelectItem>
+                  {uniqueLocations.map(loc => (
+                    <SelectItem
+                      className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors"
+                      key={loc}
+                      value={loc}
+                    >
+                      {loc}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -346,16 +389,38 @@ export function LawyerRecommendation({
 
             {/* Sort By */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-gray-500 ml-1">排序方式</label>
+              <label className="text-xs font-medium text-gray-500 ml-1">
+                排序方式
+              </label>
               <Select value={sortBy} onValueChange={setSortBy}>
                 <SelectTrigger className="w-full bg-gray-50/50 border-gray-200 hover:bg-white transition-colors">
                   <SelectValue placeholder="默认排序" />
                 </SelectTrigger>
                 <SelectContent className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors">
-                  <SelectItem className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors" value="default">默认智能推荐</SelectItem>
-                  <SelectItem className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors" value="experience">从业年限 (由高到低)</SelectItem>
-                  <SelectItem className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors" value="rating">用户评分 (由高到低)</SelectItem>
-                  <SelectItem className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors" value="winRate">历史胜率 (由高到低)</SelectItem>
+                  <SelectItem
+                    className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors"
+                    value="default"
+                  >
+                    默认智能推荐
+                  </SelectItem>
+                  <SelectItem
+                    className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors"
+                    value="experience"
+                  >
+                    从业年限 (由高到低)
+                  </SelectItem>
+                  <SelectItem
+                    className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors"
+                    value="rating"
+                  >
+                    用户评分 (由高到低)
+                  </SelectItem>
+                  <SelectItem
+                    className="bg-gray-50 border-gray-200 hover:bg-gray-100 transition-colors"
+                    value="winRate"
+                  >
+                    历史胜率 (由高到低)
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -375,8 +440,8 @@ export function LawyerRecommendation({
               <div className="text-gray-500">没有找到符合条件的律师</div>
               <button
                 onClick={() => {
-                  setFilterFirm("all");
-                  setFilterLocation("all");
+                  setFilterFirm('all');
+                  setFilterLocation('all');
                 }}
                 className="mt-2 text-blue-600 hover:text-blue-700 font-medium"
               >
@@ -384,7 +449,7 @@ export function LawyerRecommendation({
               </button>
             </div>
           ) : (
-            filteredAndSortedLawyers.map((lawyer) => (
+            filteredAndSortedLawyers.map(lawyer => (
               <div
                 key={lawyer.id}
                 className="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow overflow-hidden"
@@ -408,7 +473,9 @@ export function LawyerRecommendation({
                             </span>
                           </div>
                         </div>
-                        <p className="text-sm text-gray-600 mb-2">{lawyer.lawFirm}</p>
+                        <p className="text-sm text-gray-600 mb-2">
+                          {lawyer.lawFirm}
+                        </p>
                         <div className="flex flex-wrap gap-2">
                           {lawyer.tags?.map((tag, index) => (
                             <span
@@ -502,10 +569,11 @@ export function LawyerRecommendation({
                     <button
                       onClick={() => handleContact(lawyer)}
                       disabled={contactedLawyers.has(lawyer.id)}
-                      className={`flex-1 px-4 py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 font-medium ${contactedLawyers.has(lawyer.id)
-                        ? 'bg-green-100 text-green-700 cursor-default'
-                        : 'bg-blue-600 text-white hover:bg-blue-700'
-                        }`}
+                      className={`flex-1 px-4 py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 font-medium ${
+                        contactedLawyers.has(lawyer.id)
+                          ? 'bg-green-100 text-green-700 cursor-default'
+                          : 'bg-blue-600 text-white hover:bg-blue-700'
+                      }`}
                     >
                       {contactedLawyers.has(lawyer.id) ? (
                         <>
@@ -533,7 +601,8 @@ export function LawyerRecommendation({
                   </div>
                 </div>
               </div>
-            )))}
+            ))
+          )}
         </div>
       )}
       {/* Info Card */}
@@ -578,14 +647,16 @@ export function LawyerRecommendation({
         >
           <div
             className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
+            onClick={e => e.stopPropagation()}
           >
             <div className="p-6 border-b border-gray-200 flex items-center justify-between">
               <div>
                 <h3 className="text-xl font-semibold text-gray-900">
                   {classicCasesLawyer.name} 律师的经典案例
                 </h3>
-                <p className="text-sm text-gray-500 mt-1">{classicCasesLawyer.lawFirm}</p>
+                <p className="text-sm text-gray-500 mt-1">
+                  {classicCasesLawyer.lawFirm}
+                </p>
               </div>
               <button
                 onClick={closeClassicCasesModal}
@@ -606,23 +677,38 @@ export function LawyerRecommendation({
                 </div>
               ) : (
                 <div className="space-y-6">
-                  {classicCases.map((caseItem) => (
-                    <div key={caseItem.id} className="border border-gray-200 rounded-lg p-5 hover:border-blue-200 transition-colors">
+                  {classicCases.map(caseItem => (
+                    <div
+                      key={caseItem.id}
+                      className="border border-gray-200 rounded-lg p-5 hover:border-blue-200 transition-colors"
+                    >
                       <div className="flex items-center gap-3 mb-3">
-                        <h4 className="font-semibold text-gray-900">{caseItem.title}</h4>
+                        <h4 className="font-semibold text-gray-900">
+                          {caseItem.title}
+                        </h4>
                         <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
                           {caseItem.caseType}
                         </span>
                       </div>
-                      <p className="text-sm text-gray-600 mb-4 leading-relaxed">{caseItem.summary}</p>
+                      <p className="text-sm text-gray-600 mb-4 leading-relaxed">
+                        {caseItem.summary}
+                      </p>
                       <div className="space-y-3 bg-gray-50 rounded-lg p-4">
                         <div>
-                          <span className="text-xs text-gray-500 font-medium">客户诉求</span>
-                          <p className="text-sm text-gray-700 mt-1">{caseItem.clientDemand}</p>
+                          <span className="text-xs text-gray-500 font-medium">
+                            客户诉求
+                          </span>
+                          <p className="text-sm text-gray-700 mt-1">
+                            {caseItem.clientDemand}
+                          </p>
                         </div>
                         <div>
-                          <span className="text-xs text-gray-500 font-medium">最终结果</span>
-                          <p className="text-sm text-green-700 font-medium mt-1">{caseItem.finalResult}</p>
+                          <span className="text-xs text-gray-500 font-medium">
+                            最终结果
+                          </span>
+                          <p className="text-sm text-green-700 font-medium mt-1">
+                            {caseItem.finalResult}
+                          </p>
                         </div>
                       </div>
                     </div>

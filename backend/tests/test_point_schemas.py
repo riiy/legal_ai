@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from app.point_schemas import CaseDetailForLawyer, CaseSummaryForLawyer
+from app.schemas.point import CaseDetailForLawyer, CaseSummaryForLawyer
 
 
 def test_case_summary_for_lawyer_has_win_rate():

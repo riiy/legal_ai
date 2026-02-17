@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { CaseAnalysis } from '../../features/user/CaseAnalysis';
 import * as AuthContext from '../../contexts/AuthContext';
 
@@ -8,15 +9,19 @@ vi.mock('../../contexts/AuthContext', () => ({
 }));
 
 // Mock MarkdownRenderer
-vi.mock('../MarkdownRenderer', () => ({
+vi.mock('../../components/shared/MarkdownRenderer', () => ({
   MarkdownRenderer: ({ content }: any) => (
     <div data-testid="markdown-renderer">{content}</div>
   ),
 }));
 
-vi.mock('../SimilarCases', () => ({
+vi.mock('../../components/shared/SimilarCases', () => ({
   SimilarCases: () => <div data-testid="similar-cases">Similar Cases</div>,
 }));
+
+const renderWithRouter = (component: React.ReactElement) => {
+  return render(<MemoryRouter>{component}</MemoryRouter>);
+};
 
 describe('CaseAnalysis Verdict Display', () => {
   beforeEach(() => {
@@ -40,7 +45,7 @@ describe('CaseAnalysis Verdict Display', () => {
       },
     };
 
-    render(
+    renderWithRouter(
       <CaseAnalysis
         caseData={mockCaseData}
         onUpdateAnalysis={vi.fn()}
@@ -75,7 +80,7 @@ describe('CaseAnalysis Verdict Display', () => {
       },
     };
 
-    render(
+    renderWithRouter(
       <CaseAnalysis
         caseData={mockCaseData}
         onUpdateAnalysis={vi.fn()}

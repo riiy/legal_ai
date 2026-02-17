@@ -1,8 +1,10 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { AdminDashboard } from '../../features/admin/AdminDashboard';
 import * as AdminAuthContext from '../../contexts/AdminAuthContext';
 import * as useAdminStatsHook from '../../hooks/useAdminStats';
+import * as useAdminLawyersHook from '../../hooks/useAdminLawyers';
 
 vi.mock('../../contexts/AdminAuthContext', () => ({
   useAdminAuth: vi.fn(),
@@ -11,6 +13,14 @@ vi.mock('../../contexts/AdminAuthContext', () => ({
 vi.mock('../../hooks/useAdminStats', () => ({
   useAdminStats: vi.fn(),
 }));
+
+vi.mock('../../hooks/useAdminLawyers', () => ({
+  useAdminLawyers: vi.fn(),
+}));
+
+const renderWithRouter = (component: React.ReactElement) => {
+  return render(<MemoryRouter>{component}</MemoryRouter>);
+};
 
 describe('AdminDashboard', () => {
   const mockAdmin = {
@@ -72,10 +82,18 @@ describe('AdminDashboard', () => {
       logout: vi.fn(),
     });
     (useAdminStatsHook.useAdminStats as any).mockReturnValue({
-      stats: mockStats,
+      data: mockStats,
       isLoading: false,
       error: null,
-      fetchStats: vi.fn(),
+      refetch: vi.fn(),
+    });
+    (useAdminLawyersHook.useAdminLawyers as any).mockReturnValue({
+      lawyers: mockLawyersResponse.lawyers,
+      total: mockLawyersResponse.total,
+      isLoading: false,
+      actionLoading: false,
+      fetchLawyers: vi.fn(),
+      verifyLawyer: vi.fn(),
     });
     global.fetch = vi.fn();
     vi.clearAllMocks();
@@ -87,7 +105,7 @@ describe('AdminDashboard', () => {
       json: async () => mockLawyersResponse,
     });
 
-    render(<AdminDashboard />);
+    renderWithRouter(<AdminDashboard />);
 
     // Switch to lawyers tab
     const lawyersTab = screen.getByText('律师管理');
@@ -102,12 +120,22 @@ describe('AdminDashboard', () => {
   });
 
   it('calls verify endpoint when clicking "通过认证"', async () => {
+    const mockVerifyLawyer = vi.fn().mockResolvedValue({ ok: true });
+    (useAdminLawyersHook.useAdminLawyers as any).mockReturnValue({
+      lawyers: mockLawyersResponse.lawyers,
+      total: mockLawyersResponse.total,
+      isLoading: false,
+      actionLoading: false,
+      fetchLawyers: vi.fn(),
+      verifyLawyer: mockVerifyLawyer,
+    });
+
     (global.fetch as any).mockResolvedValue({
       ok: true,
       json: async () => mockLawyersResponse,
     });
 
-    render(<AdminDashboard />);
+    renderWithRouter(<AdminDashboard />);
 
     // Switch to lawyers tab
     const lawyersTab = screen.getByText('律师管理');
@@ -128,10 +156,7 @@ describe('AdminDashboard', () => {
     fireEvent.click(verifyButton);
 
     await waitFor(() => {
-      expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining('/api/admin/lawyers/lawyer1/verify'),
-        expect.any(Object),
-      );
+      expect(mockVerifyLawyer).toHaveBeenCalledWith('lawyer1', true);
     });
   });
 });

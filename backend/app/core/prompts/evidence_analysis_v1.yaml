@@ -7,7 +7,7 @@ meta:
 structure:
   input:
     - case_description: "用户原始案情描述"
-  
+
   constraints:
     - "识别已存在的证据（用户提到的）"
     - "挖掘潜在/缺失但至关重要的证据（法律要件必须的）"

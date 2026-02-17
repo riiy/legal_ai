@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth_utils import get_password_hash
 from app.models import User
-from app.point_models import DailyCheckin
+from app.models.point import DailyCheckin
 from app.services.point_service import point_service
 
 

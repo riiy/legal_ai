@@ -7,7 +7,7 @@ meta:
 structure:
   input:
     - case_data_json: "包含对话、证据、分析结果的完整案件JSON数据"
-  
+
   constraints:
     - "专业性：严格遵循中国民事诉讼裁判文书格式，语言庄重严谨"
     - "逻辑性：本院认为部分必须针对争议焦点进行三段论论述"

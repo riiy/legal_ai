@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { LawyerDashboard } from '../../features/lawyer/LawyerDashboard';
 import * as LawyerAuthContext from '../../contexts/LawyerAuthContext';
 import * as LawyerCasesHook from '../../hooks/useLawyerCases';
@@ -12,7 +13,11 @@ vi.mock('../../hooks/useLawyerCases', () => ({
   useLawyerCases: vi.fn(),
 }));
 
-vi.mock('../PointsDisplay', () => ({
+const renderWithRouter = (component: React.ReactElement) => {
+  return render(<MemoryRouter>{component}</MemoryRouter>);
+};
+
+vi.mock('../../components/shared/PointsDisplay', () => ({
   PointsDisplay: () => <div>Points</div>,
 }));
 
@@ -55,7 +60,7 @@ describe('LawyerDashboard Win Rate Display', () => {
       unlockLead: vi.fn(),
     });
 
-    render(<LawyerDashboard />);
+    renderWithRouter(<LawyerDashboard />);
     expect(screen.getByText('胜率预测 85%')).toBeDefined();
   });
 
@@ -78,7 +83,7 @@ describe('LawyerDashboard Win Rate Display', () => {
       unlockLead: vi.fn(),
     });
 
-    render(<LawyerDashboard />);
+    renderWithRouter(<LawyerDashboard />);
     expect(screen.getByText('胜率预测 0%')).toBeDefined();
   });
 
@@ -101,7 +106,7 @@ describe('LawyerDashboard Win Rate Display', () => {
       unlockLead: vi.fn(),
     });
 
-    render(<LawyerDashboard />);
+    renderWithRouter(<LawyerDashboard />);
     expect(screen.getByText('胜率计算中')).toBeDefined();
   });
 
@@ -145,7 +150,7 @@ describe('LawyerDashboard Win Rate Display', () => {
     // We need to import fireEvent and waitFor
     const { fireEvent, waitFor } = await import('@testing-library/react');
 
-    render(<LawyerDashboard />);
+    renderWithRouter(<LawyerDashboard />);
 
     // Find the "查看详情" button and click it
     const viewButton = screen.getByText('查看详情');

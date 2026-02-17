@@ -33,17 +33,18 @@ async def test_chat_gemini(gemini_settings):
 
         # Mock response
         mock_response = MagicMock()
-        mock_response.text = "Gemini Response"
+        mock_response.text = '{"response": "Gemini Response", "suggested_replies": [], "reply_type": "single"}'
         mock_response.usage_metadata.total_token_count = 123
         mock_client_instance.aio.models.generate_content = AsyncMock(return_value=mock_response)
 
         service = AIService()
         history = [{"role": "user", "content": "Hello"}]
 
-        response, tokens = await service.chat_with_tokens(history)
+        response, suggested_replies, tokens, reply_type = await service.chat_with_tokens(history)
 
         assert response == "Gemini Response"
         assert tokens == 123
+        assert reply_type == "single"
 
         mock_client_instance.aio.models.generate_content.assert_called_once()
         call_kwargs = mock_client_instance.aio.models.generate_content.call_args.kwargs

@@ -50,7 +50,7 @@ describe('useCases', () => {
     });
 
     const { result } = renderHook(() => useCases(), {
-      wrapper: CasesProvider
+      wrapper: CasesProvider,
     });
 
     await waitFor(() => {
@@ -59,18 +59,21 @@ describe('useCases', () => {
 
     expect(result.current.cases[0].id).toBe('1');
     expect(result.current.isLoading).toBe(false);
-    expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('/api/cases'), expect.any(Object));
+    expect(global.fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/api/cases'),
+      expect.any(Object),
+    );
   });
 
   it('should handle fetch error', async () => {
     (global.fetch as any).mockResolvedValue({
       ok: false,
       status: 500,
-      json: async () => ({})
+      json: async () => ({}),
     });
 
     const { result } = renderHook(() => useCases(), {
-      wrapper: CasesProvider
+      wrapper: CasesProvider,
     });
 
     await waitFor(() => {
@@ -92,7 +95,7 @@ describe('useCases', () => {
 
     // First render
     const { rerender } = renderHook(() => useCases(), {
-      wrapper: CasesProvider
+      wrapper: CasesProvider,
     });
 
     await waitFor(() => {
@@ -102,7 +105,7 @@ describe('useCases', () => {
     // Re-render with same session implicitly
     rerender();
 
-    // Also simulate component re-render by calling hook again? 
+    // Also simulate component re-render by calling hook again?
     // rerender() does that.
 
     // Force a re-render with explicitly same session object (simulating parent re-render)
@@ -120,7 +123,7 @@ describe('useCases', () => {
     });
     // Rerender the hook. Note: Context updates might not propagate via rerender() here without context value change,
     // but here we are changing AuthContext return value which CasesProvider listens to.
-    // However, CasesProvider is inside the wrapper. 
+    // However, CasesProvider is inside the wrapper.
     // We need to re-render the wrapper too or rely on AuthContext change being picked up if AuthContext was part of the tree.
     // But AuthContext is mocked. CasesProvider calls useAuth().
     // Since useAuth is mocked module-level, CasesProvider will see the new return value on its next render.

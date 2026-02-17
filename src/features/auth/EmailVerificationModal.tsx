@@ -4,10 +4,10 @@ import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
-} from "../../components/ui/input-otp";
-import { Button } from "../../components/ui/button";
-import { Mail, RefreshCcw, ShieldCheck, ShieldAlert, X } from "lucide-react";
-import { toast } from "sonner";
+} from '../../components/ui/input-otp';
+import { Button } from '../../components/ui/button';
+import { Mail, RefreshCcw, ShieldCheck, ShieldAlert, X } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface EmailVerificationModalProps {
   isOpen: boolean;
@@ -15,7 +15,11 @@ interface EmailVerificationModalProps {
   email: string;
   role: 'user' | 'lawyer';
   onVerify: (code: string) => Promise<void>;
-  onRequestCode: (email: string, role: string, captchaToken: string) => Promise<void>;
+  onRequestCode: (
+    email: string,
+    role: string,
+    captchaToken: string,
+  ) => Promise<void>;
 }
 
 export function EmailVerificationModal({
@@ -26,7 +30,7 @@ export function EmailVerificationModal({
   onVerify,
   onRequestCode,
 }: EmailVerificationModalProps) {
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [countdown, setCountdown] = useState(0);
@@ -46,7 +50,7 @@ export function EmailVerificationModal({
     if (countdown > 0 || isSending) return;
 
     if (!captchaToken) {
-      toast.info("请先完成人机验证");
+      toast.info('请先完成人机验证');
       return;
     }
 
@@ -54,9 +58,9 @@ export function EmailVerificationModal({
     try {
       await onRequestCode(email, role, captchaToken);
       setCountdown(60);
-      toast.success("验证码已发送至您的邮箱");
+      toast.success('验证码已发送至您的邮箱');
     } catch (error: any) {
-      toast.error(error.message || "发送验证码失败，请重试");
+      toast.error(error.message || '发送验证码失败，请重试');
     } finally {
       setIsSending(false);
     }
@@ -68,38 +72,42 @@ export function EmailVerificationModal({
     setIsVerifying(true);
     try {
       await onVerify(code);
-      toast.success("验证成功");
+      toast.success('验证成功');
       onClose();
     } catch (error: any) {
-      toast.error(error.message || "验证失败，请检查验证码");
+      toast.error(error.message || '验证失败，请检查验证码');
     } finally {
       setIsVerifying(false);
     }
   };
 
   return createPortal(
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      zIndex: 10000,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: 'rgba(0, 0, 0, 0.65)',
-      backdropFilter: 'blur(4px)',
-      padding: '1rem'
-    }}>
-      <div style={{
-        backgroundColor: 'white',
-        width: '100%',
-        maxWidth: '460px',
-        borderRadius: '1.5rem',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-        overflow: 'hidden',
-        position: 'relative',
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 10000,
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: 'rgba(0, 0, 0, 0.65)',
+        backdropFilter: 'blur(4px)',
+        padding: '1rem',
+      }}
+    >
+      <div
+        style={{
+          backgroundColor: 'white',
+          width: '100%',
+          maxWidth: '460px',
+          borderRadius: '1.5rem',
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+          overflow: 'hidden',
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
         <button
           onClick={onClose}
           style={{
@@ -112,7 +120,7 @@ export function EmailVerificationModal({
             background: 'none',
             cursor: 'pointer',
             color: '#9ca3af',
-            zIndex: 10
+            zIndex: 10,
           }}
         >
           <X className="h-5 w-5" />
@@ -123,20 +131,26 @@ export function EmailVerificationModal({
             <Mail className="h-7 w-7 text-blue-600" />
           </div>
 
-          <h2 className="text-center text-2xl font-bold text-gray-900 mb-2">验证您的邮箱</h2>
+          <h2 className="text-center text-2xl font-bold text-gray-900 mb-2">
+            验证您的邮箱
+          </h2>
           <p className="text-center text-gray-500 mb-8">
-            我们已向 <span className="font-semibold text-gray-900">{email}</span> 发送了6位验证码。
+            我们已向{' '}
+            <span className="font-semibold text-gray-900">{email}</span>{' '}
+            发送了6位验证码。
           </p>
 
           <div className="flex flex-col items-center justify-center space-y-8">
             {/* Simulated CAPTCHA Widget */}
             {!captchaToken && countdown === 0 && (
               <div
-                onClick={() => setCaptchaToken("test-token")}
+                onClick={() => setCaptchaToken('test-token')}
                 className="w-full max-w-[320px] p-5 border-2 border-dashed border-blue-200 rounded-xl bg-blue-50/30 hover:bg-blue-50/60 cursor-pointer flex items-center gap-4 transition-all"
               >
                 <div className="h-6 w-6 rounded border-2 border-blue-400 flex-shrink-0 bg-white" />
-                <span className="text-sm text-blue-700 font-medium flex-grow">点击进行人机验证</span>
+                <span className="text-sm text-blue-700 font-medium flex-grow">
+                  点击进行人机验证
+                </span>
                 <ShieldAlert className="h-5 w-5 text-blue-400" />
               </div>
             )}
@@ -149,17 +163,21 @@ export function EmailVerificationModal({
             )}
 
             <div
-              style={{ width: '100%', display: 'flex', justifyContent: 'center' }}
+              style={{
+                width: '100%',
+                display: 'flex',
+                justifyContent: 'center',
+              }}
               className={`transition-all duration-300 ${countdown > 0 || captchaToken ? 'opacity-100 transform scale-100' : 'opacity-20 transform scale-95 pointer-events-none'}`}
             >
               <InputOTP
                 maxLength={6}
                 value={code}
-                onChange={(value) => setCode(value)}
+                onChange={value => setCode(value)}
                 disabled={isVerifying}
               >
                 <InputOTPGroup style={{ gap: '10px' }}>
-                  {[0, 1, 2, 3, 4, 5].map((index) => (
+                  {[0, 1, 2, 3, 4, 5].map(index => (
                     <InputOTPSlot
                       key={index}
                       index={index}
@@ -170,7 +188,7 @@ export function EmailVerificationModal({
                         fontWeight: '600',
                         borderRadius: '12px',
                         border: '2px solid #e5e7eb',
-                        backgroundColor: '#f9fafb'
+                        backgroundColor: '#f9fafb',
                       }}
                     />
                   ))}
@@ -181,15 +199,19 @@ export function EmailVerificationModal({
             <div className="text-sm text-center">
               {countdown > 0 ? (
                 <p className="text-gray-500 font-medium">
-                  收不到验证码？可在 <span className="text-blue-600">{countdown}s</span> 后重发
+                  收不到验证码？可在{' '}
+                  <span className="text-blue-600">{countdown}s</span> 后重发
                 </p>
               ) : (
                 <button
                   type="button"
                   onClick={handleSendCode}
                   disabled={isSending}
-                  className={`font-semibold inline-flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${isSending ? 'text-gray-300 cursor-not-allowed' : 'text-blue-600 hover:bg-blue-50'
-                    }`}
+                  className={`font-semibold inline-flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${
+                    isSending
+                      ? 'text-gray-300 cursor-not-allowed'
+                      : 'text-blue-600 hover:bg-blue-50'
+                  }`}
                 >
                   {isSending ? (
                     <RefreshCcw className="h-4 w-4 animate-spin" />
@@ -215,7 +237,7 @@ export function EmailVerificationModal({
                   验证中...
                 </>
               ) : (
-                "提交验证"
+                '提交验证'
               )}
             </Button>
           </div>
@@ -227,6 +249,6 @@ export function EmailVerificationModal({
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

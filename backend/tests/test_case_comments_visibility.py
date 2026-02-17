@@ -2,7 +2,7 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.case_comment_models import CaseComment
+from app.models.comment import CaseComment
 from tests.auth_helper import register_and_login
 
 

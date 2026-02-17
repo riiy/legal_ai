@@ -40,4 +40,3 @@
 | 3.0.0 | 2026-02-13 | AI Agent | Support JSON output and suggested replies for quick reply feature | `61cc79c` | json_parsing_success: 1.0 |
 | 2.0.0 | 2026-02-12 | AI Agent | Migration of rich legal logic and examples from legacy prompts.yaml | `569c0a8` | legal_depth: enhanced |
 | 1.0.0 | 2026-02-12 | AI Agent | Initial structured frame | `N/A` | - |
-

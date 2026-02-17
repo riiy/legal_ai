@@ -135,7 +135,7 @@ async def test_process_free_unlock(session: AsyncSession, lead_service: LeadServ
     assert db_lead.status == "unlocked"
 
     # Verify LawyerCaseAccess
-    from app.point_models import LawyerCaseAccess
+    from app.models.point import LawyerCaseAccess
 
     result = await session.execute(
         select(LawyerCaseAccess).where(LawyerCaseAccess.case_id == case_id, LawyerCaseAccess.lawyer_id == lawyer_id)
@@ -149,7 +149,7 @@ async def test_process_free_unlock(session: AsyncSession, lead_service: LeadServ
     assert balance == 100
 
     # Verify transaction record exists
-    from app.point_models import PointTransaction
+    from app.models.point import PointTransaction
 
     result = await session.execute(
         select(PointTransaction).where(PointTransaction.account_id == lawyer_id, PointTransaction.amount == 0)

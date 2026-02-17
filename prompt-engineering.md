@@ -15,7 +15,7 @@
 ### YAML 资产标准结构
 每个 `.yaml` 文件必须包含以下四个部分：
 1.  **meta**: 定义 AI 的身份（persona）和核心目标（goal）。
-2.  **structure**: 
+2.  **structure**:
     *   `input`: 声明预期的输入变量。
     *   `constraints`: 业务约束逻辑。
     *   `output_format`: 定义返回格式（Text 或 JSON Schema）。

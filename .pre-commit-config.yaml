@@ -17,6 +17,16 @@ repos:
 
   - repo: local
     hooks:
+      - id: mypy
+        name: Mypy Type Check
+        entry: uv run --project backend mypy
+        language: system
+        types: [python]
+        exclude: ^backend/alembic/versions/
+        pass_filenames: true
+
+  - repo: local
+    hooks:
       - id: frontend-lint-staged
         name: Frontend Lint & Format
         entry: npm exec lint-staged

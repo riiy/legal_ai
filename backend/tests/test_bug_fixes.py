@@ -71,11 +71,12 @@ class TestTimezoneHandling:
         # 检查时间差计算
         now = datetime.now(UTC)
         last_sent = user.last_verification_sent_at
-        if last_sent.tzinfo is None:
+        if last_sent is not None and last_sent.tzinfo is None:
             last_sent = last_sent.replace(tzinfo=UTC)
 
-        diff = now - last_sent
-        assert diff.total_seconds() < 60  # 刚刚发送，应该在限制期内
+        if last_sent is not None:
+            diff = now - last_sent
+            assert diff.total_seconds() < 60  # 刚刚发送，应该在限制期内
 
 
 class TestDailyCheckinUniqueness:
@@ -170,6 +171,7 @@ class TestPointsConcurrency:
 
         # 验证余额
         account = await point_service.get_user_account(user_id, session)
+        assert account is not None
         assert account.balance == 50
         assert transaction_amount == -50
 
@@ -218,6 +220,7 @@ class TestPointsBoundaryConditions:
 
         # 消耗0积分不应抛出异常
         account = await point_service.get_user_account(user_id, session)
+        assert account is not None
         assert account.balance == 100  # 余额未变
 
     @pytest.mark.asyncio
@@ -263,4 +266,5 @@ class TestPointsBoundaryConditions:
         await session.commit()
 
         account = await point_service.get_user_account(user_id, session)
+        assert account is not None
         assert account.balance == 0

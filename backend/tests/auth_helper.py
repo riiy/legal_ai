@@ -15,8 +15,9 @@ async def register_and_login(client: AsyncClient, session: AsyncSession, email: 
     # Manually verify email in DB
     result = await session.execute(select(User).where(User.email == email))
     user = result.scalars().first()
-    user.is_email_verified = True
-    await session.commit()
+    if user:
+        user.is_email_verified = True
+        await session.commit()
 
     # Login
     login_res = await client.post(

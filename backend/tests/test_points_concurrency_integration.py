@@ -288,6 +288,7 @@ class TestConcurrencyIntegration:
 
         # Verify account balance was only updated once
         account = await point_service.get_user_account(user_id, session)
+        assert account is not None
         assert account.balance == 600  # 500 + 100, not 500 + 100 + 100
 
     @pytest.mark.asyncio

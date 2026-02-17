@@ -18,7 +18,7 @@ from app.services.case_tags_service import CaseTagsService
 
 
 async def parse_legal_cases(file_path):
-    cases = []
+    cases: list[dict] = []
     if not os.path.exists(file_path):
         print(f"Warning: Legal cases file not found at {file_path}")
         return cases
@@ -193,7 +193,7 @@ async def seed_lawyers():
 
             if not existing:
                 print(f"Creating lawyer: {name}")
-                hashed_pw = get_password_hash(data.pop("password"))
+                hashed_pw = get_password_hash(str(data.pop("password")))
                 lawyer = Lawyer(**data, hashed_password=hashed_pw)
                 db.add(lawyer)
                 await db.flush()
@@ -218,10 +218,10 @@ async def seed_lawyers():
 
                 for case_data in lawyer_cases:
                     # Check if already exists for this lawyer
-                    stmt = select(LawyerClassicCase).where(
+                    stmt_case = select(LawyerClassicCase).where(
                         LawyerClassicCase.lawyer_id == lawyer.id, LawyerClassicCase.title == case_data["title"]
                     )
-                    result = await db.execute(stmt)
+                    result = await db.execute(stmt_case)
                     if not result.scalars().first():
                         # Use the high-quality case type from JSONL directly
                         # We don't override it with random specialties anymore to preserve data accuracy

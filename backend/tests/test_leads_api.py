@@ -3,8 +3,8 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Lawyer
-from tests.auth_helper import register_and_login
+from app.models import Lawyer  # type: ignore[import-not-found]
+from tests.auth_helper import register_and_login  # type: ignore[import-not-found]
 
 
 async def register_and_login_lawyer(client: AsyncClient, session: AsyncSession, email: str, password: str):
@@ -22,9 +22,10 @@ async def register_and_login_lawyer(client: AsyncClient, session: AsyncSession, 
     )
     result = await session.execute(select(Lawyer).where(Lawyer.email == email))
     lawyer = result.scalars().first()
-    lawyer.is_email_verified = True
-    lawyer.verified = True
-    await session.commit()
+    if lawyer:
+        lawyer.is_email_verified = True
+        lawyer.verified = True
+        await session.commit()
 
     login_res = await client.post(
         "/api/lawyer/auth/login",
@@ -52,6 +53,7 @@ async def test_create_lead_api(client: AsyncClient, session: AsyncSession):
     )
     result = await session.execute(select(Lawyer).where(Lawyer.email == "l1@example.com"))
     lawyer = result.scalars().first()
+    assert lawyer is not None
     lawyer_id = lawyer.id
 
     # Create a case for user
@@ -89,7 +91,9 @@ async def test_lawyer_unlock_lead_api(client: AsyncClient, session: AsyncSession
 
     # Get lawyer ID
     result = await session.execute(select(Lawyer).where(Lawyer.email == "l3@example.com"))
-    lawyer_id = result.scalars().first().id
+    lawyer = result.scalars().first()
+    assert lawyer is not None
+    lawyer_id = lawyer.id
 
     # Create case and lead
     case_res = await client.post(

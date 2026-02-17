@@ -16,7 +16,7 @@ from sqlalchemy.exc import (
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.concurrency_exceptions import (
+from app.services.concurrency_exceptions import (  # type: ignore[import-not-found]
     ConcurrencyConflictError,
     DatabaseConnectionError,
     DataIntegrityError,
@@ -29,8 +29,8 @@ from app.services.concurrency_exceptions import (
     classify_database_error,
     handle_points_operation_error,
 )
-from app.services.error_handler import PointsErrorHandler
-from app.services.transaction_manager import RetryConfig, TransactionManager
+from app.services.error_handler import PointsErrorHandler  # type: ignore[import-not-found]
+from app.services.transaction_manager import RetryConfig, TransactionManager  # type: ignore[import-not-found]
 
 
 class TestErrorClassification:
@@ -38,7 +38,7 @@ class TestErrorClassification:
 
     def test_classify_deadlock_error(self):
         """Test classification of deadlock errors"""
-        error = OperationalError("Deadlock found when trying to get lock", None, None)
+        error = OperationalError("Deadlock found when trying to get lock", None, RuntimeError())
         classified = classify_database_error(error)
 
         assert isinstance(classified, DeadlockDetectedError)
@@ -47,7 +47,7 @@ class TestErrorClassification:
 
     def test_classify_lock_timeout_error(self):
         """Test classification of lock timeout errors"""
-        error = OperationalError("Lock wait timeout exceeded", None, None)
+        error = OperationalError("Lock wait timeout exceeded", None, RuntimeError())
         classified = classify_database_error(error)
 
         assert isinstance(classified, LockAcquisitionTimeoutError)
@@ -65,7 +65,7 @@ class TestErrorClassification:
 
     def test_classify_unknown_error(self):
         """Test classification of unknown database errors"""
-        error = OperationalError("Unknown database error", None, None)
+        error = OperationalError("Unknown database error", None, RuntimeError())
         classified = classify_database_error(error)
 
         assert isinstance(classified, ConcurrencyConflictError)
@@ -104,7 +104,7 @@ class TestTransactionManagerErrorHandling:
         async def failing_operation():
             nonlocal call_count
             call_count += 1
-            raise OperationalError("Deadlock found", None, None)
+            raise OperationalError("Deadlock found", None, RuntimeError())
 
         result = await transaction_manager.execute_with_retry(failing_operation, "test_max_retries")
 
@@ -124,7 +124,7 @@ class TestTransactionManagerErrorHandling:
             nonlocal call_count
             call_count += 1
             if call_count <= 2:
-                raise OperationalError("Lock wait timeout", None, None)
+                raise OperationalError("Lock wait timeout", None, RuntimeError())
             return "success"
 
         result = await transaction_manager.execute_with_retry(partially_failing_operation, "test_retry_success")
@@ -144,7 +144,7 @@ class TestTransactionManagerErrorHandling:
         async def integrity_error_operation():
             nonlocal call_count
             call_count += 1
-            raise IntegrityError("Duplicate entry", None, None)
+            raise IntegrityError("Duplicate entry", None, RuntimeError())
 
         result = await transaction_manager.execute_with_retry(integrity_error_operation, "test_integrity_error")
 
@@ -162,7 +162,7 @@ class TestTransactionManagerErrorHandling:
 
         async def timing_test_operation():
             call_times.append(asyncio.get_event_loop().time())
-            raise OperationalError("Deadlock", None, None)
+            raise OperationalError("Deadlock", None, RuntimeError())
 
         asyncio.get_event_loop().time()
         result = await transaction_manager.execute_with_retry(timing_test_operation, "test_timing")
@@ -239,7 +239,7 @@ class TestPointsErrorHandler:
         mock_session.rollback = AsyncMock()
 
         async def deadlock_operation(session):
-            raise OperationalError("Deadlock found when trying to get lock", None, None)
+            raise OperationalError("Deadlock found when trying to get lock", None, RuntimeError())
 
         with pytest.raises(DeadlockDetectedError) as exc_info:
             await error_handler.handle_database_session_errors(mock_session, deadlock_operation, "test_deadlock")
@@ -254,7 +254,7 @@ class TestPointsErrorHandler:
         mock_session.rollback = AsyncMock()
 
         async def integrity_violation_operation(session):
-            raise IntegrityError("Check constraint 'positive_balance' failed", None, None)
+            raise IntegrityError("Check constraint 'positive_balance' failed", None, RuntimeError())
 
         with pytest.raises(DataIntegrityError) as exc_info:
             await error_handler.handle_database_session_errors(
@@ -365,8 +365,8 @@ class TestErrorRecoveryStrategies:
 
         # Test retryable errors
         retryable_errors = [
-            OperationalError("Deadlock found", None, None),
-            OperationalError("Lock wait timeout", None, None),
+            OperationalError("Deadlock found", None, RuntimeError()),
+            OperationalError("Lock wait timeout", None, RuntimeError()),
             DisconnectionError("Connection lost"),
         ]
 
@@ -392,7 +392,7 @@ class TestErrorRecoveryStrategies:
 
         # Test non-retryable errors
         non_retryable_errors = [
-            IntegrityError("Constraint violation", None, None),
+            IntegrityError("Constraint violation", None, RuntimeError()),
         ]
 
         for error in non_retryable_errors:

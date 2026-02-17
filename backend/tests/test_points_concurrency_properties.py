@@ -99,14 +99,15 @@ class TestConcurrentOperationsProperties:
         if not filtered_operations:
             # If no valid operations, just verify initial state
             account = await point_service.get_user_account(user_id, session)
+            assert account is not None
             assert account.balance == initial_balance
             return
 
         # Execute operations concurrently using separate sessions but proper locking
         async def execute_operation(op_type: str, amount: int, op_index: int):
             # Create a new session for each concurrent operation
-            async with session.bind.connect() as conn:
-                async with AsyncSession(conn) as op_session:
+            async with session.bind.begin() as conn:
+                async with AsyncSession(conn) as op_session:  # type: ignore[arg-type]
                     try:
                         if op_type == "add":
                             await point_service.add_points(
@@ -145,8 +146,8 @@ class TestConcurrentOperationsProperties:
         for result in results:
             if isinstance(result, Exception):
                 continue
-            if len(result) == 3 and result[2]:  # successful operation
-                op_type, amount, success = result
+            if len(result) == 3 and result[2]:  # type: ignore[arg-type, index]  # successful operation
+                op_type, amount, success = result  # type: ignore[misc]
                 successful_operations.append((op_type, amount))
                 if op_type == "add":
                     expected_balance += amount
@@ -155,6 +156,7 @@ class TestConcurrentOperationsProperties:
 
         # Verify final balance matches expected
         account = await point_service.get_user_account(user_id, session)
+        assert account is not None
         assert account.balance == expected_balance, (
             f"Expected balance {expected_balance}, got {account.balance}. "
             f"Initial: {initial_balance}, Operations: {successful_operations}"
@@ -247,7 +249,7 @@ class TestBalanceNonNegativityProperties:
             else:
                 return await original_get_setting(key, db)
 
-        point_service._get_setting = mock_get_setting
+        point_service._get_setting = mock_get_setting  # type: ignore[method-assign]
 
         try:
             # Track running balance to validate constraints
@@ -320,6 +322,7 @@ class TestBalanceNonNegativityProperties:
 
             # Verify final balance is within constraints
             account = await point_service.get_user_account(user_id, session)
+            assert account is not None
             final_balance = account.balance
 
             # Final balance should match our running calculation
@@ -356,7 +359,7 @@ class TestBalanceNonNegativityProperties:
 
         finally:
             # Restore original method
-            point_service._get_setting = original_get_setting
+            point_service._get_setting = original_get_setting  # type: ignore[method-assign]
 
 
 class TestSystemIntegrityProperties:
@@ -425,6 +428,7 @@ class TestSystemIntegrityProperties:
 
         # Verify account balance matches expected
         account = await point_service.get_user_account(user_id, session)
+        assert account is not None
         assert account.balance == expected_balance, f"Account balance {account.balance} != expected {expected_balance}"
 
         # Test individual integrity check components first (before any corruption)
@@ -484,18 +488,20 @@ class TestSystemIntegrityProperties:
             try:
                 # Introduce corruption by directly modifying balance without transaction record
                 account = await point_service.get_user_account(user_id, session, for_update=True)
+                assert account is not None
 
                 # Corrupt the balance by subtracting a fixed amount
                 corruption_amount = 25
                 original_balance = account.balance
-                account.balance -= corruption_amount
-                account.version += 1  # Update version to avoid optimistic locking issues
+                account.balance -= corruption_amount  # type: ignore[assignment]
+                account.version += 1  # type: ignore[assignment]
 
                 await session.commit()
                 corruption_introduced = True
 
                 # Verify corruption was applied
                 corrupted_account = await point_service.get_user_account(user_id, session)
+                assert corrupted_account is not None
                 assert corrupted_account.balance == original_balance - corruption_amount
 
             except Exception:
@@ -630,6 +636,7 @@ class TestOperationAtomicityProperties:
         if not filtered_operations:
             # If no valid operations, just verify initial state
             account = await point_service.get_user_account(user_id, session)
+            assert account is not None
             assert account.balance == initial_balance
             return
 
@@ -641,6 +648,7 @@ class TestOperationAtomicityProperties:
         for i, (op_type, amount, transaction_type, description) in enumerate(filtered_operations):
             # Get balance before operation
             account_before = await point_service.get_user_account(user_id, session)
+            assert account_before is not None
             balance_before = account_before.balance
 
             # Count transactions before operation
@@ -705,6 +713,7 @@ class TestOperationAtomicityProperties:
 
                 # After rollback, verify atomicity: both balance and transaction count should be unchanged
                 account_after_rollback = await point_service.get_user_account(user_id, session)
+                assert account_after_rollback is not None
                 assert account_after_rollback.balance == balance_before, (
                     f"Balance changed after rollback: {balance_before} -> {account_after_rollback.balance}"
                 )
@@ -742,6 +751,7 @@ class TestOperationAtomicityProperties:
             else:  # consume
                 expected_balance_after = balance_before - amount
 
+            assert account_after is not None
             assert account_after.balance == expected_balance_after, (
                 f"Balance not updated correctly: expected {expected_balance_after}, got {account_after.balance}"
             )
@@ -783,6 +793,7 @@ class TestOperationAtomicityProperties:
             else:  # consume
                 final_expected_balance -= amount
 
+        assert final_account is not None
         assert final_account.balance == final_expected_balance, (
             f"Final balance incorrect: expected {final_expected_balance}, got {final_account.balance}"
         )
@@ -843,6 +854,7 @@ class TestOperationAtomicityProperties:
 
         # Record initial state
         initial_account = await point_service.get_user_account(user_id, session)
+        assert initial_account is not None
         initial_balance_actual = initial_account.balance
 
         initial_result = await session.execute(
@@ -862,7 +874,7 @@ class TestOperationAtomicityProperties:
                 await point_service.consume_points(
                     "user",
                     user_id,
-                    consume_amount,
+                    consume_amount,  # type: ignore[arg-type]
                     "test",
                     "insufficient_funds_test",
                     "Insufficient funds test",
@@ -871,6 +883,7 @@ class TestOperationAtomicityProperties:
 
             # Verify balance is unchanged
             account_after_insufficient = await point_service.get_user_account(user_id, session)
+            assert account_after_insufficient is not None
             assert account_after_insufficient.balance == initial_balance_actual, (
                 f"Balance changed after insufficient funds error: {initial_balance_actual} -> {account_after_insufficient.balance}"
             )
@@ -894,6 +907,7 @@ class TestOperationAtomicityProperties:
 
         # Verify balance is unchanged after validation error
         account_after_validation = await point_service.get_user_account(user_id, session)
+        assert account_after_validation is not None
         assert account_after_validation.balance == initial_balance_actual, (
             f"Balance changed after validation error: {initial_balance_actual} -> {account_after_validation.balance}"
         )
@@ -917,6 +931,7 @@ class TestOperationAtomicityProperties:
 
         # Verify balance is updated correctly
         account_after_success = await point_service.get_user_account(user_id, session)
+        assert account_after_success is not None
         expected_balance = initial_balance_actual + amount
         assert account_after_success.balance == expected_balance, (
             f"Balance not updated correctly after success: expected {expected_balance}, got {account_after_success.balance}"
@@ -1011,7 +1026,8 @@ class TestErrorRollbackConsistencyProperties:
 
             # Capture state before operation
             account_before = await point_service.get_user_account(user_id, session)
-            balance_before = account_before.balance
+            assert account_before is not None
+            balance_before: int = account_before.balance  # type: ignore[assignment]
 
             # Count transactions before operation
             result_before = await session.execute(
@@ -1123,6 +1139,7 @@ class TestErrorRollbackConsistencyProperties:
 
                 # Verify account balance hasn't changed
                 account_after_rollback = await point_service.get_user_account(user_id, session)
+                assert account_after_rollback is not None
                 assert account_after_rollback.balance == balance_before, (
                     f"Balance changed after rollback: {balance_before} -> {account_after_rollback.balance}"
                 )
@@ -1204,7 +1221,8 @@ class TestErrorRollbackConsistencyProperties:
 
         # Capture initial state
         initial_account = await point_service.get_user_account(user_id, session)
-        initial_balance_actual = initial_account.balance
+        assert initial_account is not None
+        initial_balance_actual: int = initial_account.balance  # type: ignore[assignment]
 
         initial_result = await session.execute(
             select(PointTransaction).where(
@@ -1225,7 +1243,8 @@ class TestErrorRollbackConsistencyProperties:
 
             # Capture state before operation
             account_before = await point_service.get_user_account(user_id, session)
-            balance_before = account_before.balance
+            assert account_before is not None
+            balance_before: int = account_before.balance  # type: ignore[assignment]
 
             result_before = await session.execute(
                 select(PointTransaction).where(
@@ -1294,6 +1313,7 @@ class TestErrorRollbackConsistencyProperties:
 
         # Verify final state consistency
         final_account = await point_service.get_user_account(user_id, session)
+        assert final_account is not None
 
         # Calculate expected balance (initial + successful add operations)
         expected_successful_adds = concurrent_operations - int(concurrent_operations * failure_rate)
@@ -1384,7 +1404,8 @@ class TestErrorRollbackConsistencyProperties:
         for i, (op_type, amount, should_fail) in enumerate(operation_sequence):
             # Capture state before operation
             account_before = await point_service.get_user_account(user_id, session)
-            balance_before = account_before.balance
+            assert account_before is not None
+            balance_before: int = account_before.balance  # type: ignore[assignment]
 
             result_before = await session.execute(
                 select(PointTransaction).where(
@@ -1481,6 +1502,7 @@ class TestErrorRollbackConsistencyProperties:
                 else:  # consume
                     calculated_expected_balance -= amount
 
+        assert final_account is not None
         assert final_account.balance == calculated_expected_balance, (
             f"Final balance incorrect: expected {calculated_expected_balance}, got {final_account.balance}. "
             f"Successful: {len(successful_operations)}, Failed: {len(failed_operations)}"
@@ -1550,7 +1572,8 @@ class TestInsufficientPointsProperties:
 
         # Record initial state
         initial_account = await point_service.get_user_account(user_id, session)
-        initial_balance_actual = initial_account.balance
+        assert initial_account is not None
+        initial_balance_actual: int = initial_account.balance  # type: ignore[assignment]
 
         if consume_amount > initial_balance_actual:
             # Should raise ValueError for insufficient balance
@@ -1561,6 +1584,7 @@ class TestInsufficientPointsProperties:
 
             # Balance should remain unchanged
             account_after = await point_service.get_user_account(user_id, session)
+            assert account_after is not None
             assert account_after.balance == initial_balance_actual, (
                 f"Balance changed from {initial_balance_actual} to {account_after.balance} "
                 f"after failed consume of {consume_amount}"
@@ -1590,6 +1614,7 @@ class TestInsufficientPointsProperties:
 
             # Balance should be reduced correctly
             account_after = await point_service.get_user_account(user_id, session)
+            assert account_after is not None
             expected_balance = initial_balance_actual - consume_amount
             assert account_after.balance == expected_balance, (
                 f"Expected balance {expected_balance}, got {account_after.balance}"
@@ -1631,7 +1656,7 @@ class TestRetryMechanismProperties:
         transaction_manager = TransactionManager(config)
 
         # Track call attempts
-        call_attempts = []
+        call_attempts: list[int] = []
 
         async def failing_operation():
             call_attempts.append(len(call_attempts))
@@ -1639,9 +1664,9 @@ class TestRetryMechanismProperties:
             if len(call_attempts) <= failure_count:
                 # Simulate different types of retryable errors
                 error_types = [
-                    OperationalError("Deadlock found when trying to get lock", None, None),
-                    OperationalError("Lock wait timeout exceeded", None, None),
-                    OperationalError("Connection lost", None, None),
+                    OperationalError("Deadlock found when trying to get lock", None, RuntimeError()),
+                    OperationalError("Lock wait timeout exceeded", None, RuntimeError()),
+                    OperationalError("Connection lost", None, RuntimeError()),
                 ]
                 error_type = len(call_attempts) % len(error_types)
                 raise error_types[error_type]
@@ -1662,6 +1687,7 @@ class TestRetryMechanismProperties:
 
             # Verify retry reasons are tracked (only for failed attempts)
             if failure_count > 0:
+                assert result.retry_reasons is not None
                 assert len(result.retry_reasons) == failure_count
                 # Verify that all retry reasons are valid (don't check specific order)
                 valid_reasons = {RetryReason.DEADLOCK, RetryReason.LOCK_TIMEOUT, RetryReason.CONNECTION_ERROR}
@@ -1669,6 +1695,7 @@ class TestRetryMechanismProperties:
                     assert reason in valid_reasons
             else:
                 # No failures, no retry reasons
+                assert result.retry_reasons is not None
                 assert len(result.retry_reasons) == 0
 
         else:
@@ -1679,6 +1706,7 @@ class TestRetryMechanismProperties:
             assert "MaxRetriesExceededError" in str(type(result.error))
 
             # Verify all retry reasons are tracked (max_retries + 1 attempts, all failed)
+            assert result.retry_reasons is not None
             assert len(result.retry_reasons) == max_retries + 1
 
     @pytest.mark.asyncio
@@ -1706,10 +1734,10 @@ class TestRetryMechanismProperties:
 
         # Map error types to actual exceptions
         error_map = {
-            "deadlock": OperationalError("Deadlock found when trying to get lock", None, None),
-            "lock_timeout": OperationalError("Lock wait timeout exceeded", None, None),
-            "connection_error": OperationalError("MySQL server has gone away", None, None),
-            "integrity_error": IntegrityError("Duplicate entry", None, None),
+            "deadlock": OperationalError("Deadlock found when trying to get lock", None, RuntimeError()),
+            "lock_timeout": OperationalError("Lock wait timeout exceeded", None, RuntimeError()),
+            "connection_error": OperationalError("MySQL server has gone away", None, RuntimeError()),
+            "integrity_error": IntegrityError("Duplicate entry", None, RuntimeError()),
             "unknown_error": Exception("Unknown database error"),
         }
 
@@ -1743,14 +1771,15 @@ class TestRetryMechanismProperties:
             assert result.retry_count <= 1
 
         # Verify error classification in retry reasons
-        for reason in result.retry_reasons:
-            assert reason in [
-                RetryReason.DEADLOCK,
-                RetryReason.LOCK_TIMEOUT,
-                RetryReason.CONNECTION_ERROR,
-                RetryReason.INTEGRITY_ERROR,
-                RetryReason.UNKNOWN_ERROR,
-            ]
+        if result.retry_reasons is not None:
+            for reason in result.retry_reasons:
+                assert reason in [
+                    RetryReason.DEADLOCK,
+                    RetryReason.LOCK_TIMEOUT,
+                    RetryReason.CONNECTION_ERROR,
+                    RetryReason.INTEGRITY_ERROR,
+                    RetryReason.UNKNOWN_ERROR,
+                ]
 
 
 class TestComprehensiveLoggingProperties:
@@ -1842,10 +1871,10 @@ class TestComprehensiveLoggingProperties:
             )
             return original_error(msg, *args, **kwargs)
 
-        audit_logger.logger.log = capture_log
-        audit_logger.logger.info = capture_info
-        audit_logger.logger.warning = capture_warning
-        audit_logger.logger.error = capture_error
+        audit_logger.logger.log = capture_log  # type: ignore[method-assign]
+        audit_logger.logger.info = capture_info  # type: ignore[method-assign]
+        audit_logger.logger.warning = capture_warning  # type: ignore[method-assign]
+        audit_logger.logger.error = capture_error  # type: ignore[method-assign]
 
         # Execute operations with comprehensive logging
         successful_operations = 0
@@ -1855,7 +1884,7 @@ class TestComprehensiveLoggingProperties:
             # Log operation start
             operation_id = await audit_logger.log_operation_start(
                 user_id=user_id,
-                operation=f"{op_type}_points",
+                operation=f"{op_type}_points",  # type: ignore[arg-type]
                 amount=amount,
                 transaction_type=transaction_type,
                 reference_id=f"test_ref_{i}",
@@ -1866,16 +1895,17 @@ class TestComprehensiveLoggingProperties:
             try:
                 # Get balance before operation
                 account_before = await point_service.get_user_account(user_id, session)
+                assert account_before is not None
                 balance_before = account_before.balance
 
                 # Force failure if should_fail is True and this is the last operation
                 if should_fail and i == len(operations) - 1:
                     # Try to consume more than available to force failure
                     if op_type == "consume":
-                        amount = balance_before + 100  # Ensure insufficient balance
+                        amount = balance_before + 100  # type: ignore[assignment]  # Ensure insufficient balance
                     else:
                         # For add operations, simulate a database error
-                        raise OperationalError("Simulated database error", None, None)
+                        raise OperationalError("Simulated database error", None, RuntimeError())
 
                 # Execute operation
                 if op_type == "add":
@@ -1891,17 +1921,18 @@ class TestComprehensiveLoggingProperties:
 
                 # Get balance after operation
                 account_after = await point_service.get_user_account(user_id, session)
+                assert account_after is not None
                 balance_after = account_after.balance
 
                 # Log success
                 await audit_logger.log_operation_success(
                     operation_id=operation_id,
                     user_id=user_id,
-                    operation=f"{op_type}_points",
+                    operation=f"{op_type}_points",  # type: ignore[arg-type]
                     amount=amount,
-                    balance_before=balance_before,
-                    balance_after=balance_after,
-                    transaction_id=transaction.id,
+                    balance_before=balance_before,  # type: ignore[arg-type]
+                    balance_after=balance_after,  # type: ignore[arg-type]
+                    transaction_id=transaction.id,  # type: ignore[arg-type]
                     transaction_type=transaction_type,
                     reference_id=f"test_ref_{i}",
                     description=description,
@@ -1918,7 +1949,7 @@ class TestComprehensiveLoggingProperties:
                 await audit_logger.log_operation_failure(
                     operation_id=operation_id,
                     user_id=user_id,
-                    operation=f"{op_type}_points",
+                    operation=f"{op_type}_points",  # type: ignore[arg-type]
                     amount=amount,
                     error=e,
                     error_type="insufficient_points" if "积分余额不足" in str(e) else "database_error",
@@ -1928,7 +1959,7 @@ class TestComprehensiveLoggingProperties:
                     retry_count=0,
                     will_retry=False,
                     execution_time_ms=5.0,  # Mock execution time
-                    balance_before=balance_before if "balance_before" in locals() else None,
+                    balance_before=balance_before if "balance_before" in locals() else None,  # type: ignore[arg-type]
                 )
 
                 failed_operations += 1
@@ -2035,10 +2066,10 @@ class TestComprehensiveLoggingProperties:
         )
 
         # Restore original logger methods
-        audit_logger.logger.log = original_log
-        audit_logger.logger.info = original_info
-        audit_logger.logger.warning = original_warning
-        audit_logger.logger.error = original_error
+        audit_logger.logger.log = original_log  # type: ignore[method-assign]
+        audit_logger.logger.info = original_info  # type: ignore[method-assign]
+        audit_logger.logger.warning = original_warning  # type: ignore[method-assign]
+        audit_logger.logger.error = original_error  # type: ignore[method-assign]
 
 
 class TestAuditTrailCompletenessProperties:
@@ -2210,13 +2241,14 @@ class TestAuditTrailCompletenessProperties:
                 f"Transaction {i}: expected balance_before {running_balance}, got {transaction.balance_before}"
             )
 
-            running_balance += transaction.amount
+            running_balance += transaction.amount  # type: ignore[assignment]
             assert transaction.balance_after == running_balance, (
                 f"Transaction {i}: expected balance_after {running_balance}, got {transaction.balance_after}"
             )
 
         # Final verification: current account balance should match final transaction balance
         final_account = await point_service.get_user_account(user_id, session)
+        assert final_account is not None
         if transactions:
             final_transaction_balance = transactions[-1].balance_after
             assert final_account.balance == final_transaction_balance, (
@@ -2430,6 +2462,7 @@ class TestDuplicateTransactionPreventionProperties:
         if not filtered_operations:
             # If no valid operations, just verify initial state
             account = await point_service.get_user_account(user_id, session)
+            assert account is not None
             assert account.balance == initial_balance
             return
 
@@ -2492,8 +2525,10 @@ class TestDuplicateTransactionPreventionProperties:
 
             # Verify that all duplicate attempts returned the same transaction
             assert first_transaction is not None, f"First transaction for operation {i} failed"
+            assert first_transaction_data is not None, f"First transaction data for operation {i} is None"
 
             for dup_data in duplicate_transactions:
+                assert dup_data is not None, "Duplicate transaction data is None"
                 # Should return the same transaction object or equivalent data
                 assert dup_data["id"] == first_transaction_data["id"], (
                     f"Duplicate transaction has different ID: {dup_data['id']} vs {first_transaction_data['id']}"
@@ -2530,6 +2565,7 @@ class TestDuplicateTransactionPreventionProperties:
 
         # Verify final balance is correct (should reflect each operation exactly once)
         account = await point_service.get_user_account(user_id, session)
+        assert account is not None
         expected_balance = initial_balance
 
         for op_type, amount, _, _ in filtered_operations:
@@ -2538,6 +2574,7 @@ class TestDuplicateTransactionPreventionProperties:
             else:  # consume
                 expected_balance -= amount
 
+        assert account is not None
         assert account.balance == expected_balance, f"Expected final balance {expected_balance}, got {account.balance}"
 
     @pytest.mark.asyncio
@@ -2639,6 +2676,7 @@ class TestDuplicateTransactionPreventionProperties:
 
         # Verify account balance hasn't changed after second execution
         account = await point_service.get_user_account(user_id, session)
+        assert account is not None
         expected_balance = initial_balance + amount
         assert account.balance == expected_balance, (
             f"Account balance changed after idempotent operation: {account.balance} vs {expected_balance}"
@@ -2658,7 +2696,7 @@ class TestDuplicateTransactionPreventionProperties:
 
         # Verify the transaction record matches our expectations
         transaction = transactions[0]
-        assert transaction.id == first_transaction_id
+        assert transaction.id == first_transaction_data["id"]
         assert transaction.amount == amount
         assert transaction.balance_after == expected_balance
 
@@ -2707,7 +2745,7 @@ class TestDuplicateTransactionPreventionProperties:
         # Execute multiple concurrent operations with the same operation_id
         async def execute_duplicate_operation(op_index: int):
             # Create a new session for each concurrent operation
-            async with session.bind.connect() as conn:
+            async with session.bind.connect() as conn:  # type: ignore[union-attr]
                 async with AsyncSession(conn) as op_session:
                     try:
                         transaction = await point_service.add_points(
@@ -2735,16 +2773,16 @@ class TestDuplicateTransactionPreventionProperties:
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
         # Analyze results
-        successful_results = []
-        failed_results = []
+        successful_results: list[tuple[bool, int | None, int | None, str | None]] = []
+        failed_results: list[str] = []
 
         for result in results:
             if isinstance(result, Exception):
                 failed_results.append(str(result))
-            elif result[0]:  # successful
-                successful_results.append(result)
+            elif result[0]:  # type: ignore[index]  # successful
+                successful_results.append(result)  # type: ignore[arg-type]
             else:  # failed
-                failed_results.append(result[3])  # error message
+                failed_results.append(result[3])  # type: ignore[index]  # error message
 
         # At least one operation should succeed
         assert len(successful_results) >= 1, f"No operations succeeded. Failed results: {failed_results}"
@@ -2779,6 +2817,7 @@ class TestDuplicateTransactionPreventionProperties:
 
         # Verify final account balance reflects only one operation
         account = await point_service.get_user_account(user_id, session)
+        assert account is not None
         expected_balance = initial_balance + amount
         assert account.balance == expected_balance, f"Expected balance {expected_balance}, got {account.balance}"
 

@@ -91,7 +91,14 @@ async def sample_lawyers(session: AsyncSession):
 @pytest.mark.asyncio
 async def test_strict_matching(session: AsyncSession, sample_lawyers):
     # Perfect candidate: Expertise + Location + Verified + Active
-    request = RecommendRequest(legal_field="Criminal Defense", location="Beijing", limit=5)
+    request = RecommendRequest(
+        legal_field="Criminal Defense",
+        location="Beijing",
+        user_location=None,
+        case_id=None,
+        case_description=None,
+        limit=5,
+    )
     results = await RecommendationService.get_recommendations(session, request)
     assert len(results) > 0
     assert results[0].name == "Perfect Match"
@@ -105,7 +112,14 @@ async def test_partial_matching_expertise_v_location(session: AsyncSession, samp
     # Expertise Match: 50 (exp) + 0 (ver) + 20 (loc) + 9 (rat) + 5 (act) = 84
     # Top Rated Fallback: 0 (exp) + 30 (ver) + 0 (loc) + 10 (rat) + 5 (act) = 45
     # Location Match: 0 (exp) + 30 (ver) + 0 (loc) + 9.6 (rat) + 5 (act) = 44.6
-    request = RecommendRequest(legal_field="Criminal Defense", location="Shanghai", limit=5)
+    request = RecommendRequest(
+        legal_field="Criminal Defense",
+        location="Shanghai",
+        user_location=None,
+        case_id=None,
+        case_description=None,
+        limit=5,
+    )
     results = await RecommendationService.get_recommendations(session, request)
     assert results[0].name == "Perfect Match"
     assert results[1].name == "Expertise Match"
@@ -116,7 +130,14 @@ async def test_partial_matching_expertise_v_location(session: AsyncSession, samp
 @pytest.mark.asyncio
 async def test_fallback_no_matches(session: AsyncSession, sample_lawyers):
     # No expertise or location match, should return top rated
-    request = RecommendRequest(legal_field="Intellectual Property", location="Guangzhou", limit=5)
+    request = RecommendRequest(
+        legal_field="Intellectual Property",
+        location="Guangzhou",
+        user_location=None,
+        case_id=None,
+        case_description=None,
+        limit=5,
+    )
     results = await RecommendationService.get_recommendations(session, request)
     assert len(results) > 0
     # Top Rated Fallback: 0 (exp) + 30 (ver) + 0 (loc) + 10 (rat) + 5 (act) = 45
@@ -127,6 +148,13 @@ async def test_fallback_no_matches(session: AsyncSession, sample_lawyers):
 
 @pytest.mark.asyncio
 async def test_limit_parameter(session: AsyncSession, sample_lawyers):
-    request = RecommendRequest(legal_field="Criminal Defense", limit=2)
+    request = RecommendRequest(
+        legal_field="Criminal Defense",
+        location=None,
+        user_location=None,
+        case_id=None,
+        case_description=None,
+        limit=2,
+    )
     results = await RecommendationService.get_recommendations(session, request)
     assert len(results) == 2

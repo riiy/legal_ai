@@ -2,9 +2,9 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Case, Lawyer, LawyerLead, User
-from app.services.lead_service import LeadService
-from app.services.point_service import point_service
+from app.models import Case, Lawyer, LawyerLead, User  # type: ignore[import-not-found]
+from app.services.lead_service import LeadService  # type: ignore[import-not-found]
+from app.services.point_service import point_service  # type: ignore[import-not-found]
 
 
 @pytest.fixture
@@ -141,8 +141,8 @@ async def test_process_free_unlock(session: AsyncSession, lead_service: LeadServ
         select(LawyerCaseAccess).where(LawyerCaseAccess.case_id == case_id, LawyerCaseAccess.lawyer_id == lawyer_id)
     )
     access = result.scalar_one()
-    assert access.detail_unlocked is True
-    assert access.contact_unlocked is True
+    assert access.detail_unlocked is True  # type: ignore[attr-defined]
+    assert access.contact_unlocked is True  # type: ignore[attr-defined]
 
     # Verify balance unchanged
     balance = await point_service.get_lawyer_balance(lawyer_id=lawyer_id, db=session)

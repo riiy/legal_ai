@@ -14,7 +14,7 @@ from app.database import Base, generate_uuid
 
 # Try to import pgvector, but make it optional for testing
 try:
-    from pgvector.sqlalchemy import Vector
+    from pgvector.sqlalchemy import Vector  # type: ignore[import-untyped]
 
     PGVECTOR_AVAILABLE = True
 except ImportError:

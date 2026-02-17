@@ -13,11 +13,12 @@ async def test_user_dashboard_api_win_rate(client: AsyncClient, session: AsyncSe
     token = await register_and_login(client, session, "dashboard_user@example.com", "password123", "Dashboard User")
 
     # Create an analyzed case
+    user_result = await session.execute(select(User).where(User.email == "dashboard_user@example.com"))
+    user = user_result.scalars().first()
+    assert user is not None
+
     case = Case(
-        user_id=(await session.execute(select(User).where(User.email == "dashboard_user@example.com")))
-        .scalars()
-        .first()
-        .id,
+        user_id=user.id,
         status="analyzed",
         win_rate=75,
         analysis={"summary": "test"},

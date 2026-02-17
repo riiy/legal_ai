@@ -45,9 +45,9 @@ async def test_settings_service_flow(session):
 
     # 3. Test Log
 
-    stmt = select(SystemSettingLog).where(SystemSettingLog.key == key)
+    stmt_log = select(SystemSettingLog).where(SystemSettingLog.key == key)
 
-    result = await session.execute(stmt)
+    result = await session.execute(stmt_log)
 
     log = result.scalar_one()
 
@@ -65,9 +65,9 @@ async def test_settings_service_flow(session):
 
     # Verify Log Count
 
-    stmt = select(SystemSettingLog).where(SystemSettingLog.key == key)
+    stmt_log_count = select(SystemSettingLog).where(SystemSettingLog.key == key)
 
-    result = await session.execute(stmt)
+    result = await session.execute(stmt_log_count)
 
     logs = result.scalars().all()
 

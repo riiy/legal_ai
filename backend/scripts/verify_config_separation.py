@@ -31,13 +31,16 @@ def verify_config():
     settings.EMBEDDING_API_KEY = "sk-embedding-test-key"
 
     service_override = CaseSearchService()
-    print(f"Override Client Base URL: {service_override.client.base_url}")
-    print(f"Override Client API Key: {service_override.client.api_key}")
+    if service_override.client:
+        print(f"Override Client Base URL: {service_override.client.base_url}")
+        print(f"Override Client API Key: {'[MASKED]' if service_override.client.api_key else '[NONE]'}")
 
-    if str(service_override.client.base_url) == "https://embedding.example.com/v1/":
-        print("SUCCESS: Embedding Base URL override works.")
+        if str(service_override.client.base_url) == "https://embedding.example.com/v1/":
+            print("SUCCESS: Embedding Base URL override works.")
+        else:
+            print(f"FAILURE: Embedding Base URL override failed. Got {service_override.client.base_url}")
     else:
-        print(f"FAILURE: Embedding Base URL override failed. Got {service_override.client.base_url}")
+        print("FAILURE: Override client is None")
 
 
 if __name__ == "__main__":

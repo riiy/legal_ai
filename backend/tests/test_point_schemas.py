@@ -1,10 +1,11 @@
 from datetime import datetime
+from typing import Any
 
 from app.schemas.point import CaseDetailForLawyer, CaseSummaryForLawyer
 
 
 def test_case_summary_for_lawyer_has_win_rate():
-    data = {
+    data: Any = {
         "id": "uuid",
         "status": "analyzed",
         "win_rate": 75,
@@ -19,7 +20,7 @@ def test_case_summary_for_lawyer_has_win_rate():
 
 
 def test_case_detail_for_lawyer_has_win_rate():
-    data = {
+    data: Any = {
         "id": "uuid",
         "status": "analyzed",
         "win_rate": 80,

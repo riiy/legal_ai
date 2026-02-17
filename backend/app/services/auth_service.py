@@ -87,13 +87,13 @@ async def register_account(
 
     try:
         await point_service.add_points(
-            role,
+            role,  # type: ignore[arg-type]
             new_account.id,
             reg_points,
             "register",
             new_account.id,
             f"新{role}注册赠送",
-            db,  # type: ignore[arg-type]
+            db,
         )
     except Exception as e:
         # If points operation fails, still allow registration but log the error

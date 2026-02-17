@@ -58,7 +58,14 @@ async def run_benchmark():
         print("Seeding 1000 lawyers...")
         await seed_lawyers(session, 1000)
 
-        request = RecommendRequest(legal_field="Criminal Defense", location="Beijing", limit=10)
+        request = RecommendRequest(
+            legal_field="Criminal Defense",
+            location="Beijing",
+            user_location=None,
+            case_id=None,
+            case_description=None,
+            limit=10,
+        )
 
         print("Running 100 recommendation queries...")
         start_time = time.time()

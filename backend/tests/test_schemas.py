@@ -1,8 +1,10 @@
+from typing import Any
+
 from app.schemas import CaseAnalysis
 
 
 def test_case_analysis_schema_structure():
-    data = {
+    data: Any = {
         "summary": "test summary",
         "analysis": "test analysis",
         "win_rate": "70%",
@@ -22,7 +24,7 @@ from app.schemas import CaseResponse
 
 
 def test_case_response_has_win_rate():
-    data = {
+    data: Any = {
         "id": "uuid",
         "user_id": "user_uuid",
         "conversation": [],

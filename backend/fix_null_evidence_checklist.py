@@ -9,7 +9,7 @@ from app.models import Case
 async def fix_null_evidence_checklist():
     async with SessionLocal() as session:
         # Find all cases where evidence_checklist is NULL
-        query = select(Case).where(Case.evidence_checklist is None)
+        query = select(Case).where(Case.evidence_checklist.is_(None))
         result = await session.execute(query)
         cases_to_fix = result.scalars().all()
 
@@ -20,7 +20,7 @@ async def fix_null_evidence_checklist():
         print(f"Found {len(cases_to_fix)} cases with NULL evidence_checklist. Fixing...")
 
         # Update them all to []
-        stmt = update(Case).where(Case.evidence_checklist is None).values(evidence_checklist=[])
+        stmt = update(Case).where(Case.evidence_checklist.is_(None)).values(evidence_checklist=[])
         await session.execute(stmt)
         await session.commit()
         print("Successfully updated all cases.")

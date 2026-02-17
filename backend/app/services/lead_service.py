@@ -26,7 +26,7 @@ class LeadService:
         result = await db.execute(
             select(LawyerLead).options(joinedload(LawyerLead.case)).where(LawyerLead.id == lead.id)
         )
-        return result.scalars().first()
+        return result.scalars().first()  # type: ignore[return-value]
 
     async def get_lawyer_leads(self, db: AsyncSession, lawyer_id: str) -> list[LawyerLead]:
         """获取律师的所有案源"""
@@ -102,8 +102,8 @@ class LeadService:
             )
             db.add(access)
         else:
-            access.detail_unlocked = True
-            access.contact_unlocked = True
+            access.detail_unlocked = True  # type: ignore[assignment]
+            access.contact_unlocked = True  # type: ignore[assignment]
 
         lead.status = "unlocked"
         await db.flush()

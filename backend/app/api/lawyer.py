@@ -76,7 +76,7 @@ async def recommend_lawyers(request: RecommendRequest, req: Request, db: AsyncSe
     # 如果请求中未包含位置信息，尝试通过 IP 获取
     if not request.user_location:
         # 获取客户端真实 IP（考虑反向代理）
-        client_ip = req.client.host
+        client_ip = req.client.host if req.client else "unknown"
         forwarded = req.headers.get("X-Forwarded-For")
         if forwarded:
             client_ip = forwarded.split(",")[0].strip()

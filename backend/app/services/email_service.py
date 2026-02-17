@@ -64,7 +64,7 @@ async def send_email(
     return success
 
 
-async def send_verification_email(email: str, code: str, db: AsyncSession = None):
+async def send_verification_email(email: str, code: str, db: AsyncSession | None = None):
     """
     Convenience function for sending verification emails.
     If db is provided, it will use the persistent send_email logic.

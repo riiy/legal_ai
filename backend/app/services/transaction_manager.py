@@ -145,7 +145,7 @@ class TransactionManager:
                 return RetryReason.LOCK_TIMEOUT
 
         # Check for connection issues
-        if isinstance(error, (DisconnectionError, ConnectionError)) or any(
+        if isinstance(error, DisconnectionError | ConnectionError) or any(
             keyword in error_msg
             for keyword in [
                 "connection",
@@ -289,7 +289,7 @@ class TransactionManager:
 
         return OperationResult(
             success=False,
-            error=MaxRetriesExceededError(operation_name, config.max_retries, last_error),
+            error=MaxRetriesExceededError(operation_name, config.max_retries, last_error),  # type: ignore[arg-type]
             retry_count=config.max_retries,
             total_duration=total_duration,
             retry_reasons=retry_reasons,
@@ -322,7 +322,7 @@ class TransactionManager:
         self,
         session: AsyncSession,
         operation: Callable[[AsyncSession], Awaitable[T]],
-        operation_name: str = None,
+        operation_name: str | None = None,
         config: RetryConfig | None = None,
     ) -> OperationResult:
         """

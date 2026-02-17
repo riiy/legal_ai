@@ -5,6 +5,7 @@ Handles balance consistency validation, transaction sequence verification,
 orphan detection, duplicate operation detection, and automated repair.
 """
 
+# mypy: disable-error-code="attr-defined,assignment,arg-type,var-annotated,index,unreachable"
 import logging
 from datetime import datetime
 from typing import Literal

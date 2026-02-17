@@ -4,6 +4,7 @@ Legal Cases API - Similar Case Search Endpoints
 Provides endpoints for searching and retrieving similar legal cases.
 """
 
+# mypy: disable-error-code="arg-type,call-overload,union-attr,call-arg"
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, status

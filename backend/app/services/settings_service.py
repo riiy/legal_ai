@@ -76,7 +76,7 @@ class SettingsService:
 
     @classmethod
     async def set_setting(
-        cls, db: AsyncSession, key: str, value: Any, admin_id: str | None = None, description: str = None
+        cls, db: AsyncSession, key: str, value: Any, admin_id: str | None = None, description: str | None = None
     ) -> SystemSetting:
         """
         Update or create a setting.
@@ -91,7 +91,7 @@ class SettingsService:
             type_name = "int"
         elif isinstance(value, float):
             type_name = "float"
-        elif isinstance(value, (dict, list)):
+        elif isinstance(value, dict | list):
             type_name = "json"
             import json
 
@@ -137,11 +137,11 @@ class SettingsService:
     @classmethod
     async def get_all_settings(cls, db: AsyncSession) -> list[SystemSetting]:
         result = await db.execute(select(SystemSetting))
-        return result.scalars().all()
+        return list(result.scalars().all())
 
     @classmethod
     async def get_logs(cls, db: AsyncSession, limit: int = 100, offset: int = 0) -> list[SystemSettingLog]:
         result = await db.execute(
             select(SystemSettingLog).order_by(SystemSettingLog.created_at.desc()).limit(limit).offset(offset)
         )
-        return result.scalars().all()
+        return list(result.scalars().all())

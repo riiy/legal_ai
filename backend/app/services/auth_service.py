@@ -51,15 +51,15 @@ async def register_account(
     """
     # Determine model based on role
     if role == UserRole.USER.value:
-        model = User
+        model: type[User] = User
         initial_points = 0
         reg_points_getter = point_service.get_user_register_points
         account_creator = point_service.create_user_account
     elif role == UserRole.LAWYER.value:
-        model = Lawyer
+        model = Lawyer  # type: ignore[assignment]
         initial_points = 0
         reg_points_getter = point_service.get_lawyer_register_points
-        account_creator = point_service.create_lawyer_account
+        account_creator = point_service.create_lawyer_account  # type: ignore[assignment]
     else:
         raise HTTPException(status_code=400, detail="无效的角色")
 
@@ -87,7 +87,13 @@ async def register_account(
 
     try:
         await point_service.add_points(
-            role, new_account.id, reg_points, "register", new_account.id, f"新{role}注册赠送", db
+            role,
+            new_account.id,
+            reg_points,
+            "register",
+            new_account.id,
+            f"新{role}注册赠送",
+            db,  # type: ignore[arg-type]
         )
     except Exception as e:
         # If points operation fails, still allow registration but log the error
@@ -98,7 +104,7 @@ async def register_account(
     # Process invitation code if provided
     if invitation_code:
         try:
-            await point_service.use_invitation_code(invitation_code, new_account.id, role, db)
+            await point_service.use_invitation_code(invitation_code, new_account.id, role, db)  # type: ignore[arg-type]
         except Exception as e:
             # If invitation code processing fails, log but don't fail registration
             import logging
@@ -137,7 +143,7 @@ async def login_account(role: str, email: str, password: str, db: AsyncSession) 
         model = User
         account_key = "user"
     elif role == UserRole.LAWYER.value:
-        model = Lawyer
+        model = Lawyer  # type: ignore[assignment]
         account_key = "lawyer"
     else:
         raise HTTPException(status_code=400, detail="无效的角色")

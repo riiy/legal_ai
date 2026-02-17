@@ -29,4 +29,3 @@ async def check_rate_limit(ip: str, db: AsyncSession, limit: int = 10) -> bool:
         return True
 
     return False
-    return False

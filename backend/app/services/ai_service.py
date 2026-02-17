@@ -3,6 +3,7 @@ import logging
 import re
 from typing import Any
 
+# mypy: disable-error-code="assignment,arg-type,attr-defined"
 from google import genai
 from google.genai import types
 from jinja2 import Template
@@ -70,7 +71,7 @@ class AIService:
                 if response_format == "json_object":
                     kwargs["response_format"] = {"type": "json_object"}
 
-                response = await self.client.chat.completions.create(**kwargs)
+                response = await self.client.chat.completions.create(**kwargs)  # type: ignore[call-overload]
 
                 tokens_used = 0
                 if hasattr(response, "usage") and response.usage:

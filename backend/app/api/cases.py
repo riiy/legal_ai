@@ -65,7 +65,7 @@ async def get_cases(current_user: User = Depends(get_current_user), db: AsyncSes
     cases = result.scalars().all()
     # Manually populate has_comments since it's not a DB column but a Pydantic field
     for case in cases:
-        case.has_comments = len(case.comments) > 0
+        case.has_comments = len(case.comments) > 0  # type: ignore[attr-defined]
     return {"cases": cases}
 
 
@@ -81,7 +81,7 @@ async def get_case(case_id: str, current_user: User = Depends(get_current_user),
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
 
-    case.has_comments = len(case.comments) > 0
+    case.has_comments = len(case.comments) > 0  # type: ignore[attr-defined]
     return case
 
 

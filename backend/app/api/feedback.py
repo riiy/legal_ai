@@ -24,7 +24,7 @@ async def create_feedback(
     db: AsyncSession = Depends(get_db),
 ):
     # Rate limiting
-    client_ip = request.client.host
+    client_ip = request.client.host if request.client else "unknown"
     # Limit to 5 feedback submissions per day per IP
     if not await check_rate_limit(client_ip, db, limit=5):
         raise HTTPException(status_code=429, detail="Rate limit exceeded")

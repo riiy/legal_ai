@@ -67,7 +67,7 @@ class CaseTagsService:
                 else:
                     parent_node = id_map.get(tag.parent_id)
                     if parent_node:
-                        parent_node["children"].append(node)
+                        parent_node["children"].append(node)  # type: ignore[attr-defined]
 
             return root_nodes
 

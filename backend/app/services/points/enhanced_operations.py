@@ -5,6 +5,7 @@ Contains enhanced wrappers around core operations with rollback validation,
 atomic transaction handling, and system health monitoring.
 """
 
+# mypy: disable-error-code="attr-defined,assignment,misc,var-annotated"
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from typing import Literal

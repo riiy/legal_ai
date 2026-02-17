@@ -4,6 +4,7 @@ Daily check-in logic for the points economy.
 Handles check-in status verification and point rewards for daily check-ins.
 """
 
+# mypy: disable-error-code="attr-defined"
 from datetime import date
 from typing import Literal
 

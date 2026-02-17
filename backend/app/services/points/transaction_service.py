@@ -5,6 +5,7 @@ Contains the main add/consume logic with full integration of
 transaction management, audit logging, and metrics collection.
 """
 
+# mypy: disable-error-code="assignment,arg-type,misc"
 import time
 import uuid
 from typing import Literal

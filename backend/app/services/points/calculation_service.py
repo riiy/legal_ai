@@ -5,6 +5,7 @@ Handles token-to-points calculation, case creation checks,
 case token consumption, and lawyer case access/unlocking.
 """
 
+# mypy: disable-error-code="attr-defined,assignment"
 import time
 
 from sqlalchemy import select

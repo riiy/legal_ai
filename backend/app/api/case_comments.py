@@ -150,7 +150,7 @@ async def lawyer_get_comments(
                 "case_id": c.case_id,
                 "lawyer_id": c.lawyer_id,
                 "user_id": c.user_id,
-                "lawyer_name": lawyers_map.get(c.lawyer_id) if c.lawyer_id else None,
+                "lawyer_name": lawyers_map.get(c.lawyer_id) if c.lawyer_id else None,  # type: ignore[call-overload]
                 "content": c.content,
                 "is_lawyer_comment": c.is_lawyer_comment,
                 "created_at": c.created_at,
@@ -234,7 +234,7 @@ async def user_get_comments(
                 "case_id": c.case_id,
                 "lawyer_id": c.lawyer_id,
                 "user_id": c.user_id,
-                "lawyer_name": lawyers_map.get(c.lawyer_id) if c.lawyer_id else None,
+                "lawyer_name": lawyers_map.get(c.lawyer_id) if c.lawyer_id else None,  # type: ignore[call-overload]
                 "content": c.content,
                 "is_lawyer_comment": c.is_lawyer_comment,
                 "created_at": c.created_at,

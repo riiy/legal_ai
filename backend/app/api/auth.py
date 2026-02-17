@@ -46,14 +46,14 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/request-verification")
 async def request_verification(request_data: VerificationRequest, request: Request, db: AsyncSession = Depends(get_db)):
-    ip_address = request.client.host
+    ip_address = request.client.host if request.client else "unknown"
 
     # Check IP rate limit (10 per day)
     if not await check_rate_limit(ip_address, db):
         raise HTTPException(status_code=429, detail=RATE_LIMIT_DAILY)
 
     # CAPTCHA validation
-    if not await validate_captcha(request_data.captcha_token):
+    if not await validate_captcha(request_data.captcha_token or ""):
         raise HTTPException(status_code=400, detail=CAPTCHA_FAILED)
 
     # Determine model based on role
@@ -63,7 +63,7 @@ async def request_verification(request_data: VerificationRequest, request: Reque
         raise HTTPException(status_code=400, detail=INVALID_ROLE)
 
     # Find account
-    result = await db.execute(select(model).where(model.email == request_data.email))
+    result = await db.execute(select(model).where(model.email == request_data.email))  # type: ignore
     account = result.scalars().first()
     if not account:
         raise HTTPException(status_code=404, detail=ACCOUNT_NOT_FOUND)
@@ -102,7 +102,7 @@ async def verify_code(request_data: VerificationVerify, db: AsyncSession = Depen
         raise HTTPException(status_code=400, detail=INVALID_ROLE)
 
     # Find account
-    result = await db.execute(select(model).where(model.email == request_data.email))
+    result = await db.execute(select(model).where(model.email == request_data.email))  # type: ignore
     account = result.scalars().first()
     if not account:
         raise HTTPException(status_code=404, detail=ACCOUNT_NOT_FOUND)

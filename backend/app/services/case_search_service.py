@@ -31,7 +31,7 @@ class CaseSearchService:
             self.client = AsyncOpenAI(api_key=api_key, base_url=base_url)
         self._pgvector_available: bool | None = None
 
-    async def get_embedding(self, text: str, model: str = None) -> list[float]:
+    async def get_embedding(self, text: str, model: str | None = None) -> list[float]:
         """
         Generate embedding vector for the given text using OpenAI.
 
@@ -230,7 +230,7 @@ class CaseSearchService:
                 if searchable_text:
                     embedding = await self.get_embedding(searchable_text)
                     # Store as list (will be converted by pgvector)
-                    legal_case.embedding = embedding
+                    legal_case.embedding = embedding  # type: ignore[assignment]
             except Exception as e:
                 logger.warning(f"Failed to generate embedding for case {legal_case.case_number}: {e}")
 
@@ -241,9 +241,9 @@ class CaseSearchService:
             filter(
                 None,
                 [
-                    legal_case.title,
-                    legal_case.facts_summary,
-                    legal_case.court_opinion,
+                    legal_case.title,  # type: ignore[list-item]
+                    legal_case.facts_summary,  # type: ignore[list-item]
+                    legal_case.court_opinion,  # type: ignore[list-item]
                     " ".join(legal_case.case_category_texts or []),
                     " ".join(legal_case.keywords or []),
                 ],

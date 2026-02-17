@@ -39,4 +39,5 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
-settings = Settings()
+# mypy doesn't recognize pydantic-settings reads from env vars at runtime
+settings = Settings()  # type: ignore[call-arg]

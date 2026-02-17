@@ -139,15 +139,15 @@ class LegalCase(Base):
         Combine relevant fields into a single text for embedding generation.
         Prioritizes facts and court opinion for semantic similarity.
         """
-        parts = []
+        parts: list[str] = []
         if self.title:
-            parts.append(self.title)
+            parts.append(self.title)  # type: ignore[arg-type]
         if self.facts_summary:
-            parts.append(self.facts_summary)
+            parts.append(self.facts_summary)  # type: ignore[arg-type]
         if self.court_opinion:
-            parts.append(self.court_opinion)
+            parts.append(self.court_opinion)  # type: ignore[arg-type]
         if self.case_category_texts:
-            parts.append(" ".join(self.case_category_texts))  # type: ignore[arg-type]
+            parts.append(" ".join(self.case_category_texts))
         if self.keywords:
             parts.append(" ".join(self.keywords))
         return "\n".join(parts)

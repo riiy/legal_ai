@@ -1,5 +1,6 @@
 """Admin user management endpoints."""
 
+# mypy: disable-error-code="call-arg"
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession

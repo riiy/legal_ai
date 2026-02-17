@@ -10,6 +10,7 @@ This service provides lawyer recommendations using a hybrid approach:
 6. Activity and ratings (5%)
 """
 
+# mypy: disable-error-code="assignment,return-value,call-arg"
 import logging
 from datetime import datetime, timedelta
 

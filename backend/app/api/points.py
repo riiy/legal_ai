@@ -77,7 +77,7 @@ async def create_user_invitation(
     if data.invitee_type not in ["user", "lawyer"]:
         raise HTTPException(status_code=400, detail="邀请类型必须是 user 或 lawyer")
 
-    invitation = await point_service.generate_invitation_code("user", current_user.id, data.invitee_type, db)
+    invitation = await point_service.generate_invitation_code("user", current_user.id, data.invitee_type, db)  # type: ignore[arg-type]
     # Eagerly access attributes BEFORE commit (commit expires objects)
     response = {
         "code": invitation.code,
@@ -153,7 +153,7 @@ async def create_lawyer_invitation(
     if data.invitee_type not in ["user", "lawyer"]:
         raise HTTPException(status_code=400, detail="邀请类型必须是 user 或 lawyer")
 
-    invitation = await point_service.generate_invitation_code("lawyer", current_lawyer.id, data.invitee_type, db)
+    invitation = await point_service.generate_invitation_code("lawyer", current_lawyer.id, data.invitee_type, db)  # type: ignore[arg-type]
     # Eagerly access attributes BEFORE commit (commit expires objects)
     response = {
         "code": invitation.code,

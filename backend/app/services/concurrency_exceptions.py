@@ -265,11 +265,11 @@ class MaxRetriesExceededError(PointsSystemError):
         retry_count: int | None = None,
         last_error: Exception | None = None,
     ):
-        context = {}
+        context: dict[str, str] = {}
         if operation_name:
             context["operation_name"] = operation_name
         if retry_count is not None:
-            context["retry_count"] = retry_count
+            context["retry_count"] = str(retry_count)
         if last_error:
             context["last_error_type"] = type(last_error).__name__
             context["last_error_message"] = str(last_error)

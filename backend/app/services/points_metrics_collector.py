@@ -234,6 +234,7 @@ class PointsMetricsCollector:
         discrepancy_amount = abs(expected_balance - actual_balance)
 
         # Determine severity
+        severity: Literal["warning", "critical"]
         if discrepancy_amount >= self.alert_thresholds["critical_discrepancy_threshold"]:
             severity = "critical"
         elif discrepancy_amount >= self.alert_thresholds["balance_discrepancy_threshold"]:

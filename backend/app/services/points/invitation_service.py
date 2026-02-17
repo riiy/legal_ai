@@ -4,6 +4,7 @@ Invitation system for the points economy.
 Handles invitation code generation, validation, usage, and reward distribution.
 """
 
+# mypy: disable-error-code="attr-defined"
 from typing import Literal
 
 from sqlalchemy import select

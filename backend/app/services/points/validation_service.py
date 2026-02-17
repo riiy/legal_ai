@@ -5,6 +5,7 @@ Handles overdraft settings, balance constraint checks, and
 operation pre-validation.
 """
 
+# mypy: disable-error-code="arg-type"
 from typing import Literal
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -156,7 +157,7 @@ class ValidationMixin(PointsBase):
         if account_type == "user":
             account = await self.get_user_account(account_id, db)
         else:
-            account = await self.get_lawyer_account(account_id, db)
+            account = await self.get_lawyer_account(account_id, db)  # type: ignore[assignment]
 
         if not account:
             return {"valid": False, "error": f"{account_type.title()} account not found", "account_exists": False}

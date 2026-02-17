@@ -21,11 +21,11 @@ class LawyerBase(BaseModel):
 
 class LawyerCreate(LawyerBase):
     password: str
-    name: str | None = None
-    law_firm: str | None = Field(None, alias="lawFirm")
-    license_number: str | None = Field(None, alias="licenseNumber")
-    phone: str | None = None
-    specialties: list[str] | None = None
+    name: str | None = None  # type: ignore[assignment]
+    law_firm: str | None = Field(None, alias="lawFirm")  # type: ignore[assignment]
+    license_number: str | None = Field(None, alias="licenseNumber")  # type: ignore[assignment]
+    phone: str | None = None  # type: ignore[assignment]
+    specialties: list[str] | None = None  # type: ignore[assignment]
 
 
 class LawyerLogin(BaseModel):

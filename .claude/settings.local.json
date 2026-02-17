@@ -10,7 +10,11 @@
       "Bash(read_file:*)",
       "Bash(uv sync)",
       "Bash(uv run alembic upgrade:*)",
-      "Bash(uv run alembic revision:*)"
+      "Bash(uv run alembic revision:*)",
+      "Bash(uv run ruff format:*)",
+      "Bash(uv run ruff check:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
     ]
   }
 }

@@ -10,6 +10,7 @@ interface Message {
   role: 'user' | 'assistant';
   content: string;
   suggestedReplies?: string[];
+  replyType?: 'single' | 'multiple'; // Added for multi-select functionality
 }
 
 interface ProblemDescriptionProps {
@@ -30,6 +31,9 @@ export function ProblemDescription({
   const { session, logout } = useAuth();
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [selectedReplies, setSelectedReplies] = useState<
+    Record<string, Set<string>>
+  >({});
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Voice input state
@@ -155,6 +159,7 @@ export function ProblemDescription({
         role: 'assistant',
         content: data.response,
         suggestedReplies: data.suggested_replies,
+        replyType: data.reply_type || 'single', // Default to 'single' if not provided
       };
       onUpdateConversation([...newConversation, assistantMessage]);
     } catch (error) {
@@ -176,6 +181,102 @@ export function ProblemDescription({
     }
   };
 
+  const handleToggleReply = (
+    messageId: string,
+    reply: string,
+    isDisabled: boolean,
+  ) => {
+    if (isDisabled) return;
+
+    setSelectedReplies(prev => {
+      const currentSelections = new Set(prev[messageId]);
+
+      if (currentSelections.has(reply)) {
+        currentSelections.delete(reply);
+      } else {
+        currentSelections.add(reply);
+      }
+
+      return {
+        ...prev,
+        [messageId]: currentSelections,
+      };
+    });
+  };
+
+  const handleSendSelectedReplies = async (messageIndex: number) => {
+    const message = conversation[messageIndex];
+    if (!message || !message.suggestedReplies) return;
+
+    const messageId = `${messageIndex}-0`; // Using first index for the group
+    const selected = Array.from(selectedReplies[messageId] || []);
+
+    if (selected.length === 0) return;
+
+    // Join selected replies with commas or another separator
+    const combinedReply = selected.join(', ');
+
+    // 1. Ensure case exists
+    let activeCaseId = caseId;
+    if (!activeCaseId) {
+      return;
+    }
+
+    const userMessage: Message = { role: 'user', content: combinedReply };
+    const newConversation = [...conversation, userMessage];
+    onUpdateConversation(newConversation);
+    setInput('');
+    setIsTyping(true);
+
+    // Clear selections after sending
+    setSelectedReplies(prev => {
+      const newState = { ...prev };
+      delete newState[messageId];
+      return newState;
+    });
+
+    try {
+      const response = await fetch(
+        `${API_BASE}/api/cases/${activeCaseId}/chat`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session?.access_token}`,
+          },
+          body: JSON.stringify({ message: combinedReply }),
+        },
+      );
+
+      if (response.status === 401) {
+        logout();
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error('Chat request failed');
+      }
+
+      const data = await response.json();
+      const assistantMessage: Message = {
+        role: 'assistant',
+        content: data.response,
+        suggestedReplies: data.suggested_replies,
+        replyType: data.reply_type || 'single', // Default to 'single' if not provided
+      };
+      onUpdateConversation([...newConversation, assistantMessage]);
+    } catch (error) {
+      console.error('Chat error:', error);
+      const errorMessage: Message = {
+        role: 'assistant',
+        content: '抱歉，我遇到了一些问题。请稍后再试。',
+      };
+      onUpdateConversation([...newConversation, errorMessage]);
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
   const handleQuickReply = async (reply: string) => {
     // 1. Ensure case exists (logic duplicated from handleSend, but slightly simplified)
     let activeCaseId = caseId;
@@ -191,6 +292,9 @@ export function ProblemDescription({
     onUpdateConversation(newConversation);
     setInput('');
     setIsTyping(true);
+
+    // Clear any selections when sending a single reply
+    setSelectedReplies({});
 
     try {
       const response = await fetch(
@@ -219,6 +323,7 @@ export function ProblemDescription({
         role: 'assistant',
         content: data.response,
         suggestedReplies: data.suggested_replies,
+        replyType: data.reply_type || 'single', // Default to 'single' if not provided
       };
       onUpdateConversation([...newConversation, assistantMessage]);
     } catch (error) {
@@ -310,17 +415,59 @@ export function ProblemDescription({
                       您可以点击快速回复：
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      {message.suggestedReplies.map((reply, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => handleQuickReply(reply)}
-                          disabled={isTyping}
-                          className="px-3 py-1.5 text-xs md:text-sm bg-blue-50 text-blue-400 rounded-full hover:bg-blue-100 hover:text-blue-600 transition-colors border border-blue-100 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {reply}
-                        </button>
-                      ))}
+                      {message.suggestedReplies.map((reply, idx) => {
+                        const messageId = `${index}-${idx}`;
+                        const isSelected =
+                          selectedReplies[messageId]?.has(reply) || false;
+
+                        if (message.replyType === 'multiple') {
+                          // Multiple selection mode - use checkboxes/toggle buttons
+                          return (
+                            <button
+                              key={idx}
+                              onClick={() =>
+                                handleToggleReply(messageId, reply, isTyping)
+                              }
+                              disabled={isTyping}
+                              className={`px-3 py-1.5 text-xs md:text-sm rounded-full transition-colors border ${
+                                isSelected
+                                  ? 'bg-blue-500 text-white border-blue-600'
+                                  : 'bg-blue-50 text-blue-400 border-blue-100 hover:bg-blue-100 hover:text-blue-600'
+                              } disabled:opacity-50 disabled:cursor-not-allowed`}
+                            >
+                              {reply}
+                            </button>
+                          );
+                        } else {
+                          // Single selection mode - traditional buttons
+                          return (
+                            <button
+                              key={idx}
+                              onClick={() => handleQuickReply(reply)}
+                              disabled={isTyping}
+                              className="px-3 py-1.5 text-xs md:text-sm bg-blue-50 text-blue-400 rounded-full hover:bg-blue-100 hover:text-blue-600 transition-colors border border-blue-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              {reply}
+                            </button>
+                          );
+                        }
+                      })}
                     </div>
+                    {message.replyType === 'multiple' && (
+                      <div className="mt-2">
+                        <button
+                          onClick={() => handleSendSelectedReplies(index)}
+                          disabled={
+                            isTyping ||
+                            !selectedReplies[`${index}-0`] ||
+                            selectedReplies[`${index}-0`].size === 0
+                          }
+                          className="px-3 py-1.5 text-xs bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          发送选择
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
             </div>

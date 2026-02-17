@@ -142,7 +142,7 @@ async def test_chat_uses_prompt_service():
         await service.chat([], context="Test Context")
 
         # Verify load_versioned_prompt was called
-        mock_prompt_service.load_versioned_prompt.assert_called_with("chat_system", "v2")
+        mock_prompt_service.load_versioned_prompt.assert_called_with("chat_system", "v4")
 
         # Verify prompt content was rendered
         call_args = mock_client.chat.completions.create.call_args

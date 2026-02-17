@@ -128,7 +128,9 @@ async def chat_with_case(
     # Call AI
     # Construct context from case data if needed, or just pass history
     # We might want to summarize context if long, but for now pass history
-    ai_response_text, suggested_replies, tokens_used = await ai_service.chat_with_tokens(current_conversation)
+    ai_response_text, suggested_replies, tokens_used, reply_type = await ai_service.chat_with_tokens(
+        current_conversation
+    )
 
     # 扣除积分（基于token消耗，1积分=1000token）
     if tokens_used > 0:
@@ -165,6 +167,7 @@ async def chat_with_case(
     return {
         "response": ai_response_text,
         "suggested_replies": suggested_replies,
+        "reply_type": reply_type,
         "history": current_conversation,
         "tokens_used": tokens_used,
         "points_balance": new_balance,

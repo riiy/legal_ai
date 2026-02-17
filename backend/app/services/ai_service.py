@@ -190,22 +190,22 @@ class AIService:
     async def chat(self, history: list, context: str = "") -> str:
         if len(history) > 10:
             history = history[-10:]
-        response_text, _, _ = await self.chat_with_tokens(history, context)
+        response_text, _, _, _ = await self.chat_with_tokens(history, context)
         return response_text
 
-    async def chat_with_tokens(self, history: list, context: str = "") -> tuple[str, list[str], int]:
+    async def chat_with_tokens(self, history: list, context: str = "") -> tuple[str, list[str], int, str]:
         """
         Conducts a guided conversation using versioned prompts.
-        Returns: (response_text, suggested_replies, tokens_used)
+        Returns: (response_text, suggested_replies, tokens_used, reply_type)
         """
         if not self.client:
-            return f"AI Service ({self.provider}) not configured.", [], 0
+            return f"AI Service ({self.provider}) not configured.", [], 0, "single"
 
         try:
             # We pass history to _render_and_generate which will handle the message chain
             content, tokens = await self._render_and_generate(
                 "chat_system",
-                "v3",
+                "v4",
                 {"context": context},
                 history=history,
                 response_format="json_object",
@@ -215,17 +215,26 @@ class AIService:
             if isinstance(content, dict):
                 response_text = content.get("response", "")
                 suggested_replies = content.get("suggested_replies", [])
+                reply_type = content.get("reply_type", "single")  # Default to single if not provided
                 # Ensure suggested_replies is a list of strings
                 if not isinstance(suggested_replies, list):
                     suggested_replies = []
-                return response_text, suggested_replies, tokens
+                # Validate reply_type value
+                if reply_type not in ["single", "multiple"]:
+                    reply_type = "single"  # Default fallback
+                return response_text, suggested_replies, tokens, reply_type
 
             # Fallback if response wasn't parsed as dict (shouldn't happen with response_format="json_object")
-            return str(content), [], tokens
+            return str(content), [], tokens, "single"
 
         except Exception as e:
             logger.error(f"Chat Error: {e}")
-            return "Sorry, I am having trouble connecting to the legal brain right now. Please try again.", [], 0
+            return (
+                "Sorry, I am having trouble connecting to the legal brain right now. Please try again.",
+                [],
+                0,
+                "single",
+            )
 
     def extract_win_rate(self, win_rate_str: str) -> int | None:
         """

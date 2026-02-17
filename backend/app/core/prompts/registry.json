@@ -1,6 +1,6 @@
 {
   "project": "AI Legal Assistant",
-  "last_updated": "2026-02-13T09:46:22.667058Z",
+  "last_updated": "2026-02-16T11:54:42.641779Z",
   "prompts": {
     "case_analysis": {
       "latest_version": "3.0.0",
@@ -90,7 +90,7 @@
       ]
     },
     "chat_system": {
-      "latest_version": "3.0.0",
+      "latest_version": "4.0.0",
       "history": [
         {
           "version": "1.0.0",
@@ -117,6 +117,17 @@
           "author": "AI Agent",
           "commit_sha": "61cc79c5b3d4295011046017da156dde21dcde91",
           "change_log": "Support JSON output and suggested replies for quick reply feature",
+          "metrics": {
+            "json_parsing_success": 1.0
+          }
+        },
+        {
+          "version": "4.0.0",
+          "file": "chat_system_v4.yaml",
+          "timestamp": "2026-02-16T00:00:00Z",
+          "author": "AI Agent",
+          "commit_sha": "377ffde61ddd203d6ebb63f0293051ecca46f1ac",
+          "change_log": "Add reply_type field to support single or multiple selection for quick replies",
           "metrics": {
             "json_parsing_success": 1.0
           }

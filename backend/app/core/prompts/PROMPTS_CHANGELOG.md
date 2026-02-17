@@ -1,5 +1,5 @@
 # 提示词变更日志 (Prompt Engineering Changelog)
-*最后更新时间: 2026-02-13 17:46:22*
+*最后更新时间: 2026-02-16 19:54:42*
 
 本文档由 `scripts/sync_prompts.py` 自动从 `registry.json` 生成。请勿手动编辑。
 
@@ -32,10 +32,11 @@
 
 
 ## Chat System
-**当前版本:** `3.0.0`
+**当前版本:** `4.0.0`
 
 | 版本 | 日期 | 作者 | 变更说明 | Git Commit | 指标 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| 4.0.0 | 2026-02-16 | AI Agent | Add reply_type field to support single or multiple selection for quick replies | `377ffde` | json_parsing_success: 1.0 |
 | 3.0.0 | 2026-02-13 | AI Agent | Support JSON output and suggested replies for quick reply feature | `61cc79c` | json_parsing_success: 1.0 |
 | 2.0.0 | 2026-02-12 | AI Agent | Migration of rich legal logic and examples from legacy prompts.yaml | `569c0a8` | legal_depth: enhanced |
 | 1.0.0 | 2026-02-12 | AI Agent | Initial structured frame | `N/A` | - |

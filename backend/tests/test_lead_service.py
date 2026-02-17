@@ -2,9 +2,9 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Case, Lawyer, LawyerLead, User  # type: ignore[import-not-found]
-from app.services.lead_service import LeadService  # type: ignore[import-not-found]
-from app.services.point_service import point_service  # type: ignore[import-not-found]
+from app.models import Case, Lawyer, LawyerLead, User
+from app.services.lead_service import LeadService
+from app.services.point_service import point_service
 
 
 @pytest.fixture

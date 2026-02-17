@@ -5,20 +5,13 @@ This module defines the database model for storing legal case documents
 with support for both full-text search (TSVECTOR) and semantic search (pgvector).
 """
 
+from pgvector.sqlalchemy import Vector  # type: ignore[import-untyped]
 from sqlalchemy import JSON, Column, Date, Index, String, Text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 
 from app.database import Base, generate_uuid
 
-# Try to import pgvector, but make it optional for testing
-try:
-    from pgvector.sqlalchemy import Vector  # type: ignore[import-untyped]
-
-    PGVECTOR_AVAILABLE = True
-except ImportError:
-    # Fallback for environments without pgvector
-    Vector = None
-    PGVECTOR_AVAILABLE = False
+PGVECTOR_AVAILABLE = True
 
 
 class LegalCase(Base):

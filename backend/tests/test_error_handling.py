@@ -16,7 +16,7 @@ from sqlalchemy.exc import (
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.concurrency_exceptions import (  # type: ignore[import-not-found]
+from app.services.concurrency_exceptions import (
     ConcurrencyConflictError,
     DatabaseConnectionError,
     DataIntegrityError,
@@ -29,8 +29,8 @@ from app.services.concurrency_exceptions import (  # type: ignore[import-not-fou
     classify_database_error,
     handle_points_operation_error,
 )
-from app.services.error_handler import PointsErrorHandler  # type: ignore[import-not-found]
-from app.services.transaction_manager import RetryConfig, TransactionManager  # type: ignore[import-not-found]
+from app.services.error_handler import PointsErrorHandler
+from app.services.transaction_manager import RetryConfig, TransactionManager
 
 
 class TestErrorClassification:

@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from app.schemas import RecommendRequest  # type: ignore[import-not-found]
+from app.schemas import RecommendRequest
 
 
 def test_recommend_request_valid():

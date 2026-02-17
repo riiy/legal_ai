@@ -89,3 +89,8 @@ exclude = ["alembic/versions"]
 module = "tests.*"
 disallow_untyped_defs = false
 disallow_incomplete_defs = false
+
+[[tool.mypy.overrides]]
+module = "pgvector.*"
+ignore_missing_imports = true
+follow_untyped_imports = true

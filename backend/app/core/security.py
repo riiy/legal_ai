@@ -8,8 +8,8 @@ from datetime import UTC, datetime, timedelta
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt  # type: ignore[import-untyped]
-from passlib.context import CryptContext  # type: ignore[import-untyped]
+from jose import JWTError, jwt
+from passlib.context import CryptContext
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -100,9 +100,9 @@ async def get_current_user_from_token(token: str = Depends(oauth2_scheme), db: A
     )
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[ALGORITHM])
-        email: str = payload.get("sub")
-        role: str = payload.get("role")
-        if email is None:
+        email: str = payload.get("sub")  # type: ignore
+        role: str = payload.get("role")  # type: ignore
+        if not email:
             raise credentials_exception
     except JWTError:
         raise credentials_exception

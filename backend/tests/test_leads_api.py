@@ -3,8 +3,8 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Lawyer  # type: ignore[import-not-found]
-from tests.auth_helper import register_and_login  # type: ignore[import-not-found]
+from app.models import Lawyer
+from tests.auth_helper import register_and_login
 
 
 async def register_and_login_lawyer(client: AsyncClient, session: AsyncSession, email: str, password: str):

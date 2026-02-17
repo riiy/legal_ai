@@ -1,6 +1,7 @@
 import datetime
 from typing import Any
 
+from pgvector.sqlalchemy import Vector  # type: ignore[import-untyped]
 from sqlalchemy import (
     DateTime,
     ForeignKey,
@@ -12,14 +13,7 @@ from sqlalchemy.sql import func
 
 from app.database import Base, generate_uuid
 
-# Try to import pgvector, but make it optional for testing
-try:
-    from pgvector.sqlalchemy import Vector  # type: ignore[import-untyped]
-
-    PGVECTOR_AVAILABLE = True
-except ImportError:
-    Vector = None
-    PGVECTOR_AVAILABLE = False
+PGVECTOR_AVAILABLE = True
 
 
 class LawyerLead(Base):

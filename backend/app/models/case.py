@@ -55,10 +55,10 @@ class CaseTag(Base):
 
     __tablename__ = "case_tags"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=generate_uuid, index=True)
     name: Mapped[str] = mapped_column(String, nullable=False, index=True)
     origin_name: Mapped[str] = mapped_column(String, nullable=False)  # Stores "[1] Name"
-    parent_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("case_tags.id"), nullable=True, index=True)
+    parent_id: Mapped[str | None] = mapped_column(String, ForeignKey("case_tags.id"), nullable=True, index=True)
     level: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 

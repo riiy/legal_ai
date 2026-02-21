@@ -37,6 +37,7 @@ dev = [
     "mypy>=1.14.0",
     "types-PyYAML",
     "pre-commit>=4.5.1",
+    "pytest-cov>=7.0.0",
 ]
 
 [tool.ruff]

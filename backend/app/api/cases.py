@@ -30,7 +30,13 @@ async def create_or_update_case(
             existing_case.conversation = case_data.conversation
             existing_case.evidence = case_data.evidence
             existing_case.evidence_checklist = case_data.evidence_checklist
-            existing_case.status = case_data.status
+            # Only update status if it's moving forward, never regress
+            # (e.g. don't overwrite "analyzed" with default "draft")
+            STATUS_ORDER = {"draft": 0, "analyzing": 1, "analyzed": 2, "completed": 3}
+            current_rank = STATUS_ORDER.get(existing_case.status, 0)
+            new_rank = STATUS_ORDER.get(case_data.status, 0)
+            if new_rank >= current_rank:
+                existing_case.status = case_data.status
             # created_at/updated_at handled by DB/ORM
 
             db.add(existing_case)

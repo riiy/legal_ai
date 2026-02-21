@@ -23,6 +23,7 @@ dependencies = [
     "sqlalchemy>=2.0.46",
     "uvicorn>=0.40.0",
     "jinja2>=3.1.6",
+    "python-multipart>=0.0.22",
 ]
 
 [dependency-groups]
@@ -35,6 +36,7 @@ dev = [
     "ruff>=0.9.0",
     "mypy>=1.14.0",
     "types-PyYAML",
+    "pre-commit>=4.5.1",
 ]
 
 [tool.ruff]

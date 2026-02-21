@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     SMTP_FROM_EMAIL: str | None = None
     SMTP_TLS: bool = True
 
+    # File Upload Settings
+    UPLOAD_DIR: str = "uploads"
+    MAX_UPLOAD_SIZE_MB: int = 10
+
     # 环境配置
     ENVIRONMENT: str = "development"  # development | production
 

@@ -3,6 +3,7 @@ from app.models.case import Case, CaseTag
 from app.models.comment import CaseComment
 from app.models.lawyer_features import LawyerClassicCase, LawyerLead
 from app.models.legal_case import LegalCase
+from app.models.messaging import Conversation, Message
 from app.models.point import (
     CasePointUsage,
     DailyCheckin,
@@ -29,6 +30,7 @@ __all__ = [
     "CaseComment",
     "CasePointUsage",
     "CaseTag",
+    "Conversation",
     "DailyCheckin",
     "EmailLog",
     "Feedback",
@@ -41,6 +43,7 @@ __all__ = [
     "LawyerLead",
     "LawyerPointAccount",
     "LegalCase",
+    "Message",
     "PointTransaction",
     "SystemSetting",
     "SystemSettingLog",

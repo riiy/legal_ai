@@ -1,5 +1,5 @@
 import { useAuth } from '../../contexts/AuthContext';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import {
   User,
   Mail,
@@ -15,12 +15,16 @@ import {
   X,
   MoreVertical,
   Check,
+  MessageCircle,
 } from 'lucide-react';
 import { PointsDisplay } from '../../components/shared/PointsDisplay';
 import { DailyCheckin } from './DailyCheckin';
 import { InvitePage } from '../auth/InvitePage';
 import { Skeleton } from '../../components/ui/skeleton';
 import { CaseComments } from './CaseComments';
+import { ConversationList } from '../../components/shared/ConversationList';
+import { ChatThread } from '../../components/shared/ChatThread';
+import { useConversations, useChat } from '../../hooks/useMessages';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,6 +33,7 @@ import {
 } from '../../components/ui/dropdown-menu';
 
 import { CaseData } from '../../hooks/useCases';
+import type { ConversationData } from '../../types/messaging';
 
 interface UserProfileProps {
   onLoadCase: (caseData: any) => void;
@@ -47,11 +52,38 @@ export function UserProfile({
   cases,
   isLoading,
 }: UserProfileProps) {
-  const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'cases' | 'points'>('cases');
+  const { user, session } = useAuth();
+  const [activeTab, setActiveTab] = useState<'cases' | 'points' | 'messages'>(
+    'cases',
+  );
   const [filter, setFilter] = useState<'all' | 'draft' | 'completed'>('all');
   const [selectedCaseForComments, setSelectedCaseForComments] =
     useState<CaseData | null>(null);
+  const [selectedConversation, setSelectedConversation] =
+    useState<ConversationData | null>(null);
+
+  // Messaging hooks
+  const {
+    conversations,
+    totalUnread,
+    isLoading: convLoading,
+  } = useConversations('user', session?.access_token ?? null);
+
+  const {
+    messages: chatMessages,
+    isLoading: chatLoading,
+    sendMessage,
+    uploadFile,
+    markAsRead,
+  } = useChat(
+    selectedConversation?.id ?? null,
+    'user',
+    session?.access_token ?? null,
+  );
+
+  const handleMarkAsRead = useCallback(() => {
+    markAsRead();
+  }, [markAsRead]);
 
   const getCaseTitle = (caseItem: CaseData) => {
     // Priority 0: Explicitly set title
@@ -167,6 +199,25 @@ export function UserProfile({
             <Coins className="w-4 h-4" />
             积分中心
             {activeTab === 'points' && (
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white rounded-t-full" />
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab('messages')}
+            className={`pb-3 font-medium transition-colors relative flex items-center gap-2 whitespace-nowrap ${
+              activeTab === 'messages'
+                ? 'text-white'
+                : 'text-blue-200 hover:text-white'
+            }`}
+          >
+            <MessageCircle className="w-4 h-4" />
+            消息
+            {totalUnread > 0 && (
+              <span className="min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-semibold rounded-full flex items-center justify-center px-1">
+                {totalUnread > 99 ? '99+' : totalUnread}
+              </span>
+            )}
+            {activeTab === 'messages' && (
               <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white rounded-t-full" />
             )}
           </button>
@@ -394,6 +445,46 @@ export function UserProfile({
               ))
             )}
           </div>
+        </div>
+      ) : activeTab === 'messages' ? (
+        /* Messages Tab */
+        <div
+          className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
+          style={{ minHeight: '500px' }}
+        >
+          {selectedConversation ? (
+            <div style={{ height: '600px' }}>
+              <ChatThread
+                messages={chatMessages}
+                isLoading={chatLoading}
+                currentUserId={user?.id || ''}
+                currentUserType="user"
+                partnerName={selectedConversation.lawyerName}
+                onSend={sendMessage}
+                onUpload={uploadFile}
+                onMarkAsRead={handleMarkAsRead}
+                onBack={() => setSelectedConversation(null)}
+              />
+            </div>
+          ) : (
+            <div className="p-6">
+              <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-4">
+                <MessageCircle className="w-5 h-5" />
+                我的消息
+                {totalUnread > 0 && (
+                  <span className="text-sm text-gray-500">
+                    ({totalUnread} 条未读)
+                  </span>
+                )}
+              </h3>
+              <ConversationList
+                conversations={conversations}
+                isLoading={convLoading}
+                role="user"
+                onSelect={conv => setSelectedConversation(conv)}
+              />
+            </div>
+          )}
         </div>
       ) : (
         /* Points Tab */

@@ -18,6 +18,7 @@ from app.api import (
     lawyer_classic_cases,
     leads,
     legal_cases,
+    messages,
     meta,
     points,
     public,
@@ -86,6 +87,16 @@ app.include_router(lawyer_classic_cases.router, prefix="/api")
 app.include_router(lawyer_classic_cases.public_router, prefix="/api")
 app.include_router(legal_cases.router, prefix="/api")
 app.include_router(feedback.router, prefix="/api")
+app.include_router(messages.router, prefix="/api")
+
+# Static file serving for uploads
+import os
+
+from fastapi.staticfiles import StaticFiles
+
+upload_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "uploads")
+os.makedirs(upload_dir, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=upload_dir), name="uploads")
 
 
 @app.get("/")

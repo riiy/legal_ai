@@ -1,5 +1,5 @@
 import { useLawyerAuth } from '../../contexts/LawyerAuthContext';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Briefcase,
   Mail,
@@ -25,6 +25,7 @@ import {
   Eye,
   MessageSquare,
   Clock,
+  MessageCircle,
 } from 'lucide-react';
 import { PointsDisplay } from '../../components/shared/PointsDisplay';
 import { LawyerRecharge } from './LawyerRecharge';
@@ -38,9 +39,13 @@ import { CaseComments } from '../user/CaseComments';
 import { LawyerClassicCases } from './LawyerClassicCases';
 import { MarkdownRenderer } from '../../components/shared/MarkdownRenderer';
 import { SimilarCases } from '../user/SimilarCases';
+import { ConversationList } from '../../components/shared/ConversationList';
+import { ChatThread } from '../../components/shared/ChatThread';
+import { useConversations, useChat } from '../../hooks/useMessages';
+import type { ConversationData } from '../../types/messaging';
 
 export function LawyerDashboard() {
-  const { lawyer, logout, updateProfile } = useLawyerAuth();
+  const { lawyer, logout, updateProfile, session } = useLawyerAuth();
   const {
     cases,
     leads,
@@ -48,13 +53,44 @@ export function LawyerDashboard() {
     unlockDetail,
     getCaseDetail,
     unlockLead,
+    unlockContact,
+    fetchCases,
   } = useLawyerCases();
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'points' | 'profile' | 'classic-cases'
+    'overview' | 'points' | 'profile' | 'classic-cases' | 'messages'
   >('overview');
   const [isEditing, setIsEditing] = useState(false);
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const [caseDetail, setCaseDetail] = useState<any | null>(null);
+  const [selectedConversation, setSelectedConversation] =
+    useState<ConversationData | null>(null);
+
+  // Messaging hooks
+  const {
+    conversations,
+    totalUnread,
+    isLoading: convLoading,
+    createConversation,
+  } = useConversations(
+    'lawyer',
+    lawyer ? ((session as any)?.access_token ?? null) : null,
+  );
+
+  const {
+    messages: chatMessages,
+    isLoading: chatLoading,
+    sendMessage,
+    uploadFile,
+    markAsRead,
+  } = useChat(
+    selectedConversation?.id ?? null,
+    'lawyer',
+    lawyer ? ((session as any)?.access_token ?? null) : null,
+  );
+
+  const handleMarkAsRead = useCallback(() => {
+    markAsRead();
+  }, [markAsRead]);
 
   const [editForm, setEditForm] = useState({
     name: '',
@@ -92,6 +128,22 @@ export function LawyerDashboard() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : '获取详情失败');
       setSelectedCaseId(null);
+    }
+  };
+
+  const handleStartChat = async () => {
+    if (!selectedCaseId) return;
+    try {
+      const conv = await createConversation(selectedCaseId);
+      if (conv) {
+        setSelectedCaseId(null);
+        setCaseDetail(null);
+        setSelectedConversation(conv);
+        setActiveTab('messages');
+        toast.success('对话已创建');
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '创建对话失败');
     }
   };
 
@@ -231,6 +283,22 @@ export function LawyerDashboard() {
             >
               <Award className="w-4 h-4" />
               经典案例
+            </button>
+            <button
+              onClick={() => setActiveTab('messages')}
+              className={`py-3 md:py-4 border-b-2 font-medium transition-colors flex items-center gap-2 whitespace-nowrap ${
+                activeTab === 'messages'
+                  ? 'border-indigo-600 text-indigo-600'
+                  : 'border-transparent text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              <MessageCircle className="w-4 h-4" />
+              消息
+              {totalUnread > 0 && (
+                <span className="min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-semibold rounded-full flex items-center justify-center px-1">
+                  {totalUnread > 99 ? '99+' : totalUnread}
+                </span>
+              )}
             </button>
           </div>
         </div>
@@ -506,13 +574,60 @@ export function LawyerDashboard() {
                               积分)
                             </button>
                           ) : (
-                            <button
-                              onClick={() => handleViewDetail(c.id)}
-                              className="flex-1 md:flex-none justify-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center gap-2"
-                            >
-                              <Eye className="w-4 h-4" />
-                              查看详情
-                            </button>
+                            <>
+                              <button
+                                onClick={() => handleViewDetail(c.id)}
+                                className="flex-1 md:flex-none justify-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center gap-2"
+                              >
+                                <Eye className="w-4 h-4" />
+                                查看详情
+                              </button>
+                              {c.contact_unlocked ? (
+                                <button
+                                  onClick={async () => {
+                                    try {
+                                      const conv = await createConversation(
+                                        c.id,
+                                      );
+                                      if (conv) {
+                                        setSelectedConversation(conv);
+                                        setActiveTab('messages');
+                                        toast.success('对话已创建');
+                                      }
+                                    } catch (err) {
+                                      toast.error(
+                                        err instanceof Error
+                                          ? err.message
+                                          : '创建对话失败',
+                                      );
+                                    }
+                                  }}
+                                  className="flex-1 md:flex-none justify-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm flex items-center gap-2"
+                                >
+                                  <MessageCircle className="w-4 h-4" />
+                                  发起对话
+                                </button>
+                              ) : (
+                                <button
+                                  onClick={async () => {
+                                    try {
+                                      const result = await unlockContact(c.id);
+                                      toast.success(result.message);
+                                    } catch (err) {
+                                      toast.error(
+                                        err instanceof Error
+                                          ? err.message
+                                          : '解锁失败',
+                                      );
+                                    }
+                                  }}
+                                  className="flex-1 md:flex-none justify-center px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors text-sm flex items-center gap-2"
+                                >
+                                  <Phone className="w-4 h-4" />
+                                  解锁联系方式
+                                </button>
+                              )}
+                            </>
                           )}
                         </div>
                       </div>
@@ -844,6 +959,47 @@ export function LawyerDashboard() {
         )}
 
         {activeTab === 'classic-cases' && <LawyerClassicCases />}
+
+        {activeTab === 'messages' && (
+          <div
+            className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
+            style={{ minHeight: '500px' }}
+          >
+            {selectedConversation ? (
+              <div style={{ height: '600px' }}>
+                <ChatThread
+                  messages={chatMessages}
+                  isLoading={chatLoading}
+                  currentUserId={lawyer?.id || ''}
+                  currentUserType="lawyer"
+                  partnerName={selectedConversation.userName}
+                  onSend={sendMessage}
+                  onUpload={uploadFile}
+                  onMarkAsRead={handleMarkAsRead}
+                  onBack={() => setSelectedConversation(null)}
+                />
+              </div>
+            ) : (
+              <div className="p-6">
+                <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-4">
+                  <MessageCircle className="w-5 h-5" />
+                  消息中心
+                  {totalUnread > 0 && (
+                    <span className="text-sm text-gray-500">
+                      ({totalUnread} 条未读)
+                    </span>
+                  )}
+                </h3>
+                <ConversationList
+                  conversations={conversations}
+                  isLoading={convLoading}
+                  role="lawyer"
+                  onSelect={conv => setSelectedConversation(conv)}
+                />
+              </div>
+            )}
+          </div>
+        )}
       </main>
 
       {/* Case Detail Modal */}
@@ -861,15 +1017,48 @@ export function LawyerDashboard() {
           >
             <div className="p-6 border-b border-gray-200 flex items-center justify-between">
               <h3 className="text-xl font-semibold text-gray-900">案件详情</h3>
-              <button
-                onClick={() => {
-                  setSelectedCaseId(null);
-                  setCaseDetail(null);
-                }}
-                className="text-gray-500 hover:text-gray-700"
-              >
-                <X className="w-6 h-6" />
-              </button>
+              <div className="flex items-center gap-2">
+                {caseDetail.user_contact ? (
+                  <button
+                    onClick={handleStartChat}
+                    className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    发起对话
+                  </button>
+                ) : (
+                  <button
+                    onClick={async () => {
+                      if (!selectedCaseId) return;
+                      try {
+                        const result = await unlockContact(selectedCaseId);
+                        toast.success(result.message);
+                        // Refresh the case detail to show user_contact
+                        const detail = await getCaseDetail(selectedCaseId);
+                        setCaseDetail(detail);
+                        await fetchCases();
+                      } catch (err) {
+                        toast.error(
+                          err instanceof Error ? err.message : '解锁失败',
+                        );
+                      }
+                    }}
+                    className="flex items-center gap-1.5 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors text-sm font-medium"
+                  >
+                    <Phone className="w-4 h-4" />
+                    解锁联系方式
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    setSelectedCaseId(null);
+                    setCaseDetail(null);
+                  }}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
             </div>
             <div className="p-6 space-y-6">
               {/* Win Rate Banner */}

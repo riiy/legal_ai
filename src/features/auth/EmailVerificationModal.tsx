@@ -20,6 +20,7 @@ interface EmailVerificationModalProps {
     role: string,
     captchaToken: string,
   ) => Promise<void>;
+  initialAutoSend?: boolean;
 }
 
 export function EmailVerificationModal({
@@ -29,12 +30,22 @@ export function EmailVerificationModal({
   role,
   onVerify,
   onRequestCode,
+  initialAutoSend = false,
 }: EmailVerificationModalProps) {
   const [code, setCode] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
   const [isSending, setIsSending] = useState(false);
-  const [countdown, setCountdown] = useState(0);
+  const [countdown, setCountdown] = useState(initialAutoSend ? 60 : 0);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // If initialAutoSend is true, we assume code was just sent.
+  // We can also set a message or toast to inform the user.
+  useEffect(() => {
+    if (initialAutoSend && isOpen) {
+      // Optional: toast.success('验证码已自动发送至您的邮箱');
+    }
+  }, [initialAutoSend, isOpen]);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -55,14 +66,17 @@ export function EmailVerificationModal({
     }
 
     setIsSending(true);
+    setError(null);
     try {
       await onRequestCode(email, role, captchaToken);
       setCountdown(60);
       toast.success('验证码已发送至您的邮箱');
     } catch (error: any) {
       toast.error(error.message || '发送验证码失败，请重试');
+      setError(error.message || '发送验证码失败，请重试');
     } finally {
       setIsSending(false);
+      setCaptchaToken(null);
     }
   };
 
@@ -70,12 +84,19 @@ export function EmailVerificationModal({
     if (code.length !== 6 || isVerifying) return;
 
     setIsVerifying(true);
+    setError(null);
     try {
       await onVerify(code);
       toast.success('验证成功');
       onClose();
     } catch (error: any) {
-      toast.error(error.message || '验证失败，请检查验证码');
+      const errorMsg = error.message || '验证失败，请检查验证码';
+      toast.error(errorMsg);
+      setError(errorMsg);
+      // Optional: clear code on error if you want user to re-type
+      if (errorMsg === '验证码错误') {
+        setCode('');
+      }
     } finally {
       setIsVerifying(false);
     }
@@ -166,14 +187,19 @@ export function EmailVerificationModal({
               style={{
                 width: '100%',
                 display: 'flex',
-                justifyContent: 'center',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '12px',
               }}
               className={`transition-all duration-300 ${countdown > 0 || captchaToken ? 'opacity-100 transform scale-100' : 'opacity-20 transform scale-95 pointer-events-none'}`}
             >
               <InputOTP
                 maxLength={6}
                 value={code}
-                onChange={value => setCode(value)}
+                onChange={value => {
+                  setCode(value);
+                  if (error) setError(null);
+                }}
                 disabled={isVerifying}
               >
                 <InputOTPGroup style={{ gap: '10px' }}>
@@ -187,13 +213,20 @@ export function EmailVerificationModal({
                         fontSize: '24px',
                         fontWeight: '600',
                         borderRadius: '12px',
-                        border: '2px solid #e5e7eb',
-                        backgroundColor: '#f9fafb',
+                        border: `2px solid ${error ? '#ef4444' : '#e5e7eb'}`,
+                        backgroundColor: error ? '#fef2f2' : '#f9fafb',
                       }}
                     />
                   ))}
                 </InputOTPGroup>
               </InputOTP>
+
+              {error && (
+                <div className="flex items-center gap-2 text-sm font-medium text-red-600 bg-red-50 px-4 py-2 rounded-lg border border-red-100 animate-in fade-in slide-in-from-top-2 duration-300">
+                  <ShieldAlert className="h-4 w-4" />
+                  <span>{error}</span>
+                </div>
+              )}
             </div>
 
             <div className="text-sm text-center">

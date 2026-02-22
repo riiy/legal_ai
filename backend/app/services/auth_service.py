@@ -5,12 +5,16 @@ This service consolidates common authentication logic that was previously
 duplicated across user and lawyer endpoints.
 """
 
+import logging
+import random
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.business_rules import VERIFICATION_CODE_EXPIRY_MINUTES
 from app.core.enums import UserRole
 from app.core.exceptions import (
     EmailAlreadyExistsError,
@@ -20,6 +24,7 @@ from app.core.exceptions import (
 )
 from app.core.security import create_access_token, get_password_hash, verify_password
 from app.models import Lawyer, User
+from app.services.email_service import send_verification_email
 from app.services.point_service import point_service
 
 
@@ -97,9 +102,21 @@ async def register_account(
         )
     except Exception as e:
         # If points operation fails, still allow registration but log the error
-        import logging
-
         logging.error(f"Failed to add registration points for {role} {new_account.id}: {str(e)}")
+
+    # Generate and send verification code
+    code = "".join([str(random.randint(0, 9)) for _ in range(6)])
+    expires_at = datetime.now(UTC) + timedelta(minutes=VERIFICATION_CODE_EXPIRY_MINUTES)
+
+    new_account.email_verification_code = code
+    new_account.email_verification_expires_at = expires_at
+    new_account.last_verification_sent_at = datetime.now(UTC)
+
+    # Send verification email
+    try:
+        await send_verification_email(email, code, db=db)
+    except Exception as e:
+        logging.error(f"Failed to send verification email to {email}: {str(e)}")
 
     # Process invitation code if provided
     if invitation_code:
@@ -107,8 +124,6 @@ async def register_account(
             await point_service.use_invitation_code(invitation_code, new_account.id, role, db)  # type: ignore[arg-type]
         except Exception as e:
             # If invitation code processing fails, log but don't fail registration
-            import logging
-
             logging.error(f"Failed to process invitation code {invitation_code} for {role} {new_account.id}: {str(e)}")
 
     await db.commit()

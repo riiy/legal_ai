@@ -195,6 +195,7 @@ async def create_lawyer_conversation(
         raise HTTPException(status_code=404, detail="案件不存在")
 
     try:
+        lawyer_name = current_lawyer.name
         conv = await messaging_service.create_conversation(db, req.case_id, case.user_id, current_lawyer.id)
         await db.commit()
         await db.refresh(conv)
@@ -204,7 +205,7 @@ async def create_lawyer_conversation(
             "user_id": conv.user_id,
             "lawyer_id": conv.lawyer_id,
             "user_name": "",
-            "lawyer_name": current_lawyer.name,
+            "lawyer_name": lawyer_name,
             "status": conv.status,
             "last_message": None,
             "unread_count": 0,

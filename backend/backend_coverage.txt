@@ -1,0 +1,750 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0
+rootdir: /home/wokspc/gh_huajun/Ai/backend
+configfile: pytest.ini
+plugins: hypothesis-6.151.4, cov-7.0.0, anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 216 items
+
+tests/test_admin.py .........                                            [  4%]
+tests/test_admin_users.py EEE..                                          [  6%]
+tests/test_ai_service.py ..........                                      [ 11%]
+tests/test_ai_service_gemini.py .....                                    [ 13%]
+tests/test_ai_service_structured.py .                                    [ 13%]
+tests/test_api_verification.py ..                                        [ 14%]
+tests/test_auth.py ......                                                [ 17%]
+tests/test_bug_fixes.py .........                                        [ 21%]
+tests/test_case_comments.py ......                                       [ 24%]
+tests/test_case_comments_visibility.py .                                 [ 25%]
+tests/test_case_list_enhancement.py .                                    [ 25%]
+tests/test_case_search_service.py ..........FF..                         [ 31%]
+tests/test_case_tags_service.py ...                                      [ 33%]
+tests/test_cases.py ....                                                 [ 35%]
+tests/test_email_service.py .                                            [ 35%]
+tests/test_email_service_v2.py ...                                       [ 37%]
+tests/test_email_verification.py ......                                  [ 39%]
+tests/test_error_handling.py ........................                    [ 50%]
+tests/test_evidence_checklist.py ..                                      [ 51%]
+tests/test_feedback.py .........                                         [ 56%]
+tests/test_lawyer.py ....                                                [ 57%]
+tests/test_lawyer_classic_cases.py ........                              [ 61%]
+tests/test_lawyer_leads.py ..                                            [ 62%]
+tests/test_lead_service.py ...                                           [ 63%]
+tests/test_leads_api.py ...                                              [ 65%]
+tests/test_messaging.py ..........                                       [ 69%]
+tests/test_meta_api.py ..                                                [ 70%]
+tests/test_point_schemas.py ..                                           [ 71%]
+tests/test_points_concurrency_integration.py ......                      [ 74%]
+tests/test_points_concurrency_properties.py sssssssssssssssss            [ 82%]
+tests/test_points_enhanced.py .F.FF......F                               [ 87%]
+tests/test_prompt_loader.py ...                                          [ 89%]
+tests/test_rate_limit.py ...                                             [ 90%]
+tests/test_recommendation_integration.py ..                              [ 91%]
+tests/test_recommendation_logic.py ....                                  [ 93%]
+tests/test_recommendation_schemas.py ...                                 [ 94%]
+tests/test_schemas.py ..                                                 [ 95%]
+tests/test_settings_api.py ...                                           [ 97%]
+tests/test_settings_integration.py ..                                    [ 98%]
+tests/test_settings_service.py .                                         [ 98%]
+tests/test_verdict_generation.py ..                                      [ 99%]
+tests/test_win_rate_model.py .                                           [100%]
+
+==================================== ERRORS ====================================
+__________________ ERROR at setup of test_list_users_as_admin __________________
+
+session = <sqlalchemy.ext.asyncio.session.AsyncSession object at 0x72861cde1650>
+
+    @pytest_asyncio.fixture
+    async def test_users(session):
+        u1 = User(email="user1@test.com", name="User One", hashed_password=get_password_hash("pw"), is_email_verified=True)
+        u2 = User(email="user2@test.com", name="User Two", hashed_password=get_password_hash("pw"), is_email_verified=False)
+        session.add_all([u1, u2])
+        await session.flush()
+
+        # Add a case for u1
+>       c1 = Case(user_id=u1.id, title="Case 1", description="Description")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_admin_users.py:25:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<string>:4: in __init__
+    ???
+.venv/lib/python3.13/site-packages/sqlalchemy/orm/state.py:596: in _initialize_instance
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py:224: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+.venv/lib/python3.13/site-packages/sqlalchemy/orm/state.py:594: in _initialize_instance
+    manager.original_init(*mixed[1:], **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Case(id=None, status=None)>
+kwargs = {'description': 'Description', 'title': 'Case 1', 'user_id': '68c81f22-2148-4450-96ec-8bbfb198bc05'}
+cls_ = <class 'app.models.case.Case'>, k = 'title'
+
+    def _declarative_constructor(self: Any, **kwargs: Any) -> None:
+        """A simple constructor that allows initialization from kwargs.
+
+        Sets attributes on the constructed instance using the names and
+        values in ``kwargs``.
+
+        Only keys that are present as
+        attributes of the instance's class are allowed. These could be,
+        for example, any mapped columns or relationships.
+        """
+        cls_ = type(self)
+        for k in kwargs:
+            if not hasattr(cls_, k):
+>               raise TypeError(
+                    "%r is an invalid keyword argument for %s" % (k, cls_.__name__)
+                )
+E               TypeError: 'title' is an invalid keyword argument for Case
+
+.venv/lib/python3.13/site-packages/sqlalchemy/orm/decl_base.py:2179: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-02-21 20:13:48,160 - points_metrics - INFO - Metrics collector has been reset
+___________________ ERROR at setup of test_list_users_search ___________________
+
+session = <sqlalchemy.ext.asyncio.session.AsyncSession object at 0x72861cd36c60>
+
+    @pytest_asyncio.fixture
+    async def test_users(session):
+        u1 = User(email="user1@test.com", name="User One", hashed_password=get_password_hash("pw"), is_email_verified=True)
+        u2 = User(email="user2@test.com", name="User Two", hashed_password=get_password_hash("pw"), is_email_verified=False)
+        session.add_all([u1, u2])
+        await session.flush()
+
+        # Add a case for u1
+>       c1 = Case(user_id=u1.id, title="Case 1", description="Description")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_admin_users.py:25:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<string>:4: in __init__
+    ???
+.venv/lib/python3.13/site-packages/sqlalchemy/orm/state.py:596: in _initialize_instance
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py:224: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+.venv/lib/python3.13/site-packages/sqlalchemy/orm/state.py:594: in _initialize_instance
+    manager.original_init(*mixed[1:], **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Case(id=None, status=None)>
+kwargs = {'description': 'Description', 'title': 'Case 1', 'user_id': '6eaa3b53-c902-41c6-96b3-9c7a518f50fd'}
+cls_ = <class 'app.models.case.Case'>, k = 'title'
+
+    def _declarative_constructor(self: Any, **kwargs: Any) -> None:
+        """A simple constructor that allows initialization from kwargs.
+
+        Sets attributes on the constructed instance using the names and
+        values in ``kwargs``.
+
+        Only keys that are present as
+        attributes of the instance's class are allowed. These could be,
+        for example, any mapped columns or relationships.
+        """
+        cls_ = type(self)
+        for k in kwargs:
+            if not hasattr(cls_, k):
+>               raise TypeError(
+                    "%r is an invalid keyword argument for %s" % (k, cls_.__name__)
+                )
+E               TypeError: 'title' is an invalid keyword argument for Case
+
+.venv/lib/python3.13/site-packages/sqlalchemy/orm/decl_base.py:2179: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-02-21 20:13:49,301 - points_metrics - INFO - Metrics collector has been reset
+____________________ ERROR at setup of test_get_user_detail ____________________
+
+session = <sqlalchemy.ext.asyncio.session.AsyncSession object at 0x72861cd37110>
+
+    @pytest_asyncio.fixture
+    async def test_users(session):
+        u1 = User(email="user1@test.com", name="User One", hashed_password=get_password_hash("pw"), is_email_verified=True)
+        u2 = User(email="user2@test.com", name="User Two", hashed_password=get_password_hash("pw"), is_email_verified=False)
+        session.add_all([u1, u2])
+        await session.flush()
+
+        # Add a case for u1
+>       c1 = Case(user_id=u1.id, title="Case 1", description="Description")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_admin_users.py:25:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<string>:4: in __init__
+    ???
+.venv/lib/python3.13/site-packages/sqlalchemy/orm/state.py:596: in _initialize_instance
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py:224: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+.venv/lib/python3.13/site-packages/sqlalchemy/orm/state.py:594: in _initialize_instance
+    manager.original_init(*mixed[1:], **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Case(id=None, status=None)>
+kwargs = {'description': 'Description', 'title': 'Case 1', 'user_id': 'baac97b2-5fa5-4b00-a007-c62a99deda9f'}
+cls_ = <class 'app.models.case.Case'>, k = 'title'
+
+    def _declarative_constructor(self: Any, **kwargs: Any) -> None:
+        """A simple constructor that allows initialization from kwargs.
+
+        Sets attributes on the constructed instance using the names and
+        values in ``kwargs``.
+
+        Only keys that are present as
+        attributes of the instance's class are allowed. These could be,
+        for example, any mapped columns or relationships.
+        """
+        cls_ = type(self)
+        for k in kwargs:
+            if not hasattr(cls_, k):
+>               raise TypeError(
+                    "%r is an invalid keyword argument for %s" % (k, cls_.__name__)
+                )
+E               TypeError: 'title' is an invalid keyword argument for Case
+
+.venv/lib/python3.13/site-packages/sqlalchemy/orm/decl_base.py:2179: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-02-21 20:13:50,272 - points_metrics - INFO - Metrics collector has been reset
+=================================== FAILURES ===================================
+_______________________________ test_import_case _______________________________
+
+search_service = <app.services.case_search_service.CaseSearchService object at 0x72861cd34c80>
+
+    @pytest.mark.asyncio
+    async def test_import_case(search_service):
+        db = AsyncMock(spec=AsyncSession)
+
+        case_data = {
+            "case_number": "Test Number",
+            "title": "Test Title",
+            "court_name": "Test Court",
+            "case_type": "Test Type",
+            "procedure_stage": "Test Stage",
+            "judgment_date": "2023-01-01"
+            # minimal necessary fields for LegalCase.from_json depending on implementation
+        }
+
+        with patch('app.models.LegalCase.from_json') as mock_from_json, \
+             patch.object(search_service, 'get_embedding', new_callable=AsyncMock) as mock_get_embedding:
+
+            mock_case = MagicMock()
+            mock_case.id = "case123"
+            mock_case.get_searchable_text.return_value = "search text"
+            mock_case.case_category_texts = ["Cat1"]
+            mock_case.keywords = ["Key1"]
+            mock_case.facts_summary = "Facts summary text here"
+            mock_case.court_opinion = "Opinion text here"
+
+            mock_from_json.return_value = mock_case
+            mock_get_embedding.return_value = [0.1, 0.2]
+
+>           result = await search_service.import_case(db, case_data, generate_embedding=True)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_case_search_service.py:201:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <app.services.case_search_service.CaseSearchService object at 0x72861cd34c80>
+db = <AsyncMock spec='AsyncSession' id='125920335427104'>
+case_data = {'case_number': 'Test Number', 'case_type': 'Test Type', 'court_name': 'Test Court', 'judgment_date': '2023-01-01', ...}
+generate_embedding = True
+
+    async def import_case(self, db: AsyncSession, case_data: dict, generate_embedding: bool = True) -> LegalCase:
+        """
+        Import a single legal case from JSON data.
+
+        Args:
+            db: Database session
+            case_data: Dictionary with case fields (samples.json format)
+            generate_embedding: Whether to generate embedding for the case
+
+        Returns:
+            Created LegalCase object
+        """
+        legal_case = LegalCase.from_json(case_data)
+
+        # Generate search text for embedding
+        if generate_embedding and self.client:
+            try:
+                searchable_text = legal_case.get_searchable_text()
+                if searchable_text:
+                    embedding = await self.get_embedding(searchable_text)
+                    # Store as list (will be converted by pgvector)
+                    legal_case.embedding = embedding  # type: ignore[assignment]
+            except Exception as e:
+                logger.warning(f"Failed to generate embedding for case {legal_case.case_number}: {e}")
+
+        # Generate search vector for full-text search
+        # This will be populated by the database if we have triggers,
+        # or we can do it explicitly here
+>       search_text = " ".join(
+            filter(
+                None,
+                [
+                    legal_case.title,  # type: ignore[list-item]
+                    legal_case.facts_summary,  # type: ignore[list-item]
+                    legal_case.court_opinion,  # type: ignore[list-item]
+                    " ".join(legal_case.case_category_texts or []),
+                    " ".join(legal_case.keywords or []),
+                ],
+            )
+        )
+E       TypeError: sequence item 0: expected str instance, MagicMock found
+
+app/services/case_search_service.py:240: TypeError
+_______________________ test_import_case_embedding_error _______________________
+
+search_service = <app.services.case_search_service.CaseSearchService object at 0x72861fe3aa50>
+
+    @pytest.mark.asyncio
+    async def test_import_case_embedding_error(search_service):
+        db = AsyncMock(spec=AsyncSession)
+
+        case_data = {"title": "Test"}
+
+        with patch('app.models.LegalCase.from_json') as mock_from_json, \
+             patch.object(search_service, 'get_embedding', side_effect=Exception("API Error")):
+
+            mock_case = MagicMock()
+            mock_case.get_searchable_text.return_value = "text"
+            mock_from_json.return_value = mock_case
+
+            # Should not raise exception
+>           result = await search_service.import_case(db, case_data, generate_embedding=True)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_case_search_service.py:222:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <app.services.case_search_service.CaseSearchService object at 0x72861fe3aa50>
+db = <AsyncMock spec='AsyncSession' id='125920332131904'>
+case_data = {'title': 'Test'}, generate_embedding = True
+
+    async def import_case(self, db: AsyncSession, case_data: dict, generate_embedding: bool = True) -> LegalCase:
+        """
+        Import a single legal case from JSON data.
+
+        Args:
+            db: Database session
+            case_data: Dictionary with case fields (samples.json format)
+            generate_embedding: Whether to generate embedding for the case
+
+        Returns:
+            Created LegalCase object
+        """
+        legal_case = LegalCase.from_json(case_data)
+
+        # Generate search text for embedding
+        if generate_embedding and self.client:
+            try:
+                searchable_text = legal_case.get_searchable_text()
+                if searchable_text:
+                    embedding = await self.get_embedding(searchable_text)
+                    # Store as list (will be converted by pgvector)
+                    legal_case.embedding = embedding  # type: ignore[assignment]
+            except Exception as e:
+                logger.warning(f"Failed to generate embedding for case {legal_case.case_number}: {e}")
+
+        # Generate search vector for full-text search
+        # This will be populated by the database if we have triggers,
+        # or we can do it explicitly here
+>       search_text = " ".join(
+            filter(
+                None,
+                [
+                    legal_case.title,  # type: ignore[list-item]
+                    legal_case.facts_summary,  # type: ignore[list-item]
+                    legal_case.court_opinion,  # type: ignore[list-item]
+                    " ".join(legal_case.case_category_texts or []),
+                    " ".join(legal_case.keywords or []),
+                ],
+            )
+        )
+E       TypeError: sequence item 0: expected str instance, MagicMock found
+
+app/services/case_search_service.py:240: TypeError
+----------------------------- Captured stderr call -----------------------------
+2026-02-21 20:14:07,755 - app.services.case_search_service - WARNING - Failed to generate embedding for case <MagicMock name='from_json().case_number' id='125920332130560'>: API Error
+------------------------------ Captured log call -------------------------------
+WARNING  app.services.case_search_service:case_search_service.py:235 Failed to generate embedding for case <MagicMock name='from_json().case_number' id='125920332130560'>: API Error
+_______________ test_validate_operation_rollback_lawyer_mismatch _______________
+
+    @pytest.mark.asyncio
+    async def test_validate_operation_rollback_lawyer_mismatch():
+        db = AsyncMock(spec=AsyncSession)
+        account_mock = MagicMock()
+        account_mock.balance = 50
+
+        # Mocking transactions
+        db.execute.return_value.scalars.return_value.all.return_value = [PointTransaction(), PointTransaction()]
+
+        with patch.object(point_service, 'get_lawyer_account', return_value=account_mock):
+>           result = await point_service.validate_operation_rollback(
+                account_type="lawyer",
+                account_id="lawyer_id",
+                db=db,
+                expected_balance=100,  # mismatch with 50
+                expected_transaction_count=1 # mismatch with 2
+            )
+
+tests/test_points_enhanced.py:34:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <app.services.points.PointService object at 0x7286220a7a10>
+account_type = 'lawyer', account_id = 'lawyer_id'
+db = <AsyncMock spec='AsyncSession' id='125920335428112'>
+expected_balance = 100, expected_transaction_count = 1
+
+    async def validate_operation_rollback(
+        self,
+        account_type: Literal["user", "lawyer"],
+        account_id: str,
+        db: AsyncSession,
+        expected_balance: int,
+        expected_transaction_count: int,
+    ) -> dict:
+        """
+        Validate that an operation rollback left the system in a consistent state.
+        """
+        if account_type == "user":
+            account = await self.get_user_account(account_id, db)
+        else:
+            account = await self.get_lawyer_account(account_id, db)
+
+        if not account:
+            return {
+                "consistent": False,
+                "error": "Account not found",
+                "balance_matches": False,
+                "transaction_count_matches": False,
+            }
+
+        balance_matches = account.balance == expected_balance
+
+        result = await db.execute(
+            select(PointTransaction).where(
+                PointTransaction.account_type == account_type, PointTransaction.account_id == account_id
+            )
+        )
+>       transactions = list(result.scalars().all())
+                            ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'coroutine' object has no attribute 'all'
+
+app/services/points/enhanced_operations.py:57: AttributeError
+________________ test_execute_with_rollback_validation_success _________________
+
+    @pytest.mark.asyncio
+    async def test_execute_with_rollback_validation_success():
+        db = AsyncMock(spec=AsyncSession)
+        account_mock = MagicMock()
+        account_mock.balance = 100
+
+        db.execute.return_value.scalars.return_value.all.return_value = []
+
+        operation = AsyncMock(return_value=PointTransaction(id="tx_1"))
+
+        with patch.object(point_service, 'get_user_account', return_value=account_mock):
+>           result = await point_service.execute_with_rollback_validation(
+                account_type="user",
+                account_id="user_id",
+                operation=operation,
+                db=db
+            )
+
+tests/test_points_enhanced.py:73:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <app.services.points.PointService object at 0x7286220a7a10>
+account_type = 'user', account_id = 'user_id'
+operation = <AsyncMock id='125920328949376'>
+db = <AsyncMock spec='AsyncSession' id='125920328951392'>
+operation_name = 'unknown_operation'
+
+    async def execute_with_rollback_validation(
+        self,
+        account_type: Literal["user", "lawyer"],
+        account_id: str,
+        operation: Callable[[AsyncSession], Awaitable[PointTransaction]],
+        db: AsyncSession,
+        operation_name: str = "unknown_operation",
+    ) -> dict:
+        """
+        Execute a points operation with comprehensive rollback validation.
+        """
+        if account_type == "user":
+            account_before = await self.get_user_account(account_id, db)
+        else:
+            account_before = await self.get_lawyer_account(account_id, db)
+
+        if not account_before:
+            return {"success": False, "error": "Account not found", "rollback_validated": False}
+
+        balance_before = account_before.balance
+
+        result_before = await db.execute(
+            select(PointTransaction).where(
+                PointTransaction.account_type == account_type, PointTransaction.account_id == account_id
+            )
+        )
+>       transactions_before = list(result_before.scalars().all())
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'coroutine' object has no attribute 'all'
+
+app/services/points/enhanced_operations.py:100: AttributeError
+_________________ test_execute_with_rollback_validation_error __________________
+
+    @pytest.mark.asyncio
+    async def test_execute_with_rollback_validation_error():
+        db = AsyncMock(spec=AsyncSession)
+        account_mock = MagicMock()
+        account_mock.balance = 100
+
+        db.execute.return_value.scalars.return_value.all.return_value = []
+
+        operation = AsyncMock(side_effect=Exception("Operation failed"))
+
+        rollback_validation_result = {"consistent": True}
+
+        with patch.object(point_service, 'get_lawyer_account', return_value=account_mock), \
+             patch.object(point_service, 'validate_operation_rollback', return_value=rollback_validation_result):
+>           result = await point_service.execute_with_rollback_validation(
+                account_type="lawyer",
+                account_id="lawyer_id",
+                operation=operation,
+                db=db
+            )
+
+tests/test_points_enhanced.py:99:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <app.services.points.PointService object at 0x7286220a7a10>
+account_type = 'lawyer', account_id = 'lawyer_id'
+operation = <AsyncMock id='125920253757488'>
+db = <AsyncMock spec='AsyncSession' id='125920328948704'>
+operation_name = 'unknown_operation'
+
+    async def execute_with_rollback_validation(
+        self,
+        account_type: Literal["user", "lawyer"],
+        account_id: str,
+        operation: Callable[[AsyncSession], Awaitable[PointTransaction]],
+        db: AsyncSession,
+        operation_name: str = "unknown_operation",
+    ) -> dict:
+        """
+        Execute a points operation with comprehensive rollback validation.
+        """
+        if account_type == "user":
+            account_before = await self.get_user_account(account_id, db)
+        else:
+            account_before = await self.get_lawyer_account(account_id, db)
+
+        if not account_before:
+            return {"success": False, "error": "Account not found", "rollback_validated": False}
+
+        balance_before = account_before.balance
+
+        result_before = await db.execute(
+            select(PointTransaction).where(
+                PointTransaction.account_type == account_type, PointTransaction.account_id == account_id
+            )
+        )
+>       transactions_before = list(result_before.scalars().all())
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'coroutine' object has no attribute 'all'
+
+app/services/points/enhanced_operations.py:100: AttributeError
+_______________________ test_validate_system_error_state _______________________
+
+    @pytest.mark.asyncio
+    async def test_validate_system_error_state():
+        db = AsyncMock(spec=AsyncSession)
+
+        # Mock return values for validate_all_accounts_consistency
+        with patch.object(point_service, 'validate_all_accounts_consistency', return_value={"system_consistent": True}):
+            # Mock transactions
+            tx1 = MagicMock()
+            tx1.id = "tx1"
+            tx1.account_type = "user"
+            tx1.account_id = "u1"
+            tx1.created_at = 1
+            tx1.balance_before = None # Missing balance snapshot error
+            tx1.balance_after = 100
+
+            tx2 = MagicMock()
+            tx2.id = "tx2"
+            tx2.account_type = "user"
+            tx2.account_id = "u2"
+            tx2.created_at = 2
+            tx2.balance_before = 100
+            tx2.balance_after = 150
+            tx2.amount = 30 # Mismatch: 150 - 100 = 50 != 30
+
+            tx3 = MagicMock()
+            tx3.id = "tx3"
+            tx3.account_type = "user"
+            tx3.account_id = "u2"
+            tx3.created_at = 3
+            tx3.balance_before = 200 # Sequence gap: previous after was 150
+            tx3.balance_after = 250
+            tx3.amount = 50
+
+            db.execute.return_value.scalars.return_value.all.return_value = [tx1, tx2, tx3]
+
+>           result = await point_service.validate_system_error_state(db)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_points_enhanced.py:311:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <app.services.points.PointService object at 0x7286220a7a10>
+db = <AsyncMock spec='AsyncSession' id='125920253608688'>
+
+    async def validate_system_error_state(self, db: AsyncSession) -> dict:
+        """
+        Validate that the entire system is in a consistent state after errors.
+        """
+        system_validation = await self.validate_all_accounts_consistency(db)
+
+        error_indicators = []
+
+        result = await db.execute(select(PointTransaction).order_by(PointTransaction.created_at))
+>       all_transactions = list(result.scalars().all())
+                                ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'coroutine' object has no attribute 'all'
+
+app/services/points/enhanced_operations.py:203: AttributeError
+=============================== warnings summary ===============================
+tests/test_admin.py::test_admin_login_success
+  /home/wokspc/gh_huajun/Ai/backend/.venv/lib/python3.13/site-packages/passlib/handlers/argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for argon2-cffi's packaging metadata.
+    _argon2_cffi.__version__, max_version)
+
+tests/test_ai_service.py::test_generate_report_verdict_format
+tests/test_ai_service_gemini.py::test_init_gemini
+  /home/wokspc/.local/share/uv/python/cpython-3.13.5-linux-x86_64-gnu/lib/python3.13/unittest/mock.py:2247: RuntimeWarning: coroutine 'Connection._cancel' was never awaited
+    def __init__(self, name, parent):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_ai_service.py::test_generate_report_missing_next_steps
+  /home/wokspc/gh_huajun/Ai/backend/.venv/lib/python3.13/site-packages/sqlalchemy/engine/result.py:553: RuntimeWarning: coroutine 'Connection._cancel' was never awaited
+    return [make_row(row) for row in rows]
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_case_search_service.py::test_check_pgvector_available_false
+  /home/wokspc/.local/share/uv/python/cpython-3.13.5-linux-x86_64-gnu/lib/python3.13/unittest/mock.py:2193: RuntimeWarning: coroutine 'Connection._cancel' was never awaited
+    setattr(_type, entry, MagicProxy(entry, self))
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.5-final-0 ________________
+
+Name                                         Stmts   Miss  Cover   Missing
+--------------------------------------------------------------------------
+app/__init__.py                                  0      0   100%
+app/api/admin/__init__.py                       12      0   100%
+app/api/admin/auth.py                           20      6    70%   20-27, 33
+app/api/admin/cases.py                          53     38    28%   26-61, 69-76, 97-116
+app/api/admin/lawyers.py                        56     31    45%   30-31, 34-40, 47-55, 64-69, 78-88, 97-107
+app/api/admin/stats.py                          38     27    29%   26-87
+app/api/admin/users.py                          35     21    40%   26-59, 68-77
+app/api/auth.py                                 79     43    46%   53-93, 101-102, 106-129, 147
+app/api/case_comments.py                        75     52    31%   39-90, 114-133, 139-146, 179-191, 212-230
+app/api/cases.py                               157    119    24%   27-45, 58-60, 71-75, 85-91, 99-109, 119-173, 187-212, 220-252, 259-301
+app/api/feedback.py                             32      3    91%   42, 57, 69
+app/api/lawyer.py                               40      6    85%   41, 56, 70-71, 82, 86
+app/api/lawyer_cases.py                         93     67    28%   43, 47-88, 97-107, 122-139, 148-165, 175-205
+app/api/lawyer_classic_cases.py                 71     32    55%   32, 60-61, 65-66, 69-70, 86-104, 108-109, 112-113, 126-133, 145-153
+app/api/leads.py                                39     13    67%   30-34, 43-49, 56, 65-68
+app/api/legal_cases.py                          31     17    45%   39-77, 85-94, 115-116
+app/api/messages.py                            131     88    33%   38, 45, 57-59, 72-84, 95-109, 120-138, 148-153, 162-163, 173-176, 189-215, 224-226, 239-251, 262-276, 287-305, 315-320, 329-330, 340-343
+app/api/meta.py                                 10      0   100%
+app/api/points.py                               92     58    37%   33, 42-45, 56-57, 63-69, 77-90, 96-98, 118-121, 132-133, 139-145, 153-166, 174-176, 201-212, 221-225
+app/api/public.py                               15      5    67%   22-30
+app/api/settings.py                             22      2    91%   42-44
+app/auth_utils.py                                1      0   100%
+app/config.py                                   29      0   100%
+app/core/__init__.py                             3      0   100%
+app/core/business_rules.py                      10      0   100%
+app/core/constants.py                            4      4     0%   6-13
+app/core/enums.py                               34      0   100%
+app/core/exceptions.py                          38      8    79%   19, 26, 54, 61, 68, 75, 82, 89
+app/core/messages.py                            24      0   100%
+app/core/security.py                            67     19    72%   70, 106-108, 112-115, 118-121, 124-129, 147, 165
+app/database.py                                 13      2    85%   33-34
+app/main.py                                     63     10    84%   43, 70-71, 104, 109-114, 118
+app/models/__init__.py                          10      0   100%
+app/models/case.py                              35      1    97%   69
+app/models/comment.py                           16      0   100%
+app/models/lawyer_features.py                   46      0   100%
+app/models/legal_case.py                        52     21    60%   88, 101-111, 135-146
+app/models/messaging.py                         39      2    95%   56, 93
+app/models/point.py                            101      5    95%   29, 56, 83, 109, 202
+app/models/system.py                            52      0   100%
+app/models/user.py                              59      3    95%   48, 94, 112
+app/schemas/__init__.py                         12      0   100%
+app/schemas/admin.py                            50      0   100%
+app/schemas/auth.py                             15      0   100%
+app/schemas/case.py                             39      0   100%
+app/schemas/comment.py                          24      0   100%
+app/schemas/lawyer.py                           69      0   100%
+app/schemas/lawyer_features.py                  24      0   100%
+app/schemas/legal_case.py                       34      0   100%
+app/schemas/messaging.py                        48      0   100%
+app/schemas/point.py                            81      0   100%
+app/schemas/system.py                           74      0   100%
+app/schemas/user.py                             15      0   100%
+app/services/ai_service.py                     168     29    83%   35, 82-84, 131-133, 188-189, 193, 203, 222, 225, 229-233, 258, 267-275, 299-301
+app/services/auth_service.py                    66     37    44%   64, 68-120, 149, 153-166
+app/services/captcha_service.py                  8      1    88%   13
+app/services/case_search_service.py             75      5    93%   53, 253-266
+app/services/case_tags_service.py               51      1    98%   46
+app/services/concurrency_exceptions.py         152     17    89%   57, 115, 147, 149, 151, 179, 226-230, 300, 329, 333, 335, 411, 423-425
+app/services/email_service.py                   46      1    98%   32
+app/services/error_handler.py                  134     29    78%   101, 107-125, 173-181, 196-201, 237, 274, 279, 302-304, 314, 330-333
+app/services/feedback_service.py                37     18    51%   12-19, 41-48, 51-59
+app/services/file_upload_service.py             49     32    35%   54, 61-71, 78-107, 112-120
+app/services/lead_service.py                    45     10    78%   20, 47, 58-60, 84-88, 105-106
+app/services/messaging_service.py              148     10    93%   125, 182, 188-192, 221, 257, 317, 397
+app/services/point_service.py                    1      0   100%
+app/services/points/__init__.py                 10      0   100%
+app/services/points/calculation_service.py      78     58    26%   27, 37, 50-60, 69, 73-77, 81-125, 134-180, 191-211
+app/services/points/checkin_service.py          19      0   100%
+app/services/points/common.py                   67      9    87%   42-48, 103, 124
+app/services/points/enhanced_operations.py     145     58    60%   58-63, 101-120, 205-260, 285, 320, 336, 353, 387, 410-411, 446, 465-466, 513-514, 538-564, 576, 586
+app/services/points/integrity_service.py       210     81    61%   59-77, 97-99, 118-120, 139-141, 159-161, 186, 204-213, 218, 231, 266-274, 277, 305, 329-340, 354-369, 392-413, 424, 427, 485-486, 492-496, 510-536
+app/services/points/invitation_service.py       31     22    29%   27-41, 45-46, 52-78, 84-89
+app/services/points/transaction_service.py     123     29    76%   69-97, 109-113, 128, 156-183, 214-242, 257, 321, 326, 330, 346, 374-401, 474-490
+app/services/points/validation_service.py       34      4    88%   60-69, 163
+app/services/points_audit_logger.py             37      7    81%   216-227, 255-268, 291-301
+app/services/points_metrics_collector.py       185     34    82%   32, 39, 46, 53, 60, 69, 234-275, 284-285, 313-334, 403, 415, 432-441, 463
+app/services/prompt_service.py                  28      3    89%   43-45
+app/services/rate_limit_service.py              22      0   100%
+app/services/recommendation_service.py          99     46    54%   124-134, 150, 156, 196-228, 239-377, 388-389, 393
+app/services/settings_service.py                86     17    80%   45, 48-55, 92-98, 113, 140, 147
+app/services/transaction_manager.py            147     35    76%   72, 79-81, 88, 95, 102, 191-200, 283-290, 309-319, 341-350
+app/utils/__init__.py                            4      0   100%
+app/utils/datetime_utils.py                     11      0   100%
+app/utils/db_utils.py                           20     13    35%   33-40, 58-63
+app/utils/ip_utils.py                           34     26    24%   19-55
+app/utils/validation_utils.py                   11      5    55%   29-34
+--------------------------------------------------------------------------
+TOTAL                                         4663   1340    71%
+=========================== short test summary info ============================
+FAILED tests/test_case_search_service.py::test_import_case - TypeError: seque...
+FAILED tests/test_case_search_service.py::test_import_case_embedding_error - ...
+FAILED tests/test_points_enhanced.py::test_validate_operation_rollback_lawyer_mismatch
+FAILED tests/test_points_enhanced.py::test_execute_with_rollback_validation_success
+FAILED tests/test_points_enhanced.py::test_execute_with_rollback_validation_error
+FAILED tests/test_points_enhanced.py::test_validate_system_error_state - Attr...
+ERROR tests/test_admin_users.py::test_list_users_as_admin - TypeError: 'title...
+ERROR tests/test_admin_users.py::test_list_users_search - TypeError: 'title' ...
+ERROR tests/test_admin_users.py::test_get_user_detail - TypeError: 'title' is...
+== 6 failed, 190 passed, 17 skipped, 5 warnings, 3 errors in 75.97s (0:01:15) ==

@@ -158,16 +158,17 @@ async def chat_with_case(
 
     case.conversation = current_conversation
     db.add(case)
+    user_id = current_user.id
     await db.commit()
 
     # 获取最新余额
     try:
-        new_balance = await point_service.get_user_balance(current_user.id, db)
+        new_balance = await point_service.get_user_balance(user_id, db)
     except Exception as e:
         # 如果获取余额失败，使用默认值
         import logging
 
-        logging.error(f"获取用户余额失败 user_id={current_user.id}: {e}")
+        logging.error(f"获取用户余额失败 user_id={user_id}: {e}")
         new_balance = 0
 
     return {

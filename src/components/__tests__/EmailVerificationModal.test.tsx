@@ -17,12 +17,14 @@ beforeEach(() => {
   if (typeof window === 'undefined') {
     (global as any).window = originalWindow;
   }
+  vi.useFakeTimers();
 });
 
 afterEach(() => {
   cleanup();
   // Clear any pending timers from input-otp
   vi.clearAllTimers();
+  vi.useRealTimers();
 });
 
 // Mock sonner toast

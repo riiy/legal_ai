@@ -110,7 +110,7 @@ class PointsBase:
     # ==================== Duplicate Detection ====================
 
     async def _check_duplicate_operation(self, operation_id: str, db: AsyncSession) -> PointTransaction | None:
-        """检查是否存在重复的操作ID"""
+        """检查是否存在重复的操作 ID"""
         result = await db.execute(select(PointTransaction).where(PointTransaction.operation_id == operation_id))
         return result.scalars().first()
 

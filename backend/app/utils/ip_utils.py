@@ -6,7 +6,7 @@ import httpx
 logger = logging.getLogger(__name__)
 
 
-async def get_location_from_ip(ip: str) -> str | None:
+async def get_location_from_ip(ip: str | None) -> str | None:
     """
     通过 IP 获取地理位置 (城市/省份)
     使用 ip-api.com (免费版)

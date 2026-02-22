@@ -76,6 +76,55 @@ async def test_get_case_access():
 
 
 @pytest.mark.asyncio
+async def test_get_case_points_cost_none():
+    db = AsyncMock(spec=AsyncSession)
+    mock_scalars = MagicMock()
+    mock_scalars.first = MagicMock(return_value=None)
+    mock_execute_result = MagicMock()
+    mock_execute_result.scalars = MagicMock(return_value=mock_scalars)
+    db.execute = AsyncMock(return_value=mock_execute_result)
+
+    cost = await point_service.get_case_points_cost("invalid", db)
+    assert cost == 0
+
+
+@pytest.mark.asyncio
+async def test_unlock_case_contact_insufficient_points():
+    db = AsyncMock(spec=AsyncSession)
+
+    with (
+        patch.object(point_service, "get_case_access", new_callable=AsyncMock) as mock_acc,
+        patch.object(point_service, "get_case_points_cost", new_callable=AsyncMock) as mock_cost,
+        patch.object(point_service, "_get_setting", new_callable=AsyncMock) as mock_sett,
+        patch.object(point_service, "get_lawyer_balance", new_callable=AsyncMock) as mock_bal,
+    ):
+        mock_acc.return_value = LawyerCaseAccess(
+            lawyer_id="l1", case_id="c1", detail_unlocked=True, contact_unlocked=False
+        )
+        mock_cost.return_value = 100
+        mock_sett.return_value = 0.5
+        mock_bal.return_value = 10
+
+        result = await point_service.unlock_case_contact("l1", "c1", db)
+        assert result["success"] is False
+
+
+@pytest.mark.asyncio
+async def test_recharge_lawyer_no_account():
+    db = AsyncMock(spec=AsyncSession)
+
+    with (
+        patch.object(point_service, "_get_setting", new_callable=AsyncMock) as mock_sett,
+        patch.object(point_service, "get_lawyer_account", new_callable=AsyncMock) as mock_acc,
+    ):
+        mock_sett.return_value = 10
+        mock_acc.return_value = None
+
+        with pytest.raises(ValueError, match="律师积分账户不存在"):
+            await point_service.recharge_lawyer("l1", 100, "ORD", db)
+
+
+@pytest.mark.asyncio
 async def test_unlock_case_detail_already_unlocked():
     db = AsyncMock(spec=AsyncSession)
     mock_access = LawyerCaseAccess(lawyer_id="l1", case_id="c1", detail_unlocked=True)
@@ -133,6 +182,24 @@ async def test_unlock_case_detail_success():
         assert result["points_spent"] == 50
         mock_consume.assert_called_once()
         db.flush.assert_called_once()
+
+
+@pytest.mark.asyncio
+async def test_unlock_case_contact_already_unlocked():
+    db = AsyncMock(spec=AsyncSession)
+
+    with (
+        patch.object(point_service, "get_case_access", new_callable=AsyncMock) as mock_acc,
+        patch.object(point_service, "get_lawyer_balance", new_callable=AsyncMock) as mock_bal,
+    ):
+        mock_acc.return_value = LawyerCaseAccess(
+            lawyer_id="l1", case_id="c1", detail_unlocked=True, contact_unlocked=True
+        )
+        mock_bal.return_value = 500
+
+        result = await point_service.unlock_case_contact("l1", "c1", db)
+        assert result["success"] is True
+        assert result["message"] == "已解锁联系方式"
 
 
 @pytest.mark.asyncio

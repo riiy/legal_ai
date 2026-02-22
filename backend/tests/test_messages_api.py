@@ -36,6 +36,12 @@ async def msg_setup_data(session):
     await session.commit()
     await session.refresh(c1)
 
+    from app.models import LawyerCaseAccess
+
+    access = LawyerCaseAccess(lawyer_id=l1.id, case_id=c1.id, contact_unlocked=True)
+    session.add(access)
+    await session.commit()
+
     return u1, l1, c1
 
 
@@ -163,8 +169,13 @@ async def test_user_search_messages(client: AsyncClient, user_token):
 
 
 @pytest.mark.asyncio
-async def test_lawyer_create_conversation(client: AsyncClient, lawyer_token, msg_setup_data):
+async def test_lawyer_create_conversation(client: AsyncClient, lawyer_token, msg_setup_data, session):
     u1, l1, c1 = msg_setup_data
+
+    # Update case to belong to the lawyer so messaging service allows creation
+    c1.lawyer_id = l1.id
+    session.add(c1)
+    await session.commit()
 
     response = await client.post(
         "/api/messages/lawyer/conversations",

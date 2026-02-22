@@ -129,6 +129,24 @@ async def test_chat_with_case_consume_exception(client: AsyncClient, session: As
 
 
 @pytest.mark.asyncio
+async def test_chat_with_case_consume_general_exception(client: AsyncClient, session: AsyncSession, setup_case):
+    token, case_id = setup_case
+    with (
+        patch("app.api.cases.point_service.can_user_create_case", return_value=True),
+        patch("app.api.cases.ai_service.chat_with_tokens", return_value=("AI Reply", [], 1500, "greeting")),
+        patch("app.api.cases.point_service.consume_case_tokens", side_effect=Exception("General Error")),
+        patch("app.api.cases.point_service.get_user_balance", return_value=850),
+    ):
+        response = await client.post(
+            f"/api/cases/{case_id}/chat", headers={"Authorization": f"Bearer {token}"}, json={"message": "New chat"}
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["response"] == "AI Reply"
+        assert data["points_balance"] == 850
+
+
+@pytest.mark.asyncio
 async def test_analyze_evidence_needs_success(client: AsyncClient, session: AsyncSession, setup_case):
     token, case_id = setup_case
     with (

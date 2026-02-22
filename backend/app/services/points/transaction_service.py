@@ -98,11 +98,18 @@ class TransactionService(ValidationMixin):
 
             async def atomic_add_operation() -> PointTransaction:
                 async with self._operation_semaphore:
-                    async with db.begin_nested():
-                        existing_transaction = await self._check_duplicate_operation(operation_id, db)
-                        if existing_transaction:
-                            return existing_transaction
+                    # Check for duplicate outside the SAVEPOINT to ensure we see committed data
+                    existing_transaction = await self._check_duplicate_operation(operation_id, db)
+                    if existing_transaction:
+                        # Safety check: ensure it belongs to the same account
+                        if (
+                            existing_transaction.account_id != account_id
+                            or existing_transaction.account_type != account_type
+                        ):
+                            raise ValueError(f"Operation ID collision: {operation_id} already used by another account")
+                        return existing_transaction
 
+                    async with db.begin_nested():
                         if account_type == "user":
                             account = await self.get_user_account(account_id, db, for_update=True)
                             if not account:
@@ -318,6 +325,14 @@ class TransactionService(ValidationMixin):
                     async with db.begin_nested():
                         existing_transaction = await self._check_duplicate_operation(operation_id, db)
                         if existing_transaction:
+                            # Safety check: ensure it belongs to the same account
+                            if (
+                                existing_transaction.account_id != account_id
+                                or existing_transaction.account_type != account_type
+                            ):
+                                raise ValueError(
+                                    f"Operation ID collision: {operation_id} already used by another account"
+                                )
                             return existing_transaction
 
                         if account_type == "user":

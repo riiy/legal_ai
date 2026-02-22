@@ -215,3 +215,50 @@ async def test_case_not_found(client: AsyncClient, session: AsyncSession):
 
     assert response.status_code == 404
     assert "案件不存在" in response.json()["detail"]
+
+
+@pytest.mark.asyncio
+async def test_lawyer_first_comment_points_exception(client: AsyncClient, session: AsyncSession):
+    user_id = await create_verified_user(session, "cm_usr_exc@test.com", "User Exc")
+    await create_verified_lawyer(session, "cm_lwy_exc@test.com", "Lawyer Exc")
+    case_id = await create_case(session, user_id)
+    token = await get_lawyer_token(client, "cm_lwy_exc@test.com")
+
+    from unittest.mock import patch
+
+    with patch("app.api.case_comments.point_service.add_points", side_effect=Exception("DB fail")):
+        res = await client.post(
+            f"/api/lawyer/cases/{case_id}/comments",
+            json={"content": "Comment with exception"},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert res.status_code == 200
+        data = res.json()
+        assert data["pointsAwarded"] == 0
+        assert data["comment"]["content"] == "Comment with exception"
+
+
+@pytest.mark.asyncio
+async def test_lawyer_get_comments_not_found(client: AsyncClient, session: AsyncSession):
+    await create_verified_lawyer(session, "lwy_not_found_get@test.com", "not found")
+    token = await get_lawyer_token(client, "lwy_not_found_get@test.com")
+    res = await client.get("/api/lawyer/cases/nonexistent/comments", headers={"Authorization": f"Bearer {token}"})
+    assert res.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_user_create_comment_not_found(client: AsyncClient, session: AsyncSession):
+    await create_verified_user(session, "usr_not_found_create@test.com", "not found")
+    token = await get_user_token(client, "usr_not_found_create@test.com")
+    res = await client.post(
+        "/api/cases/nonexistent/comments", json={"content": "Hello"}, headers={"Authorization": f"Bearer {token}"}
+    )
+    assert res.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_user_get_comments_not_found(client: AsyncClient, session: AsyncSession):
+    await create_verified_user(session, "usr_not_found_get@test.com", "not found")
+    token = await get_user_token(client, "usr_not_found_get@test.com")
+    res = await client.get("/api/cases/nonexistent/comments", headers={"Authorization": f"Bearer {token}"})
+    assert res.status_code == 404

@@ -27,7 +27,6 @@ import {
   Clock,
   MessageCircle,
 } from 'lucide-react';
-import { PointsDisplay } from '../../components/shared/PointsDisplay';
 import { LawyerRecharge } from './LawyerRecharge';
 import { InvitePage } from '../auth/InvitePage';
 import { DailyCheckin } from '../user/DailyCheckin';
@@ -217,7 +216,6 @@ export function LawyerDashboard() {
             </div>
 
             <div className="flex items-center justify-between md:gap-3">
-              <PointsDisplay />
               <div className="flex items-center gap-3">
                 <div className="text-right hidden md:block">
                   <p className="text-sm font-medium text-gray-900">
@@ -324,74 +322,6 @@ export function LawyerDashboard() {
                 </div>
               </div>
             )}
-
-            {lawyer.verified && (
-              <div className="bg-green-50 border border-green-200 rounded-xl p-6">
-                <div className="flex items-start gap-3">
-                  <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
-                  <div className="flex-1">
-                    <h3 className="font-medium text-green-900 mb-2">
-                      账号已认证
-                    </h3>
-                    <p className="text-sm text-green-800 leading-relaxed">
-                      您的律师账号已通过审核，可以正常接收用户咨询并提供法律服务。
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <FileText className="w-6 h-6 text-blue-600" />
-                  </div>
-                </div>
-                <div className="text-3xl font-bold text-gray-900 mb-1">
-                  {lawyer.caseCount || 0}
-                </div>
-                <div className="text-sm text-gray-600">处理案件数</div>
-              </div>
-
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
-                    <Star className="w-6 h-6 text-yellow-600" />
-                  </div>
-                </div>
-                <div className="text-3xl font-bold text-gray-900 mb-1">
-                  {lawyer.rating ? lawyer.rating.toFixed(1) : '0.0'}
-                </div>
-                <div className="text-sm text-gray-600">平均评分</div>
-              </div>
-
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                    <Users className="w-6 h-6 text-purple-600" />
-                  </div>
-                </div>
-                <div className="text-3xl font-bold text-gray-900 mb-1">
-                  {lawyer.reviewCount || 0}
-                </div>
-                <div className="text-sm text-gray-600">用户评价</div>
-              </div>
-
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                    <TrendingUp className="w-6 h-6 text-green-600" />
-                  </div>
-                </div>
-                <div className="text-3xl font-bold text-gray-900 mb-1">
-                  {lawyer.verified ? '已认证' : '审核中'}
-                </div>
-                <div className="text-sm text-gray-600">账号状态</div>
-              </div>
-            </div>
-
             {/* Direct Leads Section */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
               <div className="p-4 md:p-6 border-b border-gray-200 flex items-center justify-between bg-indigo-50/50">

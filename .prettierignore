@@ -1,0 +1,4 @@
+backend/alembic/versions/*
+dist/
+build/
+node_modules/

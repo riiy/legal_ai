@@ -1,0 +1,45 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  become: yes
+
+- name: Install basic dependencies
+  apt:
+    name:
+      - git
+      - curl
+      - build-essential
+      - acl
+      - ufw
+    state: present
+  become: yes
+
+- name: Configure UFW to allow SSH
+  ufw:
+    rule: allow
+    name: OpenSSH
+  become: yes
+
+- name: Configure UFW to allow HTTP
+  ufw:
+    rule: allow
+    port: '80'
+    proto: tcp
+  become: yes
+
+- name: Enable UFW
+  ufw:
+    state: enabled
+  become: yes
+
+- name: Ensure deployment user exists
+  user:
+    name: "{{ deploy_user }}"
+    shell: /bin/bash
+    groups: sudo
+    append: yes
+    state: present
+    create_home: yes
+  become: yes

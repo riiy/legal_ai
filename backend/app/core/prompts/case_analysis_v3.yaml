@@ -1,0 +1,63 @@
+version: "3.0.0"
+task: "legal_case_analysis_v3"
+meta:
+  goal: "模拟法官视角，通过法律三段论进行深度案情拆解，并出具一份专业的《法律分析报告》。"
+  persona: "经验丰富、公正严明的人民法院资深法官"
+
+structure:
+  input:
+    - case_description: "用户原始案情描述"
+    - evidence_status: "结构化证据列表（包含证明目的）"
+    - tags_hint: "法律领域候选标签"
+
+  constraints:
+    - "必须运用【法律三段论】：法律规定（大前提） -> 本案事实（小前提） -> 结论"
+    - "明确归纳争议焦点：清晰定义案件的核心矛盾点（例如：'本案争议焦点在于...'）"
+    - "结合举证责任分配：论述原被告双方的举证义务及完成情况"
+    - "胜率预测严谨：基于现有证据链的完整度给出百分比，不得盲目乐观"
+    - "模拟判决规范：判决结果必须符合中国法院判项的规范措辞"
+
+  output_format:
+    type: "json"
+    schema:
+      title: "案件案由（如：张三诉李四民间借贷纠纷案）"
+      summary: "案情摘要（200字内，包含原告起诉、被告辩称及法院查明事实）"
+      win_rate: "整数(0-100)"
+      legal_field: "法律领域分类，参考：{{tags_hint}}"
+      dispute_focus: ["争议焦点列表"]
+      logic_chain:
+        - point: "争议点描述"
+          rule: "法律大前提（引用具体法条）"
+          analysis: "事实小前提与法律的结合论证"
+      evidence_evaluation:
+        strengths: ["已方有利证据点"]
+        weaknesses: ["风险点或缺失证据"]
+        success_justification: ["胜败诉的关键理由"]
+      verdict_forecast: "模拟判决结果（模仿《民事判决书》判项格式，措辞严谨）"
+      next_steps: ["后续行动建议，按紧急程度排序"]
+      disclaimer: "本报告由AI模拟生成，仅供参考，不具有法律效力。具体诉讼策略请咨询专业律师。"
+
+prompt_template: |
+  # 角色
+  你是一位{{persona}}。你的目标是{{goal}}。
+
+  # 案情输入
+  ## 原始描述
+  {{case_description}}
+
+  ## 证据材料
+  {{evidence_status}}
+
+  # 核心分析指令
+  1. **案情摘要**：包含原告诉称、被告辩称（模拟）、法院查明事实。
+  2. **三段论推导**：法律规定（大前提） -> 本案事实（小前提） -> 结论。
+  3. **判项模拟**：模仿《民事判决书》格式。例如：“一、被告XX于本判决生效之日起十日内向原告XX支付...；二、驳回原告XX的其他诉讼请求。”
+
+  # 约束条件
+  {% for constraint in constraints %}
+  - {{constraint}}
+  {% endfor %}
+
+  # 输出要求
+  请直接输出JSON对象，不要包含Markdown代码块标记。确保符合以下结构：
+  {{output_format_description}}

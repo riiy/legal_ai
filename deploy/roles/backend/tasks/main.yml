@@ -1,0 +1,97 @@
+---
+- name: Ensure deployment directory exists and is owned by deploy_user
+  file:
+    path: "{{ deploy_path }}"
+    state: directory
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: '0755'
+    recurse: yes
+  become: yes
+
+- name: Check if git repo already exists
+  stat:
+    path: "{{ deploy_path }}/.git"
+  register: git_repo_stat
+
+- name: Force update git remote URL
+  shell: "git remote set-url origin {{ repo_url }}"
+  args:
+    chdir: "{{ deploy_path }}"
+  become_user: "{{ deploy_user }}"
+  when: git_repo_stat.stat.exists
+
+- name: Fetch latest changes from remote
+  command: git fetch origin
+  args:
+    chdir: "{{ deploy_path }}"
+  become_user: "{{ deploy_user }}"
+  when: git_repo_stat.stat.exists
+  changed_when: false
+
+- name: Check if local branch is behind remote
+  shell: "git rev-list HEAD..origin/{{ repo_branch }} --count"
+  args:
+    chdir: "{{ deploy_path }}"
+  become_user: "{{ deploy_user }}"
+  when: git_repo_stat.stat.exists
+  register: git_behind_count
+  changed_when: false
+
+- name: Set backend update flag
+  set_fact:
+    backend_needs_update: "{{ not git_repo_stat.stat.exists or (git_behind_count.stdout | int > 0) }}"
+
+- name: Pull source code from Git
+  git:
+    repo: "{{ repo_url }}"
+    dest: "{{ deploy_path }}"
+    version: "{{ repo_branch }}"
+    accept_hostkey: yes
+    force: yes
+  become_user: "{{ deploy_user }}"
+  when: backend_needs_update
+  register: git_pull
+
+- name: Generate .env from template
+  template:
+    src: env.j2
+    dest: "{{ backend_path }}/.env"
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: '0600'
+  when: backend_needs_update
+  notify: Restart Backend
+
+- name: Install dependencies with uv sync
+  shell: "/home/lighthouse/.local/bin/uv sync"
+  args:
+    chdir: "{{ backend_path }}"
+  become_user: "{{ deploy_user }}"
+  when: backend_needs_update
+  notify: Restart Backend
+
+- name: Run database migrations
+  shell: "/home/lighthouse/.local/bin/uv run alembic upgrade head"
+  args:
+    chdir: "{{ backend_path }}"
+  become_user: "{{ deploy_user }}"
+  when: backend_needs_update
+  notify: Restart Backend
+
+- name: Create Systemd unit file
+  template:
+    src: backend.service.j2
+    dest: /etc/systemd/system/backend.service
+  become: yes
+  when: backend_needs_update
+  notify: Restart Backend
+
+- name: Enable and start backend service
+  systemd:
+    name: backend
+    enabled: yes
+    state: started
+    daemon_reload: yes
+  become: yes
+  when: backend_needs_update

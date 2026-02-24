@@ -1,0 +1,315 @@
+import json
+import logging
+import re
+from typing import Any
+
+# mypy: disable-error-code="assignment,arg-type,attr-defined"
+from google import genai
+from google.genai import types
+from jinja2 import Template
+from openai import AsyncOpenAI
+
+from app.config import settings
+from app.services.case_tags_service import CaseTagsService
+from app.services.prompt_service import PromptService
+
+logger = logging.getLogger(__name__)
+
+
+class AIService:
+    def __init__(self):
+        self.client = None
+        self.provider = settings.AI_PROVIDER.lower()
+
+        if self.provider == "openai" and settings.OPENAI_API_KEY:
+            self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY, base_url=settings.OPENAI_BASE_URL)
+        elif self.provider == "gemini" and settings.GEMINI_API_KEY:
+            self.client = genai.Client(api_key=settings.GEMINI_API_KEY, http_options={"api_version": "v1alpha"})
+
+        self.prompt_service = PromptService()
+
+    async def _generate_response(
+        self, messages: list, temperature: float = 0.5, response_format: str = None
+    ) -> tuple[str, int]:
+        if not self.client:
+            raise ValueError(f"AI Service ({self.provider}) not configured.")
+
+        try:
+            if self.provider == "gemini":
+                gemini_contents = []
+                system_instruction = None
+
+                for msg in messages:
+                    if msg["role"] == "system":
+                        system_instruction = msg["content"]
+                    else:
+                        role = "user" if msg["role"] == "user" else "model"
+                        gemini_contents.append(
+                            types.Content(role=role, parts=[types.Part.from_text(text=msg["content"])])
+                        )
+
+                config_params = {"temperature": temperature}
+                if system_instruction:
+                    config_params["system_instruction"] = system_instruction
+                if response_format == "json_object":
+                    config_params["response_mime_type"] = "application/json"
+
+                response = await self.client.aio.models.generate_content(
+                    model=settings.GEMINI_MODEL,
+                    contents=gemini_contents,
+                    config=types.GenerateContentConfig(**config_params),
+                )
+
+                return response.text, (response.usage_metadata.total_token_count if response.usage_metadata else 0)
+
+            else:
+                kwargs = {
+                    "model": settings.OPENAI_MODEL,
+                    "messages": messages,
+                    "temperature": temperature,
+                }
+                if response_format == "json_object":
+                    kwargs["response_format"] = {"type": "json_object"}
+
+                response = await self.client.chat.completions.create(**kwargs)  # type: ignore[call-overload]
+
+                tokens_used = 0
+                if hasattr(response, "usage") and response.usage:
+                    tokens_used = response.usage.total_tokens
+
+                return response.choices[0].message.content, tokens_used
+
+        except Exception as e:
+            logger.error(f"{self.provider.capitalize()} Generation Error: {e}", exc_info=True)
+            raise e
+
+    async def _render_and_generate(
+        self,
+        prompt_name: str,
+        version: str,
+        template_data: dict,
+        history: list = None,
+        response_format: str = "json_object",
+        temperature: float = 0.3,
+    ) -> tuple[Any, int]:
+        """
+        Unified method to render structured prompts and generate AI responses.
+        """
+        config = self.prompt_service.load_versioned_prompt(prompt_name, version)
+
+        # Prepare data for template rendering
+        structure = config.get("structure", {})
+        render_data = {**config.get("meta", {}), "constraints": structure.get("constraints", []), **template_data}
+
+        if "output_format" in structure and "schema" in structure["output_format"]:
+            render_data["output_format_description"] = json.dumps(
+                structure["output_format"]["schema"], indent=2, ensure_ascii=False
+            )
+
+        template = Template(config["prompt_template"])
+        prompt_content = template.render(**render_data)
+
+        # Build messages list
+        system_content = f"You are a {config['meta'].get('persona', 'AI Assistant')}. {config['meta'].get('goal', '')}"
+        messages = [{"role": "system", "content": system_content}]
+
+        if history:
+            messages.extend(history)
+
+        # Append the rendered prompt as the specific instruction for this request
+        messages.append({"role": "user", "content": prompt_content})
+
+        try:
+            content, tokens_used = await self._generate_response(
+                messages, temperature=temperature, response_format=response_format
+            )
+
+            if response_format == "json_object":
+                parsed = self._parse_json(content)
+                return parsed, tokens_used
+            return content, tokens_used
+        except Exception as e:
+            logger.error(f"Error in _render_and_generate for {prompt_name}: {e}")
+            raise e
+
+    async def _get_tags_hint(self) -> str:
+        """
+        Helper to get a list of available legal tags for AI guidance.
+        """
+        tags_service = CaseTagsService()
+
+        def get_leaf_names(nodes):
+            names = []
+            for node in nodes:
+                if not node.get("children"):
+                    names.append(node["name"])
+                else:
+                    names.extend(get_leaf_names(node["children"]))
+            return names
+
+        tags = await tags_service.get_tags(max_depth=3)
+        all_tags = get_leaf_names(tags)
+        return ", ".join(all_tags[:100])
+
+    async def analyze_case(
+        self, case_description: str, evidence_list: list[dict[str, Any]], version: str = "v3"
+    ) -> tuple[dict[str, Any], int]:
+        """
+        Structured case analysis using versioned prompts and Jinja2 templates.
+        """
+        evidence_str = (
+            "\n".join(
+                [
+                    f"- {e.get('name', '未知')} ({e.get('type', '未知')}): {e.get('status', '未知')}"
+                    for e in evidence_list
+                ]
+            )
+            if evidence_list
+            else "暂无证据材料"
+        )
+
+        template_data = {
+            "case_description": case_description,
+            "evidence_status": evidence_str,
+            "tags_hint": await self._get_tags_hint(),
+        }
+
+        try:
+            result, tokens = await self._render_and_generate("case_analysis", version, template_data, temperature=0.3)
+            # Safety check for next_steps
+            if isinstance(result, dict) and "next_steps" not in result and "error" not in result:
+                logger.warning("AI response missing 'next_steps', adding default.")
+                result["next_steps"] = [
+                    "建议您即刻收集并保存所有相关证据，避免灭失。",
+                    "尝试与对方进行友好协商，必要时可发送律师函。",
+                    "如协商不成，请准备好起诉状向法院提起诉讼。",
+                ]
+            return result, tokens
+        except Exception:
+            return {"error": "Failed to analyze case"}, 0
+
+    async def chat(self, history: list, context: str = "") -> str:
+        if len(history) > 10:
+            history = history[-10:]
+        response_text, _, _, _ = await self.chat_with_tokens(history, context)
+        return response_text
+
+    async def chat_with_tokens(self, history: list, context: str = "") -> tuple[str, list[str], int, str]:
+        """
+        Conducts a guided conversation using versioned prompts.
+        Returns: (response_text, suggested_replies, tokens_used, reply_type)
+        """
+        if not self.client:
+            return f"AI Service ({self.provider}) not configured.", [], 0, "single"
+
+        try:
+            # We pass history to _render_and_generate which will handle the message chain
+            content, tokens = await self._render_and_generate(
+                "chat_system",
+                "v4",
+                {"context": context},
+                history=history,
+                response_format="json_object",
+                temperature=0.5,
+            )
+
+            if isinstance(content, dict):
+                response_text = content.get("response", "")
+                suggested_replies = content.get("suggested_replies", [])
+                reply_type = content.get("reply_type", "single")  # Default to single if not provided
+                # Ensure suggested_replies is a list of strings
+                if not isinstance(suggested_replies, list):
+                    suggested_replies = []
+                # Validate reply_type value
+                if reply_type not in ["single", "multiple"]:
+                    reply_type = "single"  # Default fallback
+                return response_text, suggested_replies, tokens, reply_type
+
+            # Fallback if response wasn't parsed as dict (shouldn't happen with response_format="json_object")
+            return str(content), [], tokens, "single"
+
+        except Exception as e:
+            logger.error(f"Chat Error: {e}")
+            return (
+                "Sorry, I am having trouble connecting to the legal brain right now. Please try again.",
+                [],
+                0,
+                "single",
+            )
+
+    def extract_win_rate(self, win_rate_str: str) -> int | None:
+        """
+        Extracts an integer percentage from a win rate string (e.g., "75%" -> 75).
+        """
+        if not win_rate_str:
+            return None
+        match = re.search(r"(\d+)", str(win_rate_str))
+        if match:
+            val = int(match.group(1))
+            if 0 <= val <= 100:
+                return val
+        return None
+
+    async def analyze_evidence_needs(self, case_description: str) -> tuple[list[dict], int]:
+        """
+        Analyzes the case description to suggest a list of evidence.
+        """
+        if not self.client:
+            return [{"item": "Evidence analysis unavailable", "status": "missing"}], 0
+
+        try:
+            result, tokens = await self._render_and_generate(
+                "evidence_analysis", "v2", {"case_description": case_description}, temperature=0.3
+            )
+
+            if isinstance(result, list):
+                return result, tokens
+            if isinstance(result, dict) and result:
+                # Handle cases where AI wraps list in an object
+                first_key = list(result.keys())[0]
+                if isinstance(result[first_key], list):
+                    return result[first_key], tokens
+            return [], tokens
+        except Exception as e:
+            logger.error(f"Evidence Needs Error: {e}", exc_info=True)
+            return [{"item": "Error gathering evidence suggestions", "status": "missing"}], 0
+
+    async def generate_report(self, case_data: dict) -> tuple[dict, int]:
+        """
+        Legacy support for existing generate_report calls, but redirecting to analyze_case logic.
+        """
+        description = case_data.get("description", "")
+        evidence = case_data.get("evidence", [])
+        return await self.analyze_case(description, evidence)
+
+    async def generate_verdict(self, case_data: dict) -> tuple[str, int]:
+        """
+        Generates a detailed simulated judgment verdict.
+        """
+        if not self.client:
+            return "AI Service not configured", 0
+
+        case_data_json = json.dumps(case_data, indent=2, ensure_ascii=False)
+
+        try:
+            content, tokens = await self._render_and_generate(
+                "verdict_generation", "v2", {"case_data_json": case_data_json}, response_format=None, temperature=0.5
+            )
+            return content, tokens
+        except Exception as e:
+            logger.error(f"Verdict Generation Error: {e}")
+            return "Failed to generate verdict.", 0
+
+    def _parse_json(self, content: str) -> dict[str, Any]:
+        try:
+            match = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", content)
+            if match:
+                content = match.group(1)
+            content = content.strip()
+            return json.loads(content)
+        except json.JSONDecodeError:
+            logger.error(f"Failed to parse JSON content: {content}")
+            return {}
+
+
+ai_service = AIService()

@@ -1,0 +1,34 @@
+---
+- name: Install frontend dependencies locally
+  delegate_to: localhost
+  become: no
+  npm:
+    path: "{{ playbook_dir }}/.."
+    state: present
+  run_once: true
+
+- name: Build frontend locally
+  delegate_to: localhost
+  become: no
+  command: npm run build
+  args:
+    chdir: "{{ playbook_dir }}/.."
+  environment:
+    VITE_API_BASE_URL: "https://ai-legal--lighthouse-sg.acquirecord.top"
+  run_once: true
+
+- name: Ensure dist directory exists on remote
+  file:
+    path: "{{ deploy_path }}/dist"
+    state: directory
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: '0755'
+
+- name: Sync build artifacts to remote
+  synchronize:
+    src: "{{ playbook_dir }}/../dist/"
+    dest: "{{ deploy_path }}/dist"
+    recursive: yes
+    delete: yes
+  # Note: synchronize uses rsync, ensure it's installed locally and remotely.

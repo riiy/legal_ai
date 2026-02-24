@@ -1,0 +1,14 @@
+[Unit]
+Description=FastAPI Backend for AI Legal Assistant
+After=network.target
+
+[Service]
+User={{ deploy_user }}
+Group={{ deploy_user }}
+WorkingDirectory={{ backend_path }}
+EnvironmentFile={{ backend_path }}/.env
+ExecStart=/home/lighthouse/.local/bin/uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

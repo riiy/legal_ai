@@ -1,0 +1,31 @@
+from datetime import datetime
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import IPRateLimit
+
+
+async def check_rate_limit(ip: str, db: AsyncSession, limit: int = 10) -> bool:
+    today = datetime.now().date()
+
+    record = await db.scalar(select(IPRateLimit).where(IPRateLimit.ip == ip))
+
+    if not record:
+        new_record = IPRateLimit(ip=ip, request_count=1, last_request_date=today)
+        db.add(new_record)
+        await db.commit()
+        return True
+
+    if record.last_request_date < today:
+        record.request_count = 1
+        record.last_request_date = today
+        await db.commit()
+        return True
+
+    if record.request_count < limit:
+        record.request_count += 1
+        await db.commit()
+        return True
+
+    return False

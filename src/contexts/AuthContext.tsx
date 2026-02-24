@@ -1,150 +1,70 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { projectId, publicAnonKey } from '../utils/supabase/info';
+import { API_BASE } from '../utils/api';
+import { createAuthContext, BaseUser } from './auth/createAuthContext';
 
-interface User {
-  id: string;
-  email: string;
+// ============================================================================
+// User Type Definition
+// ============================================================================
+
+interface User extends BaseUser {
+  // User has the same fields as BaseUser
+}
+
+interface UserRegisterData {
   name: string;
-  createdAt: Date;
+  email: string;
+  password: string;
 }
 
-interface Session {
-  access_token: string;
-  refresh_token: string;
-}
+// ============================================================================
+// Create Auth Context using Factory
+// ============================================================================
 
-interface AuthContextType {
-  user: User | null;
-  session: Session | null;
-  isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
-  logout: () => void;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-const API_BASE = `https://${projectId}.supabase.co/functions/v1/make-server-2bf14967`;
-
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  // Check for existing session on mount
-  useEffect(() => {
-    const storedUser = localStorage.getItem('legal_ai_user');
-    const storedSession = localStorage.getItem('legal_ai_session');
-    
-    if (storedUser && storedSession) {
-      try {
-        const userData = JSON.parse(storedUser);
-        const sessionData = JSON.parse(storedSession);
-        setUser(userData);
-        setSession(sessionData);
-        
-        // Verify session is still valid
-        verifySession(sessionData.access_token);
-      } catch (error) {
-        console.error('Failed to parse stored auth data:', error);
-        localStorage.removeItem('legal_ai_user');
-        localStorage.removeItem('legal_ai_session');
+const { AuthProvider, useAuthHook } = createAuthContext<User, UserRegisterData>(
+  {
+    role: 'user',
+    apiPrefix: '/api/auth',
+    storageKeys: { user: 'legal_ai_user', session: 'legal_ai_session' },
+    parseUserData: data => ({
+      id: data.id as string,
+      email: data.email as string,
+      name: data.name as string,
+      createdAt: new Date((data.created_at || data.createdAt) as string),
+    }),
+    hasRegistration: true,
+    hasVerification: true,
+    registerFn: async (data: UserRegisterData, invitationCode?: string) => {
+      let url = `${API_BASE}/api/auth/register`;
+      if (invitationCode) {
+        url += `?invitation_code=${encodeURIComponent(invitationCode)}`;
       }
-    }
-    setIsLoading(false);
-  }, []);
 
-  const verifySession = async (accessToken: string) => {
-    try {
-      const response = await fetch(`${API_BASE}/auth/me`, {
+      const response = await fetch(url, {
+        method: 'POST',
         headers: {
-          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
         },
+        body: JSON.stringify(data),
       });
 
+      const responseData = await response.json();
+
       if (!response.ok) {
-        // Session expired, clear local data
-        setUser(null);
-        setSession(null);
-        localStorage.removeItem('legal_ai_user');
-        localStorage.removeItem('legal_ai_session');
+        throw new Error(
+          responseData.detail || responseData.error || '注册失败',
+        );
       }
-    } catch (error) {
-      console.error('Failed to verify session:', error);
-    }
-  };
+      // After registration, the user is NOT verified yet.
+      // They will be redirected to login and then prompted for verification.
+    },
+  },
+);
 
-  const login = async (email: string, password: string) => {
-    const response = await fetch(`${API_BASE}/auth/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email, password }),
-    });
+// ============================================================================
+// Exports (maintain backward compatibility)
+// ============================================================================
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || '登录失败');
-    }
-
-    const userData: User = {
-      id: data.user.id,
-      email: data.user.email,
-      name: data.user.name,
-      createdAt: new Date(data.user.createdAt),
-    };
-
-    const sessionData: Session = {
-      access_token: data.session.access_token,
-      refresh_token: data.session.refresh_token,
-    };
-
-    setUser(userData);
-    setSession(sessionData);
-    localStorage.setItem('legal_ai_user', JSON.stringify(userData));
-    localStorage.setItem('legal_ai_session', JSON.stringify(sessionData));
-  };
-
-  const register = async (name: string, email: string, password: string) => {
-    // First, register the user
-    const registerResponse = await fetch(`${API_BASE}/auth/register`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ name, email, password }),
-    });
-
-    const registerData = await registerResponse.json();
-
-    if (!registerResponse.ok) {
-      throw new Error(registerData.error || '注册失败');
-    }
-
-    // Then automatically log them in
-    await login(email, password);
-  };
-
-  const logout = () => {
-    setUser(null);
-    setSession(null);
-    localStorage.removeItem('legal_ai_user');
-    localStorage.removeItem('legal_ai_session');
-  };
-
-  return (
-    <AuthContext.Provider value={{ user, session, isLoading, login, register, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
-}
+export { AuthProvider };
 
 export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
+  return useAuthHook();
 }

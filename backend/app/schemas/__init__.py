@@ -37,6 +37,8 @@ from app.schemas.lawyer import (
     LawyerResponse,
     LawyerUpdate,
     LawyerVerifyRequest,
+    RecommendationExplanation,
+    RecommendedLawyerResponse,
     RecommendRequest,
 )
 from app.schemas.lawyer_features import (
@@ -163,6 +165,8 @@ __all__ = [
     "PointsStatsSummary",
     "RechargeRequest",
     "RechargeResponse",
+    "RecommendationExplanation",
+    "RecommendedLawyerResponse",
     "RecommendRequest",
     "RedeemInvitationRequest",
     "SettingUpdate",

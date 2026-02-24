@@ -1,4 +1,7 @@
-from fastapi import APIRouter, Depends, Query, Request
+import ipaddress
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import get_current_lawyer
@@ -10,13 +13,18 @@ from app.schemas import (
     LawyerLogin,
     LawyerResponse,
     LawyerUpdate,
+    RecommendationExplanation,
+    RecommendedLawyerResponse,
     RecommendRequest,
 )
 from app.services.auth_service import login_account, register_account
+from app.services.rate_limit_service import check_rate_limit
 from app.services.recommendation_service import RecommendationService
 from app.utils.ip_utils import get_location_from_ip
 
 router = APIRouter(prefix="/lawyer", tags=["lawyer"])
+
+logger = logging.getLogger(__name__)
 
 
 @router.post("/auth/register", response_model=AuthResponse)
@@ -71,21 +79,60 @@ async def update_lawyer_profile(
     return current_lawyer
 
 
-@router.post("/recommend", response_model=list[LawyerResponse])
+@router.post("/recommend", response_model=list[RecommendedLawyerResponse])
 async def recommend_lawyers(request: RecommendRequest, req: Request, db: AsyncSession = Depends(get_db)):
-    # 如果请求中未包含位置信息，尝试通过 IP 获取
-    if not request.user_location:
-        # 获取客户端真实 IP（考虑反向代理）
-        client_ip = req.client.host if req.client else "unknown"
-        forwarded = req.headers.get("X-Forwarded-For")
-        if forwarded:
-            client_ip = forwarded.split(",")[0].strip()
+    """Recommend lawyers based on case details, returning scored results with explainability."""
+    # Rate limiting for this unauthenticated endpoint
+    client_ip = req.client.host if req.client else "unknown"
+    forwarded = req.headers.get("X-Forwarded-For")
+    if forwarded:
+        candidate_ip = forwarded.split(",")[0].strip()
+        try:
+            ipaddress.ip_address(candidate_ip)
+            client_ip = candidate_ip
+        except ValueError:
+            pass  # Ignore malformed X-Forwarded-For; fall back to direct client IP
 
+    if not await check_rate_limit(client_ip, db, limit=30):
+        raise HTTPException(status_code=429, detail="请求过于频繁，请稍后再试")
+
+    # 如果请求中未包含位置信息，尝试通过 IP 获取
+    user_location = request.user_location
+    if not user_location:
         location = await get_location_from_ip(client_ip)
         if location:
-            request.user_location = location
+            user_location = location
 
-    return await RecommendationService.get_recommendations(db, request)
+    try:
+        scored_lawyers = await RecommendationService.get_scored_recommendations(
+            db,
+            request,
+            user_location_override=user_location,
+        )
+    except Exception:
+        logger.exception("Recommendation engine error for field=%s", request.legal_field)
+        raise HTTPException(status_code=500, detail="推荐服务暂时不可用，请稍后再试")
+
+    # Convert ScoredLawyer to RecommendedLawyerResponse
+    results = []
+    for sl in scored_lawyers:
+        lawyer_data = sl.to_lawyer()
+        response = RecommendedLawyerResponse.model_validate(lawyer_data)
+        response.match_score = sl.match_score_percent
+        response.match_highlights = sl.match_highlights
+        response.explanations = [
+            RecommendationExplanation(
+                dimension=r.dimension,
+                score=round(r.score, 3),
+                weight=round(r.weight, 3),
+                weighted_score=round(r.weighted_score, 4),
+                reason=r.explanation,
+            )
+            for r in sl.results
+        ]
+        results.append(response)
+
+    return results
 
 
 # Public endpoint (mounted at /lawyers in main.py, but here we define logic)

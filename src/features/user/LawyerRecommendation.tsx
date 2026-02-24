@@ -58,6 +58,14 @@ interface RecommendRequest {
   limit?: number;
 }
 
+interface RecommendationExplanation {
+  dimension: string;
+  score: number;
+  weight: number;
+  weighted_score: number;
+  reason: string;
+}
+
 interface Lawyer {
   id: string;
   name: string;
@@ -74,6 +82,9 @@ interface Lawyer {
   tags: string[] | null;
   verified: boolean;
   isEmailVerified: boolean;
+  match_score?: number;
+  match_highlights?: string[];
+  explanations?: RecommendationExplanation[];
 }
 
 interface ClassicCase {
@@ -489,12 +500,20 @@ export function LawyerRecommendation({
                       </div>
                     </div>
 
-                    {(lawyer.verified || lawyer.isEmailVerified) && (
-                      <div className="flex items-center gap-1 bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">
-                        <Award className="w-3 h-3" />
-                        已认证
-                      </div>
-                    )}
+                    <div className="flex flex-col items-end gap-2">
+                      {lawyer.match_score != null && (
+                        <div className="flex items-center gap-1.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white px-3 py-1.5 rounded-full text-sm font-semibold shadow-sm">
+                          <TrendingUp className="w-3.5 h-3.5" />
+                          匹配度 {lawyer.match_score}%
+                        </div>
+                      )}
+                      {(lawyer.verified || lawyer.isEmailVerified) && (
+                        <div className="flex items-center gap-1 bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">
+                          <Award className="w-3 h-3" />
+                          已认证
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   {/* Stats */}
@@ -536,6 +555,27 @@ export function LawyerRecommendation({
                       <div className="text-xs text-gray-500">执业地点</div>
                     </div>
                   </div>
+
+                  {/* Match Highlights */}
+                  {lawyer.match_highlights &&
+                    lawyer.match_highlights.length > 0 && (
+                      <div className="mt-4 mb-4">
+                        <h4 className="text-sm font-medium text-gray-700 mb-2">
+                          推荐理由
+                        </h4>
+                        <div className="flex flex-wrap gap-2">
+                          {lawyer.match_highlights.map((highlight, index) => (
+                            <span
+                              key={index}
+                              className="text-xs bg-green-50 text-green-700 px-2.5 py-1 rounded-full flex items-center gap-1"
+                            >
+                              <CheckCircle2 className="w-3 h-3" />
+                              {highlight}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
                   {/* Specialty */}
                   <div className="mt-4 mb-4">

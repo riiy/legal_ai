@@ -78,6 +78,28 @@ class RecommendRequest(BaseModel):
     limit: int = Field(5, ge=1, le=20, description="Number of recommendations to return")
 
 
+class RecommendationExplanation(BaseModel):
+    """Per-dimension scoring breakdown for a recommendation."""
+
+    dimension: str = Field(..., description="Scoring dimension (e.g. specialty, location)")
+    score: float = Field(..., description="Raw score 0.0-1.0")
+    weight: float = Field(..., description="Configured weight for this dimension")
+    weighted_score: float = Field(..., description="score * weight")
+    reason: str = Field("", description="Human-readable explanation in Chinese")
+
+
+class RecommendedLawyerResponse(LawyerResponse):
+    """Extended lawyer response with recommendation explainability."""
+
+    match_score: int = Field(0, description="Overall match score 0-100")
+    explanations: list[RecommendationExplanation] = Field(
+        default_factory=list, description="Per-dimension scoring breakdown"
+    )
+    match_highlights: list[str] = Field(default_factory=list, description="Top reasons for this recommendation")
+
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+
 class LawyerLeadResponse(BaseModel):
     id: str
     case_id: str = Field(alias="case_id")

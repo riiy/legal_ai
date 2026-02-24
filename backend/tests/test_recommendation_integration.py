@@ -38,13 +38,3 @@ async def test_tag_based_recommendation(client: AsyncClient, session: AsyncSessi
     # The matching lawyer should be in the list
     emails = [l["email"] for l in data]
     assert lawyer_email in emails
-
-
-@pytest.mark.asyncio
-async def test_ai_report_contains_legal_field(client: AsyncClient, session: AsyncSession):
-    # This test might need a mock for AI service if we don't want to call OpenAI
-    # But for validation of the CONTRACT, we check if it handles legal_field
-
-    # Let's mock ai_service.generate_report if possible or just assume it works
-    # and check if the API returns what it gets from AI.
-    pass

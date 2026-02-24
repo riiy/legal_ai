@@ -69,7 +69,7 @@ export function ProblemDescription({
       };
       onUpdateConversation([welcomeMessage]);
     }
-  }, []);
+  }, [conversation.length, onUpdateConversation]);
 
   useEffect(() => {
     // Handle auto-stop case (e.g. browser stops recording automatically or silence)

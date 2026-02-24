@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCases } from '../../hooks/useCases';
+import { useConversations } from '../../hooks/useMessages';
 import { AppHeader } from '../../components/shared/AppHeader';
 import { StepIndicator } from './StepIndicator';
 import { ProblemDescription } from './ProblemDescription';
@@ -18,11 +19,19 @@ const STEPS = [
 ];
 
 export function MainApp() {
-  const { user, logout } = useAuth();
+  const { user, logout, session } = useAuth();
   const { cases, saveCase, deleteCase, updateCaseStatus, isLoading } =
     useCases();
+  const {
+    conversations,
+    totalUnread,
+    isLoading: convLoading,
+  } = useConversations('user', session?.access_token ?? null);
+
   const [currentStep, setCurrentStep] = useState(1);
-  const [showProfile, setShowProfile] = useState(false);
+  const [activeTab, setActiveTab] = useState<
+    'consult' | 'cases' | 'points' | 'messages'
+  >('consult');
   const [caseData, setCaseData] = useState<CaseData>({
     conversation: [],
     evidence: [],
@@ -76,7 +85,7 @@ export function MainApp() {
       evidenceChecklist: [],
     });
     setCurrentStep(1);
-    setShowProfile(false);
+    setActiveTab('consult');
   };
 
   const handleLoadCase = (savedCase: CaseData) => {
@@ -90,7 +99,7 @@ export function MainApp() {
     } else {
       setCurrentStep(1);
     }
-    setShowProfile(false);
+    setActiveTab('consult');
   };
 
   const handleDeleteCase = async (caseId: string) => {
@@ -104,84 +113,84 @@ export function MainApp() {
     }
   };
 
-  if (showProfile) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <AppHeader
-          showBackButton
-          onBackToConsult={() => setShowProfile(false)}
-        />
-        <main className="max-w-6xl mx-auto px-6 py-8">
+  return (
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      <AppHeader
+        userName={user?.name}
+        onLogout={logout}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        unreadMessagesCount={totalUnread}
+        onNewCase={handleNewCase}
+      />
+
+      {activeTab === 'consult' ? (
+        <>
+          <div className="bg-white border-b border-gray-200">
+            <div className="max-w-6xl mx-auto px-4 py-4 md:px-6 md:py-6">
+              <StepIndicator steps={STEPS} currentStep={currentStep} />
+            </div>
+          </div>
+
+          <main className="max-w-6xl mx-auto px-4 py-4 md:px-6 md:py-8 flex-1">
+            {currentStep === 1 && (
+              <ProblemDescription
+                caseId={caseData.id}
+                conversation={caseData.conversation}
+                onUpdateConversation={conversation =>
+                  updateCaseData({ conversation })
+                }
+                onCaseCreated={id => updateCaseData({ id })}
+                onNext={handleNextStep}
+              />
+            )}
+            {currentStep === 2 && (
+              <EvidenceSubmission
+                caseId={caseData.id}
+                evidence={caseData.evidence}
+                evidenceChecklist={caseData.evidenceChecklist || []}
+                onUpdateEvidence={evidence => updateCaseData({ evidence })}
+                onUpdateChecklist={evidenceChecklist =>
+                  updateCaseData({ evidenceChecklist })
+                }
+                onNext={handleNextStep}
+                onPrev={handlePrevStep}
+              />
+            )}
+            {currentStep === 3 && (
+              <CaseAnalysis
+                caseData={caseData}
+                onUpdateAnalysis={analysis =>
+                  updateCaseData({ analysis, winRate: analysis.winRate })
+                }
+                onNext={handleNextStep}
+                onPrev={handlePrevStep}
+              />
+            )}
+            {currentStep === 4 && (
+              <LawyerRecommendation
+                caseData={caseData}
+                onPrev={handlePrevStep}
+                onNewCase={handleNewCase}
+              />
+            )}
+          </main>
+        </>
+      ) : (
+        <main className="max-w-6xl mx-auto px-6 py-8 flex-1 w-full">
           <UserProfile
+            activeTab={activeTab as 'cases' | 'points' | 'messages'}
             onLoadCase={handleLoadCase}
-            onNewCase={handleNewCase}
             onDeleteCase={handleDeleteCase}
             onUpdateStatus={updateCaseStatus}
             cases={cases}
             isLoading={isLoading}
+            conversations={conversations}
+            totalUnread={totalUnread}
+            convLoading={convLoading}
           />
         </main>
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <AppHeader
-        userName={user?.name}
-        onShowProfile={() => setShowProfile(true)}
-        onLogout={logout}
-      />
-
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-6xl mx-auto px-4 py-4 md:px-6 md:py-6">
-          <StepIndicator steps={STEPS} currentStep={currentStep} />
-        </div>
-      </div>
-
-      <main className="max-w-6xl mx-auto px-4 py-4 md:px-6 md:py-8">
-        {currentStep === 1 && (
-          <ProblemDescription
-            caseId={caseData.id}
-            conversation={caseData.conversation}
-            onUpdateConversation={conversation =>
-              updateCaseData({ conversation })
-            }
-            onCaseCreated={id => updateCaseData({ id })}
-            onNext={handleNextStep}
-          />
-        )}
-        {currentStep === 2 && (
-          <EvidenceSubmission
-            caseId={caseData.id}
-            evidence={caseData.evidence}
-            evidenceChecklist={caseData.evidenceChecklist || []}
-            onUpdateEvidence={evidence => updateCaseData({ evidence })}
-            onUpdateChecklist={evidenceChecklist =>
-              updateCaseData({ evidenceChecklist })
-            }
-            onNext={handleNextStep}
-            onPrev={handlePrevStep}
-          />
-        )}
-        {currentStep === 3 && (
-          <CaseAnalysis
-            caseData={caseData}
-            onUpdateAnalysis={analysis =>
-              updateCaseData({ analysis, winRate: analysis.winRate })
-            }
-            onNext={handleNextStep}
-            onPrev={handlePrevStep}
-          />
-        )}
-        {currentStep === 4 && (
-          <LawyerRecommendation
-            caseData={caseData}
-            onPrev={handlePrevStep}
-            onNewCase={handleNewCase}
-          />
-        )}
-      </main>
+      )}
     </div>
   );
 }

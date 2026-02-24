@@ -15,9 +15,9 @@ vi.mock('../../hooks/useCases', () => ({
 
 // Mock child components
 vi.mock('../../components/shared/AppHeader', () => ({
-  AppHeader: ({ onShowProfile }: any) => (
+  AppHeader: ({ onTabChange }: any) => (
     <div data-testid="app-header">
-      <button onClick={onShowProfile}>Show Profile</button>
+      <button onClick={() => onTabChange('cases')}>Show Profile</button>
     </div>
   ),
 }));

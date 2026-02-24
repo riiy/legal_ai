@@ -19,6 +19,22 @@ vi.mock('../InvitePage', () => ({
   InvitePage: () => <div>Invite</div>,
 }));
 
+vi.mock('../../contexts/PointsContext', () => ({
+  usePointsContext: () => ({
+    points: 100,
+    history: [],
+    loading: false,
+    error: null,
+    fetchPoints: vi.fn(),
+    fetchHistory: vi.fn(),
+    checkinStatus: { hasCheckedInToday: false, recentCheckins: [] },
+    invitations: [],
+    stats: { totalInvites: 0, pointsEarned: 0 },
+    generateInviteLink: vi.fn(),
+  }),
+  PointsProvider: ({ children }: any) => <>{children}</>,
+}));
+
 describe('UserProfile Win Rate Display', () => {
   const mockUser = {
     name: 'Test User',
@@ -57,6 +73,10 @@ describe('UserProfile Win Rate Display', () => {
     render(
       <UserProfile
         cases={cases as any}
+        activeTab="cases"
+        conversations={[]}
+        totalUnread={0}
+        convLoading={false}
         onLoadCase={vi.fn()}
         onNewCase={vi.fn()}
         onDeleteCase={vi.fn()}
@@ -81,6 +101,10 @@ describe('UserProfile Win Rate Display', () => {
     render(
       <UserProfile
         cases={cases as any}
+        activeTab="cases"
+        conversations={[]}
+        totalUnread={0}
+        convLoading={false}
         onLoadCase={vi.fn()}
         onNewCase={vi.fn()}
         onDeleteCase={vi.fn()}
@@ -103,6 +127,10 @@ describe('UserProfile Win Rate Display', () => {
     render(
       <UserProfile
         cases={cases as any}
+        activeTab="cases"
+        conversations={[]}
+        totalUnread={0}
+        convLoading={false}
         onLoadCase={vi.fn()}
         onNewCase={vi.fn()}
         onDeleteCase={vi.fn()}

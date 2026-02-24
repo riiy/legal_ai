@@ -22,6 +22,7 @@ export function UserAppWithAuth() {
     autoSend?: boolean;
   } | null>(null);
   const [showAuth, setShowAuth] = useState(false);
+  const [registrationComplete, setRegistrationComplete] = useState(false);
 
   const handleSwitchToLawyer = () => {
     navigate('/lawyer');
@@ -50,6 +51,7 @@ export function UserAppWithAuth() {
     try {
       setError('');
       await register({ name, email, password }, invitationCode);
+      setRegistrationComplete(true);
       setVerificationNeeded({ email, role: 'user', autoSend: true });
       toast.success('注册成功，验证码已发送至您的邮箱');
     } catch (err) {
@@ -61,7 +63,9 @@ export function UserAppWithAuth() {
     if (!verificationNeeded || !verifyCode) return;
     await verifyCode(verificationNeeded.email, verificationNeeded.role, code);
     setVerificationNeeded(null);
-    setShowAuth(true); // Switch to login after verification
+    setShowAuth(true);
+    setRegistrationComplete(true);
+    toast.success('邮箱验证成功，请登录');
   };
 
   const handleRequestCode = async (
@@ -93,9 +97,18 @@ export function UserAppWithAuth() {
       {!user ? (
         <div className="relative min-h-screen">
           {showAuth ? (
-            <AuthPage onLogin={handleLogin} onRegister={handleRegister} />
+            <AuthPage
+              onLogin={handleLogin}
+              onRegister={handleRegister}
+              forceLoginMode={registrationComplete}
+            />
           ) : (
-            <LandingPage onGetStarted={() => setShowAuth(true)} />
+            <LandingPage
+              onGetStarted={() => {
+                setShowAuth(true);
+                setRegistrationComplete(false);
+              }}
+            />
           )}
           {error && (
             <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-[60]">

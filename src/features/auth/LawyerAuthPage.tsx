@@ -1,22 +1,41 @@
 import { useState, useEffect } from 'react';
-import { Mail, Lock, User, Eye, EyeOff, Shield, Briefcase, CreditCard, Building2 } from 'lucide-react';
+import {
+  Mail,
+  Lock,
+  User,
+  Eye,
+  EyeOff,
+  Shield,
+  Briefcase,
+  CreditCard,
+  Building2,
+} from 'lucide-react';
 import { CaseTagSelect } from '../user/CaseTagSelect';
 
 interface LawyerAuthPageProps {
   onLogin: (email: string, password: string) => void;
-  onRegister: (data: {
-    name: string;
-    email: string;
-    password: string;
-    lawFirm: string;
-    licenseNumber: string;
-    specialties: string[];
-    phone: string;
-  }, invitationCode?: string) => void;
+  onRegister: (
+    data: {
+      name: string;
+      email: string;
+      password: string;
+      lawFirm: string;
+      licenseNumber: string;
+      specialties: string[];
+      phone: string;
+    },
+    invitationCode?: string,
+  ) => void;
   onBackToUser: () => void;
+  forceLoginMode?: boolean;
 }
 
-export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuthPageProps) {
+export function LawyerAuthPage({
+  onLogin,
+  onRegister,
+  onBackToUser,
+  forceLoginMode,
+}: LawyerAuthPageProps) {
   const [isLogin, setIsLogin] = useState(true);
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
@@ -42,6 +61,14 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
       setIsLogin(false); // Switch to register mode
     }
   }, []);
+
+  useEffect(() => {
+    if (forceLoginMode) {
+      setIsLogin(true);
+      setStep(1);
+      setErrors({});
+    }
+  }, [forceLoginMode]);
 
   const validateEmail = (email: string) => {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -89,7 +116,10 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
   const validateStep2 = () => {
     const newErrors: { [key: string]: string } = {};
 
-    if (formData.licenseNumber.trim() && !validateLicenseNumber(formData.licenseNumber)) {
+    if (
+      formData.licenseNumber.trim() &&
+      !validateLicenseNumber(formData.licenseNumber)
+    ) {
       newErrors.licenseNumber = '律师证号格式不正确（应为14位数字）';
     }
 
@@ -118,15 +148,18 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
       }
     } else {
       if (validateStep2()) {
-        onRegister({
-          name: formData.name,
-          email: formData.email,
-          password: formData.password,
-          lawFirm: formData.lawFirm,
-          licenseNumber: formData.licenseNumber,
-          specialties: selectedSpecialties,
-          phone: formData.phone,
-        }, formData.invitationCode);
+        onRegister(
+          {
+            name: formData.name,
+            email: formData.email,
+            password: formData.password,
+            lawFirm: formData.lawFirm,
+            licenseNumber: formData.licenseNumber,
+            specialties: selectedSpecialties,
+            phone: formData.phone,
+          },
+          formData.invitationCode,
+        );
       }
     }
   };
@@ -144,7 +177,7 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
       lawFirm: '',
       licenseNumber: '',
       phone: '',
-      invitationCode: prev.invitationCode,  // 保留邀请码
+      invitationCode: prev.invitationCode, // 保留邀请码
     }));
     setSelectedSpecialties([]);
   };
@@ -167,19 +200,21 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
           <div className="flex border-b border-gray-200">
             <button
               onClick={() => handleSwitchMode()}
-              className={`flex-1 py-4 text-center font-medium transition-colors ${isLogin
-                ? 'text-indigo-600 border-b-2 border-indigo-600 bg-indigo-50'
-                : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                }`}
+              className={`flex-1 py-4 text-center font-medium transition-colors ${
+                isLogin
+                  ? 'text-indigo-600 border-b-2 border-indigo-600 bg-indigo-50'
+                  : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+              }`}
             >
               律师登录
             </button>
             <button
               onClick={() => handleSwitchMode()}
-              className={`flex-1 py-4 text-center font-medium transition-colors ${!isLogin
-                ? 'text-indigo-600 border-b-2 border-indigo-600 bg-indigo-50'
-                : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                }`}
+              className={`flex-1 py-4 text-center font-medium transition-colors ${
+                !isLogin
+                  ? 'text-indigo-600 border-b-2 border-indigo-600 bg-indigo-50'
+                  : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+              }`}
             >
               律师注册
             </button>
@@ -199,16 +234,25 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                   {/* Name */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      律师姓名 <span className="text-gray-400 text-xs font-normal">(选填)</span>
+                      律师姓名{' '}
+                      <span className="text-gray-400 text-xs font-normal">
+                        (选填)
+                      </span>
                     </label>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                       <input
                         type="text"
                         value={formData.name}
-                        onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                        className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.name ? 'border-red-300' : 'border-gray-300'
-                          }`}
+                        onChange={e =>
+                          setFormData(prev => ({
+                            ...prev,
+                            name: e.target.value,
+                          }))
+                        }
+                        className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                          errors.name ? 'border-red-300' : 'border-gray-300'
+                        }`}
                         placeholder="请输入真实姓名"
                       />
                     </div>
@@ -217,16 +261,25 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                   {/* Law Firm */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      所在律所 <span className="text-gray-400 text-xs font-normal">(选填)</span>
+                      所在律所{' '}
+                      <span className="text-gray-400 text-xs font-normal">
+                        (选填)
+                      </span>
                     </label>
                     <div className="relative">
                       <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                       <input
                         type="text"
                         value={formData.lawFirm}
-                        onChange={(e) => setFormData(prev => ({ ...prev, lawFirm: e.target.value }))}
-                        className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.lawFirm ? 'border-red-300' : 'border-gray-300'
-                          }`}
+                        onChange={e =>
+                          setFormData(prev => ({
+                            ...prev,
+                            lawFirm: e.target.value,
+                          }))
+                        }
+                        className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                          errors.lawFirm ? 'border-red-300' : 'border-gray-300'
+                        }`}
                         placeholder="例如：北京市某某律师事务所"
                       />
                     </div>
@@ -235,51 +288,78 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                   {/* License Number */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      律师证号 <span className="text-gray-400 text-xs font-normal">(选填)</span>
+                      律师证号{' '}
+                      <span className="text-gray-400 text-xs font-normal">
+                        (选填)
+                      </span>
                     </label>
                     <div className="relative">
                       <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                       <input
                         type="text"
                         value={formData.licenseNumber}
-                        onChange={(e) => setFormData(prev => ({ ...prev, licenseNumber: e.target.value }))}
-                        className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.licenseNumber ? 'border-red-300' : 'border-gray-300'
-                          }`}
+                        onChange={e =>
+                          setFormData(prev => ({
+                            ...prev,
+                            licenseNumber: e.target.value,
+                          }))
+                        }
+                        className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                          errors.licenseNumber
+                            ? 'border-red-300'
+                            : 'border-gray-300'
+                        }`}
                         placeholder="14位律师证号"
                         maxLength={14}
                       />
                     </div>
                     {errors.licenseNumber && (
-                      <p className="mt-1 text-sm text-red-600">{errors.licenseNumber}</p>
+                      <p className="mt-1 text-sm text-red-600">
+                        {errors.licenseNumber}
+                      </p>
                     )}
                   </div>
 
                   {/* Phone */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      联系电话 <span className="text-gray-400 text-xs font-normal">(选填)</span>
+                      联系电话{' '}
+                      <span className="text-gray-400 text-xs font-normal">
+                        (选填)
+                      </span>
                     </label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                       <input
                         type="tel"
                         value={formData.phone}
-                        onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-                        className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.phone ? 'border-red-300' : 'border-gray-300'
-                          }`}
+                        onChange={e =>
+                          setFormData(prev => ({
+                            ...prev,
+                            phone: e.target.value,
+                          }))
+                        }
+                        className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                          errors.phone ? 'border-red-300' : 'border-gray-300'
+                        }`}
                         placeholder="请输入手机号"
                         maxLength={11}
                       />
                     </div>
                     {errors.phone && (
-                      <p className="mt-1 text-sm text-red-600">{errors.phone}</p>
+                      <p className="mt-1 text-sm text-red-600">
+                        {errors.phone}
+                      </p>
                     )}
                   </div>
 
                   {/* Specialties */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      专业领域 <span className="text-gray-400 text-xs font-normal">(选填)</span>
+                      专业领域{' '}
+                      <span className="text-gray-400 text-xs font-normal">
+                        (选填)
+                      </span>
                     </label>
                     <CaseTagSelect
                       value={selectedSpecialties}
@@ -302,14 +382,22 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                       <input
                         type="email"
                         value={formData.email}
-                        onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                        className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.email ? 'border-red-300' : 'border-gray-300'
-                          }`}
+                        onChange={e =>
+                          setFormData(prev => ({
+                            ...prev,
+                            email: e.target.value,
+                          }))
+                        }
+                        className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                          errors.email ? 'border-red-300' : 'border-gray-300'
+                        }`}
                         placeholder="your@email.com"
                       />
                     </div>
                     {errors.email && (
-                      <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                      <p className="mt-1 text-sm text-red-600">
+                        {errors.email}
+                      </p>
                     )}
                   </div>
 
@@ -323,9 +411,15 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                       <input
                         type={showPassword ? 'text' : 'password'}
                         value={formData.password}
-                        onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
-                        className={`w-full pl-11 pr-11 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.password ? 'border-red-300' : 'border-gray-300'
-                          }`}
+                        onChange={e =>
+                          setFormData(prev => ({
+                            ...prev,
+                            password: e.target.value,
+                          }))
+                        }
+                        className={`w-full pl-11 pr-11 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                          errors.password ? 'border-red-300' : 'border-gray-300'
+                        }`}
                         placeholder="至少6位密码"
                       />
                       <button
@@ -341,7 +435,9 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                       </button>
                     </div>
                     {errors.password && (
-                      <p className="mt-1 text-sm text-red-600">{errors.password}</p>
+                      <p className="mt-1 text-sm text-red-600">
+                        {errors.password}
+                      </p>
                     )}
                   </div>
 
@@ -355,11 +451,17 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                         <input
                           type={showPassword ? 'text' : 'password'}
                           value={formData.confirmPassword}
-                          onChange={(e) => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
-                          className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${errors.confirmPassword
-                            ? 'border-red-300'
-                            : 'border-gray-300'
-                            }`}
+                          onChange={e =>
+                            setFormData(prev => ({
+                              ...prev,
+                              confirmPassword: e.target.value,
+                            }))
+                          }
+                          className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                            errors.confirmPassword
+                              ? 'border-red-300'
+                              : 'border-gray-300'
+                          }`}
                           placeholder="再次输入密码"
                         />
                       </div>
@@ -389,7 +491,7 @@ export function LawyerAuthPage({ onLogin, onRegister, onBackToUser }: LawyerAuth
                 type="submit"
                 className={`flex-1 bg-indigo-600 text-white py-3 rounded-lg font-medium hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-600/30 w-full`}
               >
-                {isLogin ? '登录' : (step === 1 ? '下一步' : '注册')}
+                {isLogin ? '登录' : step === 1 ? '下一步' : '注册'}
               </button>
             </div>
           </form>

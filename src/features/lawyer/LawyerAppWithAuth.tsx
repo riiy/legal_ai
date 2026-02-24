@@ -19,6 +19,7 @@ export function LawyerAppWithAuth() {
     role: 'user' | 'lawyer';
     autoSend?: boolean;
   } | null>(null);
+  const [registrationComplete, setRegistrationComplete] = useState(false);
 
   const handleLogin = async (email: string, password: string) => {
     try {
@@ -48,6 +49,7 @@ export function LawyerAppWithAuth() {
     try {
       setError('');
       await register(data, invitationCode);
+      setRegistrationComplete(true);
       setVerificationNeeded({
         email: data.email,
         role: 'lawyer',
@@ -63,6 +65,8 @@ export function LawyerAppWithAuth() {
     if (!verificationNeeded || !verifyCode) return;
     await verifyCode(verificationNeeded.email, verificationNeeded.role, code);
     setVerificationNeeded(null);
+    setRegistrationComplete(true);
+    toast.success('邮箱验证成功，请登录');
   };
 
   const handleRequestCode = async (
@@ -96,6 +100,7 @@ export function LawyerAppWithAuth() {
             onLogin={handleLogin}
             onRegister={handleRegister}
             onBackToUser={handleBackToUser}
+            forceLoginMode={registrationComplete}
           />
           {error && (
             <div className="fixed top-4 right-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg shadow-lg z-[60]">

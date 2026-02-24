@@ -7,7 +7,7 @@ ROLES_DIR = os.path.join(DEPLOY_DIR, "roles")
 BACKEND_ROLE_DIR = os.path.join(ROLES_DIR, "backend")
 TASKS_FILE = os.path.join(BACKEND_ROLE_DIR, "tasks", "main.yml")
 TEMPLATES_DIR = os.path.join(BACKEND_ROLE_DIR, "templates")
-SERVICE_TEMPLATE = os.path.join(TEMPLATES_DIR, "backend.service.j2")
+SERVICE_TEMPLATE = os.path.join(TEMPLATES_DIR, "ai_backend.service.j2")
 
 
 def test_backend_service_template_exists():
@@ -32,5 +32,5 @@ def test_backend_tasks_service_config():
     with open(TASKS_FILE, "r") as f:
         content = f.read()
         assert "systemd" in content or "template" in content
-        assert "backend.service.j2" in content
+        assert "ai_backend.service.j2" in content
         assert "systemctl" in content or "state: started" in content

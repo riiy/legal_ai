@@ -106,7 +106,7 @@ ansible-playbook -i deploy/inventory.ini deploy/site.yml --ask-vault-pass
     - Syncs source code to the server.
     - Generates `.env` from your provided secrets.
     - Installs dependencies using `uv sync`.
-    - Sets up a Systemd service (`backend.service`) to keep the API running.
+    - Sets up a Systemd service (`ai_backend.service`) to keep the API running.
 5.  **Frontend**:
     - Installs Node.js and npm.
     - Syncs source code.

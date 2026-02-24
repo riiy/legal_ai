@@ -1,6 +1,6 @@
 ---
 - name: Restart Backend
   systemd:
-    name: backend
+    name: ai_backend
     state: restarted
   become: yes

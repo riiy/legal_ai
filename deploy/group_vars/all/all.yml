@@ -7,7 +7,7 @@ frontend_path: "{{ deploy_path }}"
 
 # Git settings
 repo_url: "ssh://git@10.241.9.42:22/home/git/Ai.git"
-repo_branch: "dev"
+repo_branch: "main"
 
 # Python settings
 python_version: "3.13"

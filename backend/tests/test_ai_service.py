@@ -71,6 +71,41 @@ def test_parse_json_robustness():
     assert service._parse_json(dirty_json) == {"key": "value"}
 
 
+def test_parse_json_with_unescaped_interior_quotes():
+    """LLM sometimes produces unescaped ASCII double-quotes inside JSON string values."""
+    service = AIService()
+
+    # Exact failure case from production logs
+    broken_json = (
+        "{\n"
+        '  "response": "公司明确表示没有年假制度，这已经是公然违反《职工带薪年休假条例》'
+        '的行为了。带薪年休假是法律赋予劳动者的法定权利，任何单位都不能以"没有年假制度"'
+        "为由剥夺。您工作十年以上，依法每年应享有10天带薪年假。\\n\\n接下来我想了解一个"
+        "关键问题：您在这家公司已经连续工作了多少年？这将帮助我计算公司应当补偿您的未休"
+        '年假天数和金额。",\n'
+        '  "reply_type": "single",\n'
+        '  "suggested_replies": ["在这家公司工作了5年左右", "在这家公司工作了10年以上", '
+        '"记不太清楚了"]\n'
+        "}"
+    )
+    result = service._parse_json(broken_json)
+    assert "error" not in result
+    assert result["reply_type"] == "single"
+    assert len(result["suggested_replies"]) == 3
+    assert "没有年假制度" in result["response"]
+
+    # Multiple interior quote pairs
+    multi_quotes = '{"text": "他说"你好"又说"再见"然后离开了"}'
+    result2 = service._parse_json(multi_quotes)
+    assert "error" not in result2
+    assert "你好" in result2["text"]
+    assert "再见" in result2["text"]
+
+    # Already valid JSON should still work (no regression)
+    valid = '{"key": "no interior quotes here"}'
+    assert service._parse_json(valid) == {"key": "no interior quotes here"}
+
+
 @pytest.mark.asyncio
 async def test_generate_report_disclaimer_prompt():
     mock_client = AsyncMock()

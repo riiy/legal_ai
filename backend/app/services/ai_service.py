@@ -29,7 +29,7 @@ class AIService:
         self.prompt_service = PromptService()
 
     async def _generate_response(
-        self, messages: list, temperature: float = 0.5, response_format: str = None
+        self, messages: list, temperature: float = 0.5, response_format: str | None = None
     ) -> tuple[str, int]:
         if not self.client:
             raise ValueError(f"AI Service ({self.provider}) not configured.")
@@ -89,11 +89,14 @@ class AIService:
         version: str,
         template_data: dict,
         history: list = None,
-        response_format: str = "json_object",
+        response_format: str | None = "AUTO",
         temperature: float = 0.3,
     ) -> tuple[Any, int]:
         """
         Unified method to render structured prompts and generate AI responses.
+
+        response_format: "AUTO" (default) reads output_format.type from the YAML
+        config to determine the response format. Pass an explicit value to override.
         """
         config = self.prompt_service.load_versioned_prompt(prompt_name, version)
 
@@ -109,14 +112,22 @@ class AIService:
         template = Template(config["prompt_template"])
         prompt_content = template.render(**render_data)
 
-        # Build messages list
-        system_content = f"You are a {config['meta'].get('persona', 'AI Assistant')}. {config['meta'].get('goal', '')}"
-        messages = [{"role": "system", "content": system_content}]
+        # Auto-detect response_format from YAML output_format.type
+        if response_format == "AUTO":
+            output_type = structure.get("output_format", {}).get("type", "")
+            if output_type in ("json", "json_array", "json_object"):
+                response_format = "json_object"
+            else:
+                response_format = None
+
+        # Build messages list — the rendered prompt already contains role/persona/goal
+        # via the YAML template's # 角色 section, so no separate system message needed.
+        messages = []
 
         if history:
             messages.extend(history)
 
-        # Append the rendered prompt as the specific instruction for this request
+        # The rendered prompt serves as the full instruction (system context + task)
         messages.append({"role": "user", "content": prompt_content})
 
         try:
@@ -152,7 +163,7 @@ class AIService:
         return ", ".join(all_tags[:100])
 
     async def analyze_case(
-        self, case_description: str, evidence_list: list[dict[str, Any]], version: str = "v3"
+        self, case_description: str, evidence_list: list[dict[str, Any]], version: str = "v4"
     ) -> tuple[dict[str, Any], int]:
         """
         Structured case analysis using versioned prompts and Jinja2 templates.
@@ -160,7 +171,9 @@ class AIService:
         evidence_str = (
             "\n".join(
                 [
-                    f"- {e.get('name', '未知')} ({e.get('type', '未知')}): {e.get('status', '未知')}"
+                    f"- {e.get('item', e.get('name', '未知'))} ({e.get('type', '未知')}): "
+                    f"状态={e.get('status', '未知')}"
+                    + (f"，证明目的：{e['proof_objective']}" if e.get("proof_objective") else "")
                     for e in evidence_list
                 ]
             )
@@ -203,13 +216,11 @@ class AIService:
             return f"AI Service ({self.provider}) not configured.", [], 0, "single"
 
         try:
-            # We pass history to _render_and_generate which will handle the message chain
             content, tokens = await self._render_and_generate(
                 "chat_system",
-                "v4",
+                "v5",
                 {"context": context},
                 history=history,
-                response_format="json_object",
                 temperature=0.5,
             )
 
@@ -259,7 +270,7 @@ class AIService:
 
         try:
             result, tokens = await self._render_and_generate(
-                "evidence_analysis", "v2", {"case_description": case_description}, temperature=0.3
+                "evidence_analysis", "v3", {"case_description": case_description}, temperature=0.3
             )
 
             if isinstance(result, list):
@@ -293,23 +304,87 @@ class AIService:
 
         try:
             content, tokens = await self._render_and_generate(
-                "verdict_generation", "v2", {"case_data_json": case_data_json}, response_format=None, temperature=0.5
+                "verdict_generation", "v3", {"case_data_json": case_data_json}, temperature=0.5
             )
             return content, tokens
         except Exception as e:
             logger.error(f"Verdict Generation Error: {e}")
             return "Failed to generate verdict.", 0
 
-    def _parse_json(self, content: str) -> dict[str, Any]:
+    @staticmethod
+    def _repair_json_quotes(raw: str) -> str:
+        """
+        Attempt to fix unescaped double-quotes inside JSON string values.
+
+        Walks the string character by character.  When inside a JSON string,
+        any `"` that is NOT followed by a JSON structural character
+        (, : } ] or whitespace/EOF) is treated as an interior quote that
+        the LLM forgot to escape, and is replaced with `\"`.
+        """
+        result: list[str] = []
+        i = 0
+        in_string = False
+        n = len(raw)
+
+        while i < n:
+            ch = raw[i]
+
+            if ch == "\\" and in_string:
+                # Escaped character — keep the pair as-is
+                result.append(raw[i : i + 2])
+                i += 2
+                continue
+
+            if ch == '"':
+                if not in_string:
+                    # Opening quote of a JSON string
+                    in_string = True
+                    result.append(ch)
+                else:
+                    # We're inside a string and hit a `"`.
+                    # Decide: is this the *closing* quote, or an interior one?
+                    # Look ahead at the next non-whitespace character.
+                    j = i + 1
+                    while j < n and raw[j] in " \t\r\n":
+                        j += 1
+                    next_ch = raw[j] if j < n else ""
+                    if next_ch in ("", ",", ":", "}", "]"):
+                        # Looks like a real closing quote
+                        in_string = False
+                        result.append(ch)
+                    else:
+                        # Interior quote — escape it
+                        result.append('\\"')
+                i += 1
+                continue
+
+            result.append(ch)
+            i += 1
+
+        return "".join(result)
+
+    def _parse_json(self, content: str) -> dict[str, Any] | list:
+        # Strip markdown code-fence wrapper if present
+        match = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", content)
+        if match:
+            content = match.group(1)
+        content = content.strip()
+
+        # Fast path: try direct parse
         try:
-            match = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", content)
-            if match:
-                content = match.group(1)
-            content = content.strip()
             return json.loads(content)
         except json.JSONDecodeError:
+            pass
+
+        # Fallback: attempt to repair unescaped interior quotes
+        try:
+            repaired = self._repair_json_quotes(content)
+            parsed = json.loads(repaired)
+            logger.info("Successfully parsed JSON after repairing unescaped quotes")
+            return parsed
+        except json.JSONDecodeError:
             logger.error(f"Failed to parse JSON content: {content}")
-            return {}
+            return {"error": "Failed to parse AI response as JSON"}
 
 
 ai_service = AIService()

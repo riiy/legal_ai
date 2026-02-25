@@ -64,7 +64,7 @@ class Lawyer(Base):
     hashed_password: Mapped[str] = mapped_column(String, nullable=False)
     law_firm: Mapped[str] = mapped_column(String, nullable=False)
     license_number: Mapped[str] = mapped_column(String, nullable=False)
-    specialties: Mapped[list] = mapped_column(JSON().with_variant(JSONB, "postgresql"), nullable=False)
+    specialties: Mapped[list] = mapped_column(JSONB().with_variant(JSON, "sqlite"), nullable=False)
     phone: Mapped[str] = mapped_column(String, nullable=False)
     verified: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
     rating: Mapped[float] = mapped_column(Float, default=0.0, index=True)
@@ -74,7 +74,7 @@ class Lawyer(Base):
     win_rate: Mapped[float] = mapped_column(Float, default=0.0, index=True)
     location: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
     introduction: Mapped[str | None] = mapped_column(String, nullable=True)
-    tags: Mapped[list] = mapped_column(JSON().with_variant(JSONB, "postgresql"), default=list)
+    tags: Mapped[list] = mapped_column(JSONB().with_variant(JSON, "sqlite"), default=list)
     created_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), onupdate=func.now(), server_default=func.now(), index=True

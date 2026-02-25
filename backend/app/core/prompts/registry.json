@@ -1,9 +1,9 @@
 {
   "project": "AI Legal Assistant",
-  "last_updated": "2026-02-16T11:54:42.641779Z",
+  "last_updated": "2026-02-25T16:13:00.000000Z",
   "prompts": {
     "case_analysis": {
-      "latest_version": "3.0.0",
+      "latest_version": "4.0.0",
       "history": [
         {
           "version": "1.0.0",
@@ -40,11 +40,23 @@
             "json_parsing_success": 1.0,
             "legal_depth": "high"
           }
+        },
+        {
+          "version": "4.0.0",
+          "file": "case_analysis_v4.yaml",
+          "timestamp": "2026-02-25T16:13:00Z",
+          "author": "AI Agent",
+          "commit_sha": "ccc9e342d4aef09ef5e83aa201ff3a3ae54391c3",
+          "change_log": "Prompt框架重构：添加背景/语气/受众段、分隔符包裹输入、8步分析指令、CoT引导、Few-shot示例、risk_warning字段",
+          "metrics": {
+            "json_parsing_success": null,
+            "legal_depth": "high"
+          }
         }
       ]
     },
     "evidence_analysis": {
-      "latest_version": "2.0.0",
+      "latest_version": "3.0.0",
       "history": [
         {
           "version": "1.0.0",
@@ -63,11 +75,22 @@
           "metrics": {
             "json_parsing_success": 1.0
           }
+        },
+        {
+          "version": "3.0.0",
+          "file": "evidence_analysis_v3.yaml",
+          "timestamp": "2026-02-25T16:13:00Z",
+          "author": "AI Agent",
+          "commit_sha": "ccc9e342d4aef09ef5e83aa201ff3a3ae54391c3",
+          "change_log": "Prompt框架重构：添加背景/语气/受众段、5步CoT分析流程（法律关系→要件拆解→匹配→缺失→优先级）、分隔符、丰富示例",
+          "metrics": {
+            "json_parsing_success": null
+          }
         }
       ]
     },
     "verdict_generation": {
-      "latest_version": "2.0.0",
+      "latest_version": "3.0.0",
       "history": [
         {
           "version": "1.0.0",
@@ -86,11 +109,22 @@
           "metrics": {
             "format_compliance": 1.0
           }
+        },
+        {
+          "version": "3.0.0",
+          "file": "verdict_generation_v3.yaml",
+          "timestamp": "2026-02-25T16:13:00Z",
+          "author": "AI Agent",
+          "commit_sha": "ccc9e342d4aef09ef5e83aa201ff3a3ae54391c3",
+          "change_log": "Prompt框架重构：添加背景/语气/受众段、6步撰写指令含CoT、分隔符、判决书格式示例",
+          "metrics": {
+            "format_compliance": null
+          }
         }
       ]
     },
     "chat_system": {
-      "latest_version": "4.0.0",
+      "latest_version": "5.0.0",
       "history": [
         {
           "version": "1.0.0",
@@ -130,6 +164,17 @@
           "change_log": "Add reply_type field to support single or multiple selection for quick replies",
           "metrics": {
             "json_parsing_success": 1.0
+          }
+        },
+        {
+          "version": "5.0.0",
+          "file": "chat_system_v5.yaml",
+          "timestamp": "2026-02-25T16:13:00Z",
+          "author": "AI Agent",
+          "commit_sha": "ccc9e342d4aef09ef5e83aa201ff3a3ae54391c3",
+          "change_log": "Prompt框架重构：添加背景/语气/受众段、偏题处理指令、分隔符、多轮Few-shot示例",
+          "metrics": {
+            "json_parsing_success": null
           }
         }
       ]

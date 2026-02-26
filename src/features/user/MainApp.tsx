@@ -127,12 +127,12 @@ export function MainApp() {
       {activeTab === 'consult' ? (
         <>
           <div className="bg-white border-b border-gray-200">
-            <div className="max-w-6xl mx-auto px-4 py-4 md:px-6 md:py-6">
+            <div className="max-w-6xl w-full mx-auto px-4 py-4 md:px-6 md:py-6">
               <StepIndicator steps={STEPS} currentStep={currentStep} />
             </div>
           </div>
 
-          <main className="max-w-6xl mx-auto px-4 py-4 md:px-6 md:py-8 flex-1">
+          <main className="max-w-6xl w-full mx-auto px-4 py-4 md:px-6 md:py-8 flex-1">
             {currentStep === 1 && (
               <ProblemDescription
                 caseId={caseData.id}
@@ -188,6 +188,7 @@ export function MainApp() {
             conversations={conversations}
             totalUnread={totalUnread}
             convLoading={convLoading}
+            onNewCase={handleNewCase}
           />
         </main>
       )}

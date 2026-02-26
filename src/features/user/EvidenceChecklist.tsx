@@ -180,7 +180,7 @@ export function EvidenceChecklist({
   const missingItems = items.filter(i => i.status === 'missing');
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto p-4">
+    <div className="flex flex-col gap-6 w-full mx-auto p-4">
       <div className="text-center space-y-1">
         <h2 className="text-xl font-bold text-slate-900">核对您的证据</h2>
         <p className="text-sm text-slate-500">

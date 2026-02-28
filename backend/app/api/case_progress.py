@@ -24,6 +24,7 @@ from app.schemas.case_progress import (
     CaseLawyerRelationResponse,
     CaseMilestoneCreate,
     CaseMilestoneResponse,
+    CaseMilestoneUpdate,
     CaseNotificationListResponse,
     CaseNotificationResponse,
     CaseProgressResponse,
@@ -373,6 +374,82 @@ async def create_milestone(
         )
     except Exception as e:
         logger.exception("Failed to create milestone")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.put("/lawyer/milestones/{milestone_id}", response_model=CaseMilestoneResponse)
+async def update_milestone(
+    milestone_id: str,
+    milestone: CaseMilestoneUpdate,
+    current_lawyer: Lawyer = Depends(get_current_lawyer),
+    db: AsyncSession = Depends(get_db),
+):
+    """Lawyer updates a milestone."""
+    try:
+        updated = await CaseProgressService.update_milestone(
+            db=db,
+            milestone_id=milestone_id,
+            title=milestone.title,
+            description=milestone.description,
+            due_date=milestone.due_date,
+            is_completed=milestone.is_completed,
+        )
+        return CaseMilestoneResponse(
+            id=updated.id,
+            case_id=updated.case_id,
+            case_lawyer_relation_id=updated.case_lawyer_relation_id,
+            title=updated.title,
+            description=updated.description,
+            milestone_type=updated.milestone_type,
+            due_date=updated.due_date,
+            is_completed=updated.is_completed,
+            is_reminder_sent=updated.is_reminder_sent,
+            completed_at=updated.completed_at,
+            created_by=updated.created_by,
+            created_by_id=updated.created_by_id,
+            created_at=updated.created_at,
+            updated_at=updated.updated_at,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.exception("Failed to update milestone")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/lawyer/milestones/{milestone_id}/complete", response_model=CaseMilestoneResponse)
+async def mark_milestone_complete(
+    milestone_id: str,
+    current_lawyer: Lawyer = Depends(get_current_lawyer),
+    db: AsyncSession = Depends(get_db),
+):
+    """Lawyer marks a milestone as complete."""
+    try:
+        updated = await CaseProgressService.update_milestone(
+            db=db,
+            milestone_id=milestone_id,
+            is_completed=True,
+        )
+        return CaseMilestoneResponse(
+            id=updated.id,
+            case_id=updated.case_id,
+            case_lawyer_relation_id=updated.case_lawyer_relation_id,
+            title=updated.title,
+            description=updated.description,
+            milestone_type=updated.milestone_type,
+            due_date=updated.due_date,
+            is_completed=updated.is_completed,
+            is_reminder_sent=updated.is_reminder_sent,
+            completed_at=updated.completed_at,
+            created_by=updated.created_by,
+            created_by_id=updated.created_by_id,
+            created_at=updated.created_at,
+            updated_at=updated.updated_at,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.exception("Failed to mark milestone complete")
         raise HTTPException(status_code=500, detail=str(e))
 
 

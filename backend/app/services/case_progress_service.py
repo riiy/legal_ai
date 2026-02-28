@@ -265,6 +265,7 @@ class CaseProgressService:
         case_lawyer_relation_id: str | None = None,
         created_by: str = "system",
         created_by_id: str | None = None,
+        is_reminder_sent: bool = False,
     ) -> CaseMilestone:
         """Create a new case milestone."""
         milestone = CaseMilestone(
@@ -276,6 +277,7 @@ class CaseProgressService:
             case_lawyer_relation_id=case_lawyer_relation_id,
             created_by=created_by,
             created_by_id=created_by_id,
+            is_reminder_sent=is_reminder_sent,
         )
         db.add(milestone)
         await db.commit()
@@ -288,6 +290,19 @@ class CaseProgressService:
         result = await db.execute(
             select(CaseMilestone).where(CaseMilestone.case_id == case_id).order_by(CaseMilestone.due_date.nullslast())
         )
+        return list(result.scalars().all())
+
+    @staticmethod
+    async def get_overdue_milestones(db: AsyncSession, case_id: str | None = None) -> list[CaseMilestone]:
+        """Get overdue milestones (past due date and not completed)."""
+        query = select(CaseMilestone).where(
+            CaseMilestone.due_date.is_not(None),
+            CaseMilestone.due_date < datetime.now(UTC),
+            CaseMilestone.is_completed.is_(False),
+        )
+        if case_id:
+            query = query.where(CaseMilestone.case_id == case_id)
+        result = await db.execute(query)
         return list(result.scalars().all())
 
     @staticmethod
@@ -428,6 +443,74 @@ class CaseProgressService:
             )
         )
         return len(result.scalars().all())
+
+    @staticmethod
+    async def check_and_send_overdue_reminders(db: AsyncSession) -> int:
+        """Check for overdue milestones and send reminder notifications."""
+        from app.schemas.case_progress import NotificationEventTypes
+
+        overdue_milestones = await CaseProgressService.get_overdue_milestones(db)
+        reminder_count = 0
+
+        for milestone in overdue_milestones:
+            # Skip if reminder already sent
+            if milestone.is_reminder_sent:
+                continue
+
+            # Get the case-lawyer relation to find the lawyer
+            relation = None
+            if milestone.case_lawyer_relation_id:
+                relation_result = await db.execute(
+                    select(CaseLawyerRelation).where(CaseLawyerRelation.id == milestone.case_lawyer_relation_id)
+                )
+                relation = relation_result.scalars().first()
+
+            # Create notification for lawyer
+            if relation and relation.lawyer_id:
+                await CaseProgressService.create_notification(
+                    db=db,
+                    case_id=milestone.case_id,
+                    case_lawyer_relation_id=milestone.case_lawyer_relation_id,
+                    user_id=relation.lawyer_id,
+                    user_type="lawyer",
+                    event_type=NotificationEventTypes.MILESTONE_OVERDUE,
+                    title="里程碑已逾期",
+                    message=f"里程碑「{milestone.title}」已过期，请尽快处理。",
+                    metadata={
+                        "milestone_id": milestone.id,
+                        "milestone_title": milestone.title,
+                        "due_date": milestone.due_date.isoformat() if milestone.due_date else None,
+                    },
+                )
+                reminder_count += 1
+
+            # Create notification for user (case owner)
+            case_result = await db.execute(select(Case).where(Case.id == milestone.case_id))
+            case = case_result.scalars().first()
+            if case:
+                await CaseProgressService.create_notification(
+                    db=db,
+                    case_id=milestone.case_id,
+                    case_lawyer_relation_id=milestone.case_lawyer_relation_id,
+                    user_id=case.user_id,
+                    user_type="user",
+                    event_type=NotificationEventTypes.MILESTONE_OVERDUE,
+                    title="里程碑逾期提醒",
+                    message=f"案件中的里程碑「{milestone.title}」已逾期。",
+                    metadata={
+                        "milestone_id": milestone.id,
+                        "milestone_title": milestone.title,
+                    },
+                )
+                reminder_count += 1
+
+            # Mark reminder as sent
+            milestone.is_reminder_sent = True
+
+        if reminder_count > 0:
+            await db.commit()
+
+        return reminder_count
 
     # ========== Progress Summary Methods ==========
 

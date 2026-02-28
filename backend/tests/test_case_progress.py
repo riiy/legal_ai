@@ -7,6 +7,8 @@ Tests cover:
 - CaseNotification creation and read status
 """
 
+from datetime import UTC, datetime, timedelta
+
 import pytest
 import pytest_asyncio
 from sqlalchemy import select
@@ -394,3 +396,166 @@ async def test_get_case_progress(session: AsyncSession, test_user: User, test_la
     assert progress["progress_status"]["accepted_lawyers_count"] == 1
     assert progress["progress_status"]["current_lawyer"] is not None
     assert progress["progress_status"]["current_lawyer"]["id"] == test_lawyer.id
+
+
+@pytest.mark.asyncio
+async def test_update_milestone(session: AsyncSession, test_user: User, test_lawyer: Lawyer, test_case: Case):
+    """Test updating a milestone."""
+    # Create milestone
+    milestone = await CaseProgressService.create_milestone(
+        db=session,
+        case_id=test_case.id,
+        title="Test Milestone",
+        description="Test description",
+        milestone_type="deadline",
+        created_by="lawyer",
+        created_by_id=test_lawyer.id,
+    )
+
+    # Update milestone
+    updated = await CaseProgressService.update_milestone(
+        db=session,
+        milestone_id=milestone.id,
+        title="Updated Title",
+        description="Updated description",
+    )
+
+    assert updated.title == "Updated Title"
+    assert updated.description == "Updated description"
+
+
+@pytest.mark.asyncio
+async def test_complete_milestone(session: AsyncSession, test_user: User, test_lawyer: Lawyer, test_case: Case):
+    """Test marking a milestone as complete."""
+    # Create milestone
+    milestone = await CaseProgressService.create_milestone(
+        db=session,
+        case_id=test_case.id,
+        title="Test Milestone",
+        milestone_type="deadline",
+        created_by="lawyer",
+        created_by_id=test_lawyer.id,
+    )
+
+    assert milestone.is_completed is False
+    assert milestone.completed_at is None
+
+    # Complete milestone
+    updated = await CaseProgressService.update_milestone(
+        db=session,
+        milestone_id=milestone.id,
+        is_completed=True,
+    )
+
+    assert updated.is_completed is True
+    assert updated.completed_at is not None
+
+
+@pytest.mark.asyncio
+async def test_get_overdue_milestones(session: AsyncSession, test_user: User, test_lawyer: Lawyer, test_case: Case):
+    """Test getting overdue milestones."""
+    # Create overdue milestone
+    await CaseProgressService.create_milestone(
+        db=session,
+        case_id=test_case.id,
+        title="Overdue Milestone",
+        milestone_type="deadline",
+        due_date=datetime.now(UTC) - timedelta(days=1),  # Yesterday
+        created_by="lawyer",
+        created_by_id=test_lawyer.id,
+    )
+
+    # Create future milestone
+    await CaseProgressService.create_milestone(
+        db=session,
+        case_id=test_case.id,
+        title="Future Milestone",
+        milestone_type="deadline",
+        due_date=datetime.now(UTC) + timedelta(days=1),  # Tomorrow
+        created_by="lawyer",
+        created_by_id=test_lawyer.id,
+    )
+
+    # Get overdue milestones
+    overdue = await CaseProgressService.get_overdue_milestones(session, test_case.id)
+
+    assert len(overdue) == 1
+    assert overdue[0].title == "Overdue Milestone"
+    assert overdue[0].is_completed is False
+
+
+@pytest.mark.asyncio
+async def test_check_and_send_overdue_reminders(
+    session: AsyncSession, test_user: User, test_lawyer: Lawyer, test_case: Case
+):
+    """Test checking and sending overdue reminders."""
+    # Create case-lawyer relation
+    relation = await CaseProgressService.create_relation(
+        db=session,
+        case_id=test_case.id,
+        lawyer_id=test_lawyer.id,
+        user_id=test_user.id,
+    )
+
+    # Create overdue milestone
+    overdue_milestone = await CaseProgressService.create_milestone(
+        db=session,
+        case_id=test_case.id,
+        title="Overdue Milestone",
+        milestone_type="deadline",
+        due_date=datetime.now(UTC) - timedelta(days=1),
+        created_by="lawyer",
+        created_by_id=test_lawyer.id,
+        case_lawyer_relation_id=relation.id,
+    )
+
+    # Check and send reminders
+    reminder_count = await CaseProgressService.check_and_send_overdue_reminders(session)
+
+    # Should send 2 reminders (one for lawyer, one for user)
+    assert reminder_count == 2
+
+    # Verify milestone is marked as reminder sent
+    await session.refresh(overdue_milestone)
+    assert overdue_milestone.is_reminder_sent is True
+
+    # Verify notifications were created
+    notifications = await CaseProgressService.get_notifications_for_user(session, test_lawyer.id, "lawyer")
+    lawyer_notifications = [n for n in notifications if n.event_type == "milestone_overdue"]
+    assert len(lawyer_notifications) == 1
+
+    user_notifications = await CaseProgressService.get_notifications_for_user(session, test_user.id, "user")
+    user_overdue_notifications = [n for n in user_notifications if n.event_type == "milestone_overdue"]
+    assert len(user_overdue_notifications) == 1
+
+
+@pytest.mark.asyncio
+async def test_check_overdue_reminders_already_sent(
+    session: AsyncSession, test_user: User, test_lawyer: Lawyer, test_case: Case
+):
+    """Test that overdue reminders are not sent twice."""
+    # Create case-lawyer relation
+    relation = await CaseProgressService.create_relation(
+        db=session,
+        case_id=test_case.id,
+        lawyer_id=test_lawyer.id,
+        user_id=test_user.id,
+    )
+
+    # Create overdue milestone with reminder already sent
+    await CaseProgressService.create_milestone(
+        db=session,
+        case_id=test_case.id,
+        title="Overdue Milestone",
+        milestone_type="deadline",
+        due_date=datetime.now(UTC) - timedelta(days=2),
+        created_by="lawyer",
+        created_by_id=test_lawyer.id,
+        case_lawyer_relation_id=relation.id,
+        is_reminder_sent=True,
+    )
+
+    # Check and send reminders - should not send any
+    reminder_count = await CaseProgressService.check_and_send_overdue_reminders(session)
+
+    assert reminder_count == 0

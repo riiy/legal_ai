@@ -32,8 +32,12 @@ export function LawyerCaseProgress({
   onViewCaseDetail,
 }: LawyerCaseProgressProps) {
   const { session } = useLawyerAuth();
-  const { getCaseProgress, getNotifications, markNotificationsAsRead } =
-    useCaseProgress(session?.access_token ?? null);
+  const {
+    getCaseProgress,
+    getNotifications,
+    markNotificationsAsRead,
+    completeMilestone,
+  } = useCaseProgress(session?.access_token ?? null);
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const [progressData, setProgressData] =
     useState<CaseProgressWithTitle | null>(null);
@@ -345,9 +349,16 @@ export function LawyerCaseProgress({
             {/* Timeline */}
             <CaseTimeline
               milestones={progressData.milestones as unknown as Milestone[]}
-              onComplete={async (_milestoneId: string) => {
-                // TODO: Implement milestone completion API
-                toast.success('里程碑已标记为完成');
+              onComplete={async (milestoneId: string) => {
+                try {
+                  await completeMilestone(milestoneId);
+                  toast.success('里程碑已标记为完成');
+                  if (selectedCaseId) {
+                    loadCaseProgress(selectedCaseId);
+                  }
+                } catch (error) {
+                  toast.error('标记失败');
+                }
               }}
             />
 

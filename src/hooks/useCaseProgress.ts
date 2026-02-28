@@ -245,11 +245,36 @@ export function useCaseProgress(accessToken: string | null) {
     [accessToken],
   );
 
+  const completeMilestone = useCallback(
+    async (milestoneId: string): Promise<void> => {
+      if (!accessToken) throw new Error('未登录');
+
+      const response = await fetch(
+        `${API_BASE}/api/case-progress/lawyer/milestones/${milestoneId}/complete`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || '标记里程碑失败');
+      }
+
+      return response.json();
+    },
+    [accessToken],
+  );
+
   return {
     getCaseProgress,
     contactLawyer,
     getNotifications,
     markNotificationsAsRead,
+    completeMilestone,
     loading,
     error,
   };

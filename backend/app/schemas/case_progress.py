@@ -254,6 +254,7 @@ class NotificationEventTypes:
     MILESTONE_CREATED = "milestone_created"
     MILESTONE_COMPLETED = "milestone_completed"
     DEADLINE_APPROACHING = "deadline_approaching"
+    MILESTONE_OVERDUE = "milestone_overdue"
     DOCUMENT_UPLOADED = "document_uploaded"
     NEW_MESSAGE = "new_message"
 

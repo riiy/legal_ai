@@ -5,7 +5,7 @@ Handles business logic for case-lawyer relations, milestones, and notifications.
 """
 
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -119,10 +119,10 @@ class CaseProgressService:
 
         # Update relation
         relation.status = status
-        relation.responded_at = datetime.now(tz=datetime.utcnow().tzinfo)
+        relation.responded_at = datetime.now(UTC)
 
         if status == "accepted":
-            relation.accepted_at = datetime.now(tz=datetime.utcnow().tzinfo)
+            relation.accepted_at = datetime.now(UTC)
             # Create milestone for case acceptance
             await CaseProgressService.create_milestone(
                 db=db,
@@ -223,7 +223,7 @@ class CaseProgressService:
         relation.status = status
 
         if status == "completed":
-            relation.completed_at = datetime.now(tz=datetime.utcnow().tzinfo)
+            relation.completed_at = datetime.now(UTC)
             await CaseProgressService.create_milestone(
                 db=db,
                 case_id=relation.case_id,
@@ -315,7 +315,7 @@ class CaseProgressService:
         if is_completed is not None:
             milestone.is_completed = is_completed
             if is_completed and milestone.completed_at is None:
-                milestone.completed_at = datetime.now(tz=datetime.utcnow().tzinfo)
+                milestone.completed_at = datetime.now(UTC)
 
         db.add(milestone)
         await db.commit()
@@ -396,7 +396,7 @@ class CaseProgressService:
             for notification in notifications:
                 if not notification.is_read:
                     notification.is_read = True
-                    notification.read_at = datetime.now(tz=datetime.utcnow().tzinfo)
+                    notification.read_at = datetime.now(UTC)
                     count += 1
             await db.commit()
             return count
@@ -412,7 +412,7 @@ class CaseProgressService:
             notifications = result.scalars().all()
             for notification in notifications:
                 notification.is_read = True
-                notification.read_at = datetime.now(tz=datetime.utcnow().tzinfo)
+                notification.read_at = datetime.now(UTC)
             await db.commit()
             return len(notifications)
         return 0

@@ -340,6 +340,8 @@ class CaseProgressService:
         sent_via_sms: bool = False,
     ) -> CaseNotification:
         """Create a new notification."""
+        import json
+
         notification = CaseNotification(
             case_id=case_id,
             case_lawyer_relation_id=case_lawyer_relation_id,
@@ -348,7 +350,7 @@ class CaseProgressService:
             event_type=event_type,
             title=title,
             message=message,
-            event_data=metadata,
+            event_data=json.dumps(metadata) if metadata else None,
             sent_via_push=sent_via_push,
             sent_via_email=sent_via_email,
             sent_via_sms=sent_via_sms,

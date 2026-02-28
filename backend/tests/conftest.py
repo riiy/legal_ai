@@ -57,7 +57,7 @@ async def session_fixture(engine):
             await conn.execute(text(truncate_stmt))
 
     TestingSessionLocal = async_sessionmaker(
-        autocommit=False, autoflush=False, bind=engine, class_=AsyncSession, expire_on_commit=True
+        autocommit=False, autoflush=False, bind=engine, class_=AsyncSession, expire_on_commit=False
     )
 
     async with TestingSessionLocal() as session:

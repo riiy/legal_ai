@@ -29,6 +29,8 @@ async def test_user(session: AsyncSession):
     session.add(user)
     await session.commit()
     await session.refresh(user)
+    # Ensure id is accessible
+    _ = user.id
     return user
 
 

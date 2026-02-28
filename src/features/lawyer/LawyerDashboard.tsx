@@ -34,6 +34,7 @@ import { Skeleton } from '../../components/ui/skeleton';
 import { toast } from 'sonner';
 import { CaseComments } from '../user/CaseComments';
 import { LawyerClassicCases } from './LawyerClassicCases';
+import { LawyerCaseProgress } from './LawyerCaseProgress';
 import { MarkdownRenderer } from '../../components/shared/MarkdownRenderer';
 import { SimilarCases } from '../user/SimilarCases';
 import { ConversationList } from '../../components/shared/ConversationList';
@@ -54,7 +55,12 @@ export function LawyerDashboard() {
     fetchCases,
   } = useLawyerCases();
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'points' | 'profile' | 'classic-cases' | 'messages'
+    | 'overview'
+    | 'points'
+    | 'profile'
+    | 'classic-cases'
+    | 'messages'
+    | 'case-progress'
   >('overview');
   const [isEditing, setIsEditing] = useState(false);
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
@@ -295,6 +301,17 @@ export function LawyerDashboard() {
                   {totalUnread > 99 ? '99+' : totalUnread}
                 </span>
               )}
+            </button>
+            <button
+              onClick={() => setActiveTab('case-progress')}
+              className={`py-3 md:py-4 border-b-2 font-medium transition-colors flex items-center gap-2 whitespace-nowrap ${
+                activeTab === 'case-progress'
+                  ? 'border-indigo-600 text-indigo-600'
+                  : 'border-transparent text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              <TrendingUp className="w-4 h-4" />
+              案件进度
             </button>
           </div>
         </div>
@@ -887,6 +904,10 @@ export function LawyerDashboard() {
         )}
 
         {activeTab === 'classic-cases' && <LawyerClassicCases />}
+
+        {activeTab === 'case-progress' && (
+          <LawyerCaseProgress onViewCaseDetail={handleViewDetail} />
+        )}
 
         {activeTab === 'messages' && (
           <div

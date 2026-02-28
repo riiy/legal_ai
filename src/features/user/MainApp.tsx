@@ -30,7 +30,7 @@ export function MainApp() {
 
   const [currentStep, setCurrentStep] = useState(1);
   const [activeTab, setActiveTab] = useState<
-    'consult' | 'cases' | 'points' | 'messages'
+    'consult' | 'cases' | 'points' | 'messages' | 'progress'
   >('consult');
   const [caseData, setCaseData] = useState<CaseData>({
     conversation: [],
@@ -179,7 +179,9 @@ export function MainApp() {
       ) : (
         <main className="max-w-6xl mx-auto px-6 py-8 flex-1 w-full">
           <UserProfile
-            activeTab={activeTab as 'cases' | 'points' | 'messages'}
+            activeTab={
+              activeTab as 'cases' | 'points' | 'messages' | 'progress'
+            }
             onLoadCase={handleLoadCase}
             onDeleteCase={handleDeleteCase}
             onUpdateStatus={updateCaseStatus}

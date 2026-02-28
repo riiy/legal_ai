@@ -9,7 +9,6 @@ import {
   CheckCircle,
   Trash2,
   Eye,
-  Plus,
   Coins,
   MessageSquare,
   X,
@@ -24,19 +23,20 @@ import { Skeleton } from '../../components/ui/skeleton';
 import { CaseComments } from './CaseComments';
 import { ConversationList } from '../../components/shared/ConversationList';
 import { ChatThread } from '../../components/shared/ChatThread';
-import { useConversations, useChat } from '../../hooks/useMessages';
+import { useChat } from '../../hooks/useMessages';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../../components/ui/dropdown-menu';
+import { CaseProgressView } from './CaseProgressView';
 
 import { CaseData } from '../../hooks/useCases';
 import type { ConversationData } from '../../types/messaging';
 
 interface UserProfileProps {
-  activeTab: 'cases' | 'points' | 'messages';
+  activeTab: 'cases' | 'points' | 'messages' | 'progress';
   onLoadCase: (caseData: any) => void;
   onNewCase: () => void;
   onDeleteCase: (caseId: string) => void;
@@ -363,6 +363,9 @@ export function UserProfile({
               )}
             </div>
           </div>
+        ) : activeTab === 'progress' ? (
+          /* Case Progress Tab */
+          <CaseProgressView cases={cases} onLoadCase={onLoadCase} />
         ) : activeTab === 'messages' ? (
           /* Messages Tab */
           <div

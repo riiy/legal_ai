@@ -5,6 +5,7 @@ import {
   Coins,
   MessageCircle,
   Plus,
+  TrendingUp,
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import logoImg from '../../assets/logo.png';
@@ -12,8 +13,10 @@ import logoImg from '../../assets/logo.png';
 interface AppHeaderProps {
   userName?: string;
   onLogout?: () => void;
-  activeTab?: 'consult' | 'cases' | 'points' | 'messages';
-  onTabChange?: (tab: 'consult' | 'cases' | 'points' | 'messages') => void;
+  activeTab?: 'consult' | 'cases' | 'points' | 'messages' | 'progress';
+  onTabChange?: (
+    tab: 'consult' | 'cases' | 'points' | 'messages' | 'progress',
+  ) => void;
   unreadMessagesCount?: number;
   onNewCase?: () => void;
 }
@@ -115,6 +118,20 @@ export function AppHeader({
                       {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
                     </span>
                   )}
+                </button>
+
+                <button
+                  onClick={() => onTabChange('progress')}
+                  className={`flex items-center gap-1.5 px-3 md:px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-300 ${
+                    activeTab === 'progress'
+                      ? 'bg-white text-blue-700 shadow-sm ring-1 ring-black/5'
+                      : 'text-gray-500 hover:text-gray-900 hover:bg-gray-200/50'
+                  }`}
+                >
+                  <TrendingUp
+                    className={`w-4 h-4 ${activeTab === 'progress' ? 'text-blue-600' : ''}`}
+                  />
+                  <span className="hidden sm:inline">进度追踪</span>
                 </button>
               </div>
             )}

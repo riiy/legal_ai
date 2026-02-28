@@ -1,5 +1,6 @@
 from app.database import Base
 from app.models.case import Case, CaseTag
+from app.models.case_progress import CaseLawyerRelation, CaseMilestone, CaseNotification
 from app.models.comment import CaseComment
 from app.models.lawyer_features import LawyerClassicCase, LawyerLead
 from app.models.legal_case import LegalCase
@@ -28,6 +29,9 @@ __all__ = [
     "Base",
     "Case",
     "CaseComment",
+    "CaseLawyerRelation",
+    "CaseMilestone",
+    "CaseNotification",
     "CasePointUsage",
     "CaseTag",
     "Conversation",

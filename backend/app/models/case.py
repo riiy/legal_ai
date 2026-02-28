@@ -42,6 +42,9 @@ class Case(Base):
 
     user = relationship("User", back_populates="cases")
     comments = relationship("CaseComment", back_populates="case")
+    lawyer_relations = relationship("CaseLawyerRelation", back_populates="case")
+    milestones = relationship("CaseMilestone", back_populates="case")
+    notifications = relationship("CaseNotification", back_populates="case")
 
     def __repr__(self) -> str:
         return f"<Case(id={self.id}, status={self.status})>"

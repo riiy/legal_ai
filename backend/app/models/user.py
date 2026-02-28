@@ -43,6 +43,7 @@ class User(Base):
     last_verification_sent_at: Mapped[datetime.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     cases = relationship("Case", back_populates="user")
+    case_relations = relationship("CaseLawyerRelation", back_populates="user")
 
     def __repr__(self) -> str:
         return f"<User(id={self.id}, email={self.email})>"
@@ -89,6 +90,7 @@ class Lawyer(Base):
     last_verification_sent_at: Mapped[datetime.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     classic_cases = relationship("LawyerClassicCase", back_populates="lawyer")
+    case_relations = relationship("CaseLawyerRelation", back_populates="lawyer")
 
     def __repr__(self) -> str:
         return f"<Lawyer(id={self.id}, email={self.email}, verified={self.verified})>"

@@ -11,6 +11,7 @@ from app.api import (
     admin,
     auth,
     case_comments,
+    case_progress,
     cases,
     feedback,
     lawyer,
@@ -88,6 +89,7 @@ app.include_router(lawyer_classic_cases.public_router, prefix="/api")
 app.include_router(legal_cases.router, prefix="/api")
 app.include_router(feedback.router, prefix="/api")
 app.include_router(messages.router, prefix="/api")
+app.include_router(case_progress.router, prefix="/api")
 
 # Static file serving for uploads
 import os

@@ -14,7 +14,8 @@
       "Bash(uv run ruff format:*)",
       "Bash(uv run ruff check:*)",
       "Bash(git add:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(cd backend:*)"
     ]
   }
 }

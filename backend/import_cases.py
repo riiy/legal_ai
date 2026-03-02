@@ -36,7 +36,13 @@ async def run_import(file_path: str, skip_embeddings: bool) -> None:
     logger.info(f"Loading cases from {file_path}...")
     try:
         with open(file_path, encoding="utf-8") as f:
-            cases = json.load(f)
+            content = f.read().strip()
+            # Handle standard JSON Array
+            if content.startswith("["):
+                cases = json.loads(content)
+            else:
+                # Handle JSONL format where each line is a JSON object
+                cases = [json.loads(line) for line in content.split("\n") if line.strip()]
     except json.JSONDecodeError as e:
         logger.error(f"Failed to parse JSON file: {e}")
         sys.exit(1)

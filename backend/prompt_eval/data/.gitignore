@@ -1,0 +1,4 @@
+# Prompt evaluation data (generated at runtime)
+results/
+reports/
+test_cases/

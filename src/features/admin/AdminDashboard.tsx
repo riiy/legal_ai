@@ -10,6 +10,7 @@ import {
   Scale,
   MessageSquare,
   Menu,
+  BrainCircuit,
 } from 'lucide-react';
 import { AdminSettings } from './AdminSettings';
 import { AdminOverview } from './AdminOverview';
@@ -17,6 +18,7 @@ import { AdminUserManagement } from './AdminUserManagement';
 import { AdminCaseManagement } from './AdminCaseManagement';
 import { AdminFeedbackManagement } from './AdminFeedbackManagement';
 import { AdminLawyerManagement } from './AdminLawyerManagement';
+import { AdminPromptMetrics } from './AdminPromptMetrics';
 import {
   Sheet,
   SheetContent,
@@ -29,7 +31,13 @@ import {
 export function AdminDashboard() {
   const { admin, logout } = useAdminAuth();
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'users' | 'lawyers' | 'cases' | 'settings' | 'feedback'
+    | 'overview'
+    | 'users'
+    | 'lawyers'
+    | 'cases'
+    | 'settings'
+    | 'feedback'
+    | 'prompt-metrics'
   >('overview');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -118,6 +126,20 @@ export function AdminDashboard() {
       >
         <Settings className="w-5 h-5" />
         <span className="font-medium">系统设置</span>
+      </button>
+      <button
+        onClick={() => {
+          setActiveTab('prompt-metrics');
+          setIsMobileMenuOpen(false);
+        }}
+        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+          activeTab === 'prompt-metrics'
+            ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+            : 'text-gray-400 hover:text-white hover:bg-white/5'
+        }`}
+      >
+        <BrainCircuit className="w-5 h-5" />
+        <span className="font-medium">Prompt 指标</span>
       </button>
     </div>
   );
@@ -210,6 +232,8 @@ export function AdminDashboard() {
               <AdminFeedbackManagement />
             ) : activeTab === 'lawyers' ? (
               <AdminLawyerManagement />
+            ) : activeTab === 'prompt-metrics' ? (
+              <AdminPromptMetrics />
             ) : (
               <AdminSettings />
             )}

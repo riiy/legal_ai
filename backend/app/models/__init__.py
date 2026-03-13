@@ -15,6 +15,7 @@ from app.models.point import (
     PointTransaction,
     UserPointAccount,
 )
+from app.models.prompt_metric import PromptExperiment, PromptMetric
 from app.models.system import (
     EmailLog,
     Feedback,
@@ -49,6 +50,8 @@ __all__ = [
     "LegalCase",
     "Message",
     "PointTransaction",
+    "PromptExperiment",
+    "PromptMetric",
     "SystemSetting",
     "SystemSettingLog",
     "User",

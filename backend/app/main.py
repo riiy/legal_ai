@@ -1,5 +1,6 @@
 import logging
 import os
+from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -27,12 +28,31 @@ from app.api import (
 )
 from app.core.exceptions import AppException
 from app.database import get_db
+from app.services.prompt_metrics_service import prompt_metrics_service
 
 # 配置日志
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="AI Legal API", description="AI Legal 法律咨询平台后端 API", version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Application lifespan: start/stop background services."""
+    # Startup
+    logger.info("Starting MetricsFlusher background task...")
+    await prompt_metrics_service.flusher.start()
+    yield
+    # Shutdown
+    logger.info("Stopping MetricsFlusher (final flush)...")
+    await prompt_metrics_service.flusher.stop()
+
+
+app = FastAPI(
+    title="AI Legal API",
+    description="AI Legal 法律咨询平台后端 API",
+    version="1.0.0",
+    lifespan=lifespan,
+)
 
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware

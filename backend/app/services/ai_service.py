@@ -1,6 +1,7 @@
 import json
 import logging
 import re
+import time
 from typing import Any
 
 # mypy: disable-error-code="assignment,arg-type,attr-defined"
@@ -11,6 +12,7 @@ from openai import AsyncOpenAI
 
 from app.config import settings
 from app.services.case_tags_service import CaseTagsService
+from app.services.prompt_metrics_service import prompt_metrics_service
 from app.services.prompt_service import PromptService
 
 logger = logging.getLogger(__name__)
@@ -27,6 +29,7 @@ class AIService:
             self.client = genai.Client(api_key=settings.GEMINI_API_KEY, http_options={"api_version": "v1alpha"})
 
         self.prompt_service = PromptService()
+        self.metrics = prompt_metrics_service
 
     async def _generate_response(
         self, messages: list, temperature: float = 0.5, response_format: str | None = None
@@ -98,6 +101,8 @@ class AIService:
         response_format: "AUTO" (default) reads output_format.type from the YAML
         config to determine the response format. Pass an explicit value to override.
         """
+        t0 = time.monotonic()
+
         config = self.prompt_service.load_versioned_prompt(prompt_name, version)
 
         # Prepare data for template rendering
@@ -134,14 +139,61 @@ class AIService:
             content, tokens_used = await self._generate_response(
                 messages, temperature=temperature, response_format=response_format
             )
+            latency_ms = (time.monotonic() - t0) * 1000
+
+            # ── Metrics collection (sync, <0.2ms, deque.append only) ──
+            json_parse_success = None
+            json_repair_used = None
+            parsed_result = content
 
             if response_format == "json_object":
-                parsed = self._parse_json(content)
-                return parsed, tokens_used
-            return content, tokens_used
+                parsed, json_parse_success, json_repair_used = self._parse_json_with_metrics(content)
+                parsed_result = parsed
+            else:
+                parsed = content
+
+            try:
+                self.metrics.collect(
+                    prompt_type=prompt_name,
+                    prompt_version=version,
+                    total_tokens=tokens_used,
+                    latency_ms=latency_ms,
+                    provider=self.provider,
+                    model=self._get_model_name(),
+                    json_parse_success=json_parse_success,
+                    json_repair_used=json_repair_used,
+                    parsed_result=parsed_result,
+                    is_success=True,
+                    raw_output_sample=content if isinstance(content, str) else None,
+                )
+            except Exception:
+                pass  # Never let metrics fail the main flow
+
+            return parsed, tokens_used
         except Exception as e:
+            # Record failure metric
+            latency_ms = (time.monotonic() - t0) * 1000
+            try:
+                self.metrics.collect(
+                    prompt_type=prompt_name,
+                    prompt_version=version,
+                    latency_ms=latency_ms,
+                    provider=self.provider,
+                    model=self._get_model_name(),
+                    is_success=False,
+                    error_type=type(e).__name__,
+                    error_message=str(e)[:500],
+                )
+            except Exception:
+                pass
             logger.error(f"Error in _render_and_generate for {prompt_name}: {e}")
             raise e
+
+    def _get_model_name(self) -> str:
+        """Return the current model name."""
+        if self.provider == "gemini":
+            return settings.GEMINI_MODEL
+        return settings.OPENAI_MODEL
 
     async def _get_tags_hint(self) -> str:
         """
@@ -364,6 +416,14 @@ class AIService:
         return "".join(result)
 
     def _parse_json(self, content: str) -> dict[str, Any] | list:
+        """Parse JSON from AI output. Legacy method (no metrics)."""
+        parsed, _, _ = self._parse_json_with_metrics(content)
+        return parsed
+
+    def _parse_json_with_metrics(self, content: str) -> tuple[dict[str, Any] | list, bool, bool]:
+        """
+        Parse JSON and return (result, parse_success, repair_used).
+        """
         # Strip markdown code-fence wrapper if present
         match = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", content)
         if match:
@@ -372,7 +432,7 @@ class AIService:
 
         # Fast path: try direct parse
         try:
-            return json.loads(content)
+            return json.loads(content), True, False
         except json.JSONDecodeError:
             pass
 
@@ -381,10 +441,10 @@ class AIService:
             repaired = self._repair_json_quotes(content)
             parsed = json.loads(repaired)
             logger.info("Successfully parsed JSON after repairing unescaped quotes")
-            return parsed
+            return parsed, True, True
         except json.JSONDecodeError:
             logger.error(f"Failed to parse JSON content: {content}")
-            return {"error": "Failed to parse AI response as JSON"}
+            return {"error": "Failed to parse AI response as JSON"}, False, False
 
 
 ai_service = AIService()

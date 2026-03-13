@@ -40,6 +40,12 @@ class Settings(BaseSettings):
     # 环境配置
     ENVIRONMENT: str = "development"  # development | production
 
+    # Prompt Metrics 设置
+    METRICS_ENABLED: bool = True
+    METRICS_FLUSH_INTERVAL_S: float = 30.0  # 缓冲区刷写间隔（秒）
+    METRICS_BUFFER_SIZE: int = 10_000  # 内存缓冲区最大条数
+    METRICS_BATCH_INSERT_SIZE: int = 500  # 单次批量写入上限
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

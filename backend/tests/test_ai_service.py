@@ -25,9 +25,9 @@ async def test_generate_report_prompt_structure():
     # The structured instruction is in the last user message
     prompt = messages[-1]["content"]
 
-    # These are part of the structured case_analysis_v2 template or schema
+    # These are part of the structured case_analysis_v4 template
     assert "案情输入" in prompt
-    assert "核心分析指令" in prompt
+    assert "分析步骤" in prompt
 
 
 def test_extract_win_rate():
@@ -177,7 +177,7 @@ async def test_chat_uses_prompt_service():
         await service.chat([], context="Test Context")
 
         # Verify load_versioned_prompt was called
-        mock_prompt_service.load_versioned_prompt.assert_called_with("chat_system", "v4")
+        mock_prompt_service.load_versioned_prompt.assert_called_with("chat_system", "v5")
 
         # Verify prompt content was rendered
         call_args = mock_client.chat.completions.create.call_args
@@ -206,7 +206,7 @@ async def test_analyze_evidence_uses_prompt_service():
 
         await service.analyze_evidence_needs("Test Description")
 
-        mock_prompt_service.load_versioned_prompt.assert_called_with("evidence_analysis", "v2")
+        mock_prompt_service.load_versioned_prompt.assert_called_with("evidence_analysis", "v3")
 
         call_args = mock_client.chat.completions.create.call_args
         messages = call_args.kwargs["messages"]
@@ -234,7 +234,7 @@ async def test_generate_report_uses_prompt_service():
 
         await service.generate_report({"description": "Test Desc", "evidence": []})
 
-        mock_prompt_service.load_versioned_prompt.assert_called_with("case_analysis", "v3")
+        mock_prompt_service.load_versioned_prompt.assert_called_with("case_analysis", "v4")
 
         call_args = mock_client.chat.completions.create.call_args
         messages = call_args.kwargs["messages"]

@@ -182,10 +182,11 @@ class RecommendationEngine:
             if context.case_embedding
             else _empty_dict()
         )
-        similarity_map, point_map, lead_count_map = await asyncio.gather(
+        similarity_map, point_map, lead_count_map, recommendation_count_map = await asyncio.gather(
             similarity_coro,
             self._fetch_point_balances(db, lawyer_ids),
             self._fetch_recent_lead_counts(db, lawyer_ids),
+            self._fetch_recent_recommendation_counts(db, lawyer_ids),
         )
 
         # Build LawyerScoringContext for each lawyer
@@ -214,6 +215,7 @@ class RecommendationEngine:
                 max_classic_case_similarity=similarity_map.get(lawyer.id, 0.0),
                 point_balance=point_map.get(lawyer.id, 0.0),
                 recent_lead_count=lead_count_map.get(lawyer.id, 0),
+                recent_recommendation_count=recommendation_count_map.get(lawyer.id, 0),
             )
             candidates.append(ctx)
 
@@ -288,6 +290,27 @@ class RecommendationEngine:
             return {row.lawyer_id: int(row.lead_count) for row in result.fetchall()}
         except (SQLAlchemyError, ValueError, TypeError) as e:
             logger.debug("Could not fetch recent lead counts: %s", e)
+            return {}
+
+    async def _fetch_recent_recommendation_counts(
+        self,
+        db: AsyncSession,
+        lawyer_ids: list[str],
+    ) -> dict[str, int]:
+        """Fetch number of times each lawyer appeared in recommendations (via leads) in the last 7 days."""
+        try:
+            threshold = datetime.now(UTC) - timedelta(days=7)
+            sql = text("""
+                SELECT lawyer_id, COUNT(*) as rec_count
+                FROM lawyer_leads
+                WHERE lawyer_id = ANY(:lawyer_ids)
+                  AND created_at >= :threshold
+                GROUP BY lawyer_id
+            """)
+            result = await db.execute(sql, {"lawyer_ids": lawyer_ids, "threshold": threshold})
+            return {row.lawyer_id: int(row.rec_count) for row in result.fetchall()}
+        except (SQLAlchemyError, ValueError, TypeError) as e:
+            logger.debug("Could not fetch recent recommendation counts: %s", e)
             return {}
 
     async def _score_candidate(

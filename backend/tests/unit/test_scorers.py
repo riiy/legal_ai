@@ -126,12 +126,34 @@ def test_similarity_scorer_medium():
 
 
 def test_similarity_scorer_zero():
-    scorer = SemanticSimilarityScorer(weight=0.25)
-    lawyer = _make_lawyer(max_classic_case_similarity=0.0)
-    context = _make_context()
+    scorer = SemanticSimilarityScorer(weight=0.20)
+    lawyer = _make_lawyer(max_classic_case_similarity=0.0, specialties=["Family Law"])
+    context = _make_context(legal_field="Criminal Defense")
 
     result = _run(scorer.score(lawyer, context))
     assert result.score == 0.0
+
+
+def test_similarity_scorer_baseline_exact_specialty():
+    """When no embedding similarity exists but specialty matches, provide baseline score."""
+    scorer = SemanticSimilarityScorer(weight=0.20)
+    lawyer = _make_lawyer(max_classic_case_similarity=0.0, specialties=["Criminal Defense"])
+    context = _make_context(legal_field="Criminal Defense")
+
+    result = _run(scorer.score(lawyer, context))
+    assert result.score == pytest.approx(0.3, abs=0.01)
+    assert "专业领域匹配" in result.explanation
+
+
+def test_similarity_scorer_baseline_partial_specialty():
+    """When no embedding but partial specialty match, provide reduced baseline."""
+    scorer = SemanticSimilarityScorer(weight=0.20)
+    lawyer = _make_lawyer(max_classic_case_similarity=0.0, specialties=["Criminal Defense Litigation"])
+    context = _make_context(legal_field="Criminal Defense")
+
+    result = _run(scorer.score(lawyer, context))
+    assert result.score == pytest.approx(0.18, abs=0.01)
+    assert "专业领域相关" in result.explanation
 
 
 # ---- LocationScorer ----
@@ -173,6 +195,28 @@ def test_location_scorer_no_location():
 
     result = _run(scorer.score(lawyer, context))
     assert result.score == 0.0
+
+
+def test_location_scorer_district_to_city():
+    """District-level address should match city-level after normalization."""
+    scorer = LocationScorer(weight=0.15)
+    lawyer = _make_lawyer(location="北京市朝阳区")
+    context = _make_context(location="北京")
+
+    result = _run(scorer.score(lawyer, context))
+    assert result.score == 1.0
+    assert "同城" in result.explanation
+
+
+def test_location_scorer_neighboring_cities():
+    """Neighboring cities (e.g. 北京/天津) should get 0.3 score."""
+    scorer = LocationScorer(weight=0.15)
+    lawyer = _make_lawyer(location="天津")
+    context = _make_context(location="北京")
+
+    result = _run(scorer.score(lawyer, context))
+    assert result.score == pytest.approx(0.3, abs=0.01)
+    assert "临近城市" in result.explanation
 
 
 # ---- QualificationScorer ----

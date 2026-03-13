@@ -37,23 +37,36 @@ class SpecialtyScorer(BaseScorer):
 
 
 class SemanticSimilarityScorer(BaseScorer):
-    """Scores lawyers based on semantic similarity between case description and lawyer's classic cases."""
+    """Scores lawyers based on semantic similarity between case description and lawyer's classic cases.
 
-    def __init__(self, weight: float = 0.25):
+    When no embedding similarity is available (e.g. lawyer has no classic cases with embeddings),
+    falls back to a baseline score based on specialty match to avoid zeroing out this dimension.
+    """
+
+    BASELINE_SCORE = 0.3  # Baseline for lawyers with matching specialty but no embeddings
+
+    def __init__(self, weight: float = 0.20):
         super().__init__(weight=weight, dimension="similarity")
 
     async def score(self, lawyer: LawyerScoringContext, context: RecommendContext) -> ScorerResult:
         similarity = lawyer.max_classic_case_similarity
 
-        if similarity <= 0:
-            return self._result(0.0)
-
         if similarity >= 0.8:
             return self._result(similarity, "经典案例与您的案情高度相似")
         elif similarity >= 0.5:
             return self._result(similarity, "经典案例与您的案情较为相关")
-        else:
+        elif similarity > 0:
             return self._result(similarity, "有相关案例经验")
+
+        # No embedding similarity — provide baseline if specialty matches
+        if context.legal_field and lawyer.specialties:
+            if context.legal_field in lawyer.specialties:
+                return self._result(self.BASELINE_SCORE, "专业领域匹配，暂无案例相似度数据")
+            for spec in lawyer.specialties:
+                if context.legal_field in spec or spec in context.legal_field:
+                    return self._result(self.BASELINE_SCORE * 0.6, "专业领域相关，暂无案例相似度数据")
+
+        return self._result(0.0)
 
 
 class LocationScorer(BaseScorer):
@@ -174,10 +187,11 @@ class ActivityScorer(BaseScorer):
 
 # Default scorer pipeline configuration (tuple to prevent accidental mutation)
 DEFAULT_SCORERS: tuple[BaseScorer, ...] = (
-    SpecialtyScorer(weight=0.30),
-    SemanticSimilarityScorer(weight=0.25),
+    SpecialtyScorer(weight=0.25),
+    SemanticSimilarityScorer(weight=0.20),
     LocationScorer(weight=0.15),
     QualificationScorer(weight=0.15),
     WorkloadScorer(weight=0.05),
-    ActivityScorer(weight=0.10),
+    DiversityScorer(weight=0.05),
+    ActivityScorer(weight=0.15),
 )

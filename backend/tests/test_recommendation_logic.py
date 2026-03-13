@@ -132,7 +132,7 @@ async def test_scored_recommendations_include_explanations(session: AsyncSession
 
     top = scored[0]
     assert top.match_score_percent > 0
-    assert len(top.results) == 6  # One per active scorer (DiversityScorer is disabled)
+    assert len(top.results) == 7  # One per active scorer (DiversityScorer now enabled)
     assert all(r.dimension for r in top.results)
     assert len(top.match_highlights) > 0
 

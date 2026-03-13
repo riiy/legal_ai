@@ -8,13 +8,18 @@ import asyncio
 import json
 import logging
 import time
+from collections.abc import Callable, Coroutine
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from prompt_eval.config import RESULTS_DIR, discover_versions, ensure_dirs
+from prompt_eval.config import RESULTS_DIR, discover_versions, ensure_dirs  # type: ignore
 
 logger = logging.getLogger(__name__)
+
+
+def _round2(val: float) -> float:
+    return float(f"{val:.2f}")
 
 
 async def _run_case_analysis(
@@ -36,7 +41,7 @@ async def _run_case_analysis(
             "success": success,
             "output": result,
             "tokens_used": tokens,
-            "elapsed_seconds": round(elapsed, 2),
+            "elapsed_seconds": _round2(elapsed),
             "error": None if success else result.get("error"),
         }
     except Exception as e:
@@ -44,7 +49,7 @@ async def _run_case_analysis(
             "success": False,
             "output": None,
             "tokens_used": 0,
-            "elapsed_seconds": round(time.monotonic() - t0, 2),
+            "elapsed_seconds": _round2(time.monotonic() - t0),
             "error": str(e),
         }
 
@@ -67,7 +72,7 @@ async def _run_evidence_analysis(
             "success": success,
             "output": result,
             "tokens_used": tokens,
-            "elapsed_seconds": round(elapsed, 2),
+            "elapsed_seconds": _round2(elapsed),
             "error": None,
         }
     except Exception as e:
@@ -75,7 +80,7 @@ async def _run_evidence_analysis(
             "success": False,
             "output": None,
             "tokens_used": 0,
-            "elapsed_seconds": round(time.monotonic() - t0, 2),
+            "elapsed_seconds": _round2(time.monotonic() - t0),
             "error": str(e),
         }
 
@@ -101,7 +106,7 @@ async def _run_verdict_generation(
             "success": True,
             "output": result,
             "tokens_used": tokens,
-            "elapsed_seconds": round(elapsed, 2),
+            "elapsed_seconds": _round2(elapsed),
             "error": None,
         }
     except Exception as e:
@@ -109,7 +114,7 @@ async def _run_verdict_generation(
             "success": False,
             "output": None,
             "tokens_used": 0,
-            "elapsed_seconds": round(time.monotonic() - t0, 2),
+            "elapsed_seconds": _round2(time.monotonic() - t0),
             "error": str(e),
         }
 
@@ -151,7 +156,7 @@ async def _run_chat_system(
             "success": True,
             "output": {"turns": turns},
             "tokens_used": total_tokens,
-            "elapsed_seconds": round(elapsed, 2),
+            "elapsed_seconds": _round2(elapsed),
             "error": None,
         }
     except Exception as e:
@@ -159,13 +164,15 @@ async def _run_chat_system(
             "success": False,
             "output": None,
             "tokens_used": 0,
-            "elapsed_seconds": round(time.monotonic() - t0, 2),
+            "elapsed_seconds": _round2(time.monotonic() - t0),
             "error": str(e),
         }
 
 
 # prompt_type → 运行函数映射
-_RUNNERS = {
+RunnerFn = Callable[[Any, str, dict[str, Any]], Coroutine[Any, Any, dict[str, Any]]]
+
+_RUNNERS: dict[str, RunnerFn] = {
     "case_analysis": _run_case_analysis,
     "evidence_analysis": _run_evidence_analysis,
     "verdict_generation": _run_verdict_generation,
@@ -192,10 +199,10 @@ async def run_evaluation(
         生成的评测结果 JSON 文件路径
     """
     ensure_dirs()
-    target_dir = output_dir or RESULTS_DIR
+    target_dir = output_dir or Path(RESULTS_DIR)  # type: ignore
 
     # 延迟导入 AIService 以避免循环依赖
-    from app.services.ai_service import AIService
+    from app.services.ai_service import AIService  # type: ignore
 
     ai_service = AIService()
 
@@ -248,7 +255,7 @@ async def run_evaluation(
             "success": success_count,
             "failed": len(ver_results) - success_count,
             "total_tokens": ver_tokens,
-            "avg_elapsed": round(sum(r["elapsed_seconds"] for r in ver_results) / max(len(ver_results), 1), 2),
+            "avg_elapsed": _round2(sum(r["elapsed_seconds"] for r in ver_results) / max(len(ver_results), 1)),
         }
 
     output = {

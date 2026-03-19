@@ -4,13 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is an AI-powered legal consultation platform connecting users with lawyers through AI case analysis. The system uses a points-based incentive mechanism and supports three roles: Users (普通用户), Lawyers (律师), and Admins (管理员).
+AI-powered legal consultation platform (AI 法律咨询助手) connecting users with lawyers through AI-driven case analysis. Features a points-based incentive mechanism and supports three roles: Users (普通用户), Lawyers (律师), and Admins (管理员).
+
+**Key Features**:
+- 4-Step Intelligent Triage: Problem description → Evidence submission → AI analysis → Lawyer recommendation
+- AI Case Analysis: Win rate prediction, legal reasoning, case summary, simulated verdict, next steps
+- Similar Case Search: Semantic search powered by vector embeddings (pgvector)
+- Multi-layer Security: Argon2 password hashing, JWT auth, Google CAPTCHA, rate limiting
 
 ## Development Commands
 
-### Backend (Python FastAPI)
-
-**Working Directory**: `backend/`
+### Backend (Working Directory: `backend/`)
 
 ```bash
 # Install dependencies and sync environment
@@ -25,8 +29,6 @@ alembic revision --autogenerate -m "description"
 # Seed initial data
 uv run python seed_settings.py
 uv run python seed_lawyers.py
-
-# Create admin user
 uv run python create_admin.py
 
 # Start development server
@@ -34,27 +36,21 @@ uvicorn app.main:app --reload --port 8000
 
 # Run all tests
 uv run pytest
-
-# Run specific test file
-uv run pytest tests/test_specific.py
-
-# Run tests with coverage
-uv run pytest --cov=app
+uv run pytest tests/test_specific.py    # Single test file
+uv run pytest --cov=app                 # With coverage
 
 # Linting and Formatting
 uv run ruff check .
 uv run ruff format .
 ```
 
-### Frontend (React + Vite)
-
-**Working Directory**: Root (`.`)
+### Frontend (Working Directory: Root `.`)
 
 ```bash
 # Install dependencies
 npm install
 
-# Start development server (runs on port 5173 by default)
+# Start development server (runs on port 5173)
 npm run dev
 
 # Build for production
@@ -73,77 +69,117 @@ npm run format
 
 ### Multi-Role System
 
-The application implements three distinct user roles with separate authentication flows and dashboards:
+Three distinct user roles with separate authentication flows and dashboards:
 
-- **Users**: Submit cases, receive AI analysis, get lawyer recommendations
-- **Lawyers**: Browse case pool, unlock case details with points, showcase expertise
-- **Admins**: System management, user/lawyer management, system settings
+| Role | Purpose | Auth Endpoints |
+|------|---------|----------------|
+| **Users** | Submit cases, receive AI analysis, get lawyer recommendations | `/api/auth/*` |
+| **Lawyers** | Browse case pool, unlock details with points, showcase expertise | `/api/lawyer/auth/*` |
+| **Admins** | System management, user/lawyer oversight, configuration | `/api/admin/*` |
 
 Each role has its own:
-- Auth endpoints (`/api/auth/*` for users, `/api/lawyer/auth/*` for lawyers, `/api/admin/*` for admins)
 - Frontend dashboard component (`*Dashboard.tsx`)
 - Auth page component (`*AuthPage.tsx`)
-- Context provider (using factory pattern in `src/contexts/`)
+- Context provider (factory pattern in `src/contexts/`)
 
 ### Backend Structure
 
-**Core Infrastructure** (`backend/app/core/`):
-- `enums.py`: Role, status, and transaction type enums (`UserRole`, `CaseStatus`, `PointTransactionType`)
-- `exceptions.py`: Custom exception hierarchy (`AppException`, `ResourceNotFoundError`, etc.)
-- `messages.py`: Centralized Chinese error message constants
-- `business_rules.py`: Points economy constants
-- `security.py`: JWT auth, password hashing (Argon2), FastAPI auth dependencies
-
-**Services Layer** (`backend/app/services/`):
-- `auth_service.py`: Unified account registration/login
-- `ai_service.py`: AI case analysis (OpenAI/Gemini)
-- `points/`: Comprehensive points economy system (transactions, calculation, validation)
-- `email_service.py`: Async email sending
-- `captcha_service.py`: Google CAPTCHA verification
-
-**Database Layer**:
-- Async SQLAlchemy 2.0 with PostgreSQL
-- Models in `app/models/` package (organized by domain)
-- Alembic for migrations in `backend/alembic/`
+```
+backend/app/
+├── core/                   # Core infrastructure
+│   ├── enums.py           # UserRole, CaseStatus, PointTransactionType
+│   ├── exceptions.py      # AppException hierarchy
+│   ├── messages.py        # Centralized Chinese error messages
+│   ├── business_rules.py  # Points economy constants
+│   ├── security.py        # JWT, Argon2, auth dependencies
+│   └── prompts/           # YAML prompt templates + registry.json
+├── api/                   # API routes (13 modules)
+│   ├── auth.py            # User authentication
+│   ├── cases.py           # Case CRUD & AI analysis
+│   ├── admin/             # Admin dashboard (users, lawyers, stats)
+│   ├── lawyer.py          # Lawyer certification
+│   ├── points.py          # Points operations
+│   └── ...
+├── services/              # Business logic layer
+│   ├── ai_service.py      # AI analysis (OpenAI/Gemini)
+│   ├── auth_service.py    # Unified registration/login
+│   ├── points/            # Points system (transactions, validation, etc.)
+│   ├── email_service.py   # Async email sending
+│   └── recommendation/    # Scorer-based lawyer recommendation engine
+├── models/                # SQLAlchemy models (domain-organized)
+└── schemas/               # Pydantic schemas
+```
 
 ### Frontend Structure
 
-**Component Organization**:
-- `src/components/`: Business components
-- `src/components/ui/`: Radix UI wrappers (shadcn/ui style)
-- `src/hooks/`: Custom business logic hooks
-- `src/contexts/`: Auth contexts using factory pattern
-- `src/utils/api.ts`: Centralized API configuration
+```
+src/
+├── components/
+│   ├── ui/                # Radix UI wrappers (shadcn/ui style)
+│   ├── *Dashboard.tsx     # Role-specific dashboards
+│   └── *AuthPage.tsx      # Role-specific auth pages
+├── contexts/              # Auth contexts (factory pattern)
+├── hooks/                 # Custom business logic hooks
+├── features/              # Feature modules
+└── utils/                 # API config & utilities
+```
 
-### Points System
+## Key Configuration
 
-- **User Points**: Registration (+100), check-in (+10), referrals
-- **Lawyer Points**: Unlocking case details (50% of case points)
-- **Transactions**: Tracked in `app/models/point.py` with audit trail
+### Backend Environment Variables (`backend/.env`)
 
-### AI Integration
+| Variable | Description |
+|----------|-------------|
+| `DATABASE_URL` | PostgreSQL async connection string (asyncpg) |
+| `SECRET_KEY` | JWT signing key |
+| `OPENAI_API_KEY` | Primary AI provider |
+| `GEMINI_API_KEY` | Embedding service |
+| `AI_PROVIDER` | `openai` or `gemini` |
+| `SMTP_*` | Email service config |
+| `CAPTCHA_SECRET_KEY` | Google CAPTCHA |
+| `CORS_ORIGINS` | Allowed origins |
+
+See `CONFIGURATION.md` for full details.
+
+### Frontend Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `VITE_API_BASE_URL` | Backend API URL (default: `http://127.0.0.1:8000`) |
+| `VITE_RECAPTCHA_SITE_KEY` | Google reCAPTCHA site key |
+
+## Points System
+
+| Scenario | User Points | Lawyer Points |
+|----------|-------------|---------------|
+| Registration | +100 | +1000 |
+| Daily Check-in | +10 | +10 |
+| Referral (user) | +50 | +50 |
+| Referral (lawyer) | +200 | +200 |
+| AI Analysis | -ceil(tokens/1000) | - |
+| Unlock Case Detail | - | -50% of case value |
+
+See `points-service.md` for complete rules.
+
+## AI Integration
 
 - **OpenAI**: Primary case analysis and verdict prediction
 - **Gemini**: Embedding service for vector similarity
 - **Vector DB**: pgvector extension in PostgreSQL
 
-## Key Configuration
+### Prompt Engineering (YAML Assets)
 
-### Backend Environment Variables (`backend/.env`)
-- `DATABASE_URL`: PostgreSQL async connection string
-- `SECRET_KEY`: JWT signing key
-- `OPENAI_API_KEY`: Primary AI provider
-- `GEMINI_API_KEY`: Embedding service
-- `SMTP_*`: Email service config
-- `CAPTCHA_SECRET_KEY`: Google CAPTCHA
-- `CORS_ORIGINS`: Allowed origins
+The project uses industrial-grade prompt management:
+- **Location**: `backend/app/core/prompts/`
+- **Format**: YAML files with Jinja2 templates
+- **Registry**: `registry.json` tracks versions and metrics
+- **Workflow**: Never edit in-place. Create new version → Update `ai_service.py` route → Sync registry → Run tests
 
-### Frontend Environment Variables
-- `VITE_API_BASE_URL`: Backend API URL (defaults to `http://127.0.0.1:8000`)
+See `prompt-engineering.md` for the complete workflow.
 
 ## Testing Strategy
 
-- **Backend**: `pytest` with `pytest-asyncio` for async tests. Uses SQLite (`aiosqlite`) for testing database and `hypothesis` for property-based testing.
+- **Backend**: `pytest` with `pytest-asyncio` for async tests. Uses SQLite (`aiosqlite`) for isolated DB tests and `hypothesis` for property-based testing.
 - **Frontend**: `vitest` with `@testing-library/react`.
 
 ## Database Migrations
@@ -156,3 +192,10 @@ Each role has its own:
 
 - **Backend**: Uses `uv` (modern Python package manager). **Always use `uv sync` instead of `pip install`**.
 - **Frontend**: Uses `npm`.
+
+## Key Development Conventions
+
+- **TypeScript**: Strict mode enabled. No unused locals/parameters.
+- **Python**: Ruff for linting/formatting. Line length 120.
+- **Pre-commit Hooks**: Auto-run on staged files (trailing whitespace, ruff, frontend lint).
+- **Async First**: Backend is strictly asynchronous. Always use `AsyncSession` and `await` for I/O operations.

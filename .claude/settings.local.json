@@ -15,7 +15,11 @@
       "Bash(uv run ruff check:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
-      "Bash(cd backend:*)"
+      "Bash(cd backend:*)",
+      "Bash(node:*)",
+      "Bash(ls:*)",
+      "Bash(grep:*)",
+      "Bash(echo === 所有幻灯片内容统计 ===:*)"
     ]
   }
 }

@@ -39,9 +39,13 @@ uv run pytest
 uv run pytest tests/test_specific.py    # Single test file
 uv run pytest --cov=app                 # With coverage
 
-# Linting and Formatting
+# Linting, Formatting, and Type Checking
 uv run ruff check .
 uv run ruff format .
+uv run mypy .
+
+# Install pre-commit hooks (runs ruff, mypy, frontend lint on commit)
+uv run pre-commit install
 ```
 
 ### Frontend (Working Directory: Root `.`)
@@ -50,7 +54,7 @@ uv run ruff format .
 # Install dependencies
 npm install
 
-# Start development server (runs on port 5173)
+# Start development server (runs on port 3000 with API proxy to localhost:8000)
 npm run dev
 
 # Build for production
@@ -120,9 +124,17 @@ src/
 │   └── *AuthPage.tsx      # Role-specific auth pages
 ├── contexts/              # Auth contexts (factory pattern)
 ├── hooks/                 # Custom business logic hooks
-├── features/              # Feature modules
+├── features/              # Feature modules (admin, auth, landing, lawyer, user)
 └── utils/                 # API config & utilities
 ```
+
+**Import alias**: `@` maps to `./src` (configured in `vite.config.ts`).
+
+**Dev proxy**: Vite proxies `/api` requests to `http://localhost:8000` in development, so the frontend dev server runs on port 3000 while the backend runs on 8000.
+
+### Deploy (`deploy/`)
+
+Ansible-based deployment configuration (see `CONFIGURATION.md` for variable mappings). Uses `group_vars` for configuration and `roles` for modular playbooks.
 
 ## Key Configuration
 
@@ -197,5 +209,5 @@ See `prompt-engineering.md` for the complete workflow.
 
 - **TypeScript**: Strict mode enabled. No unused locals/parameters.
 - **Python**: Ruff for linting/formatting. Line length 120.
-- **Pre-commit Hooks**: Auto-run on staged files (trailing whitespace, ruff, frontend lint).
+- **Pre-commit Hooks**: Auto-run on staged files (trailing whitespace, ruff check/format, mypy type check, frontend lint-staged).
 - **Async First**: Backend is strictly asynchronous. Always use `AsyncSession` and `await` for I/O operations.
